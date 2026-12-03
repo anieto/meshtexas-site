@@ -11,7 +11,8 @@
   [data-header-logo="primary-star"],
 [data-logo-preview="inline-star-large"]
   .site-brand
-  [data-header-logo="inline-star-large"] {
+  [data-header-logo="inline-star-large"],
+[data-logo-preview="square"] .site-brand [data-header-logo="square"] {
   display: block;
 }
 .header-logo-preview .logo-dark {
@@ -166,5 +167,20 @@
 @media (max-width: 360px) {
   [data-logo-preview] .header-map {
     font-size: 0.6875rem;
+  }
+}
+
+/* The stacked artwork fits vertically; its proportions stay unchanged. */
+.site-brand [data-header-logo="square"] {
+  height: 80px;
+}
+@media (max-width: 800px) {
+  .site-brand [data-header-logo="square"] {
+    height: 70px;
+  }
+}
+@media (max-width: 440px) {
+  .site-brand [data-header-logo="square"] {
+    height: 58px;
   }
 }

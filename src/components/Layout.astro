@@ -68,7 +68,7 @@ const ogImage = new URL(image, Astro.site);
         root.setAttribute("data-logo-preview-enabled", "");
         var key = "meshtexas-logo-preview";
         var query = new URLSearchParams(location.search).get("logo");
-        var allowed = ["primary-star", "inline-star-large"];
+        var allowed = ["primary-star", "inline-star-large", "square"];
         var selected = null;
         if (query === "current") {
           try {

@@ -1,6 +1,36 @@
 ---
 const logos = [
   {
+    id: "square",
+    width: 1774,
+    height: 887,
+    viewBox: "110 45 1550 810",
+    transform: "translate(621 240) scale(.62)",
+    paths: [
+      [
+        [165, 330],
+        [238, 367],
+        [330, 354],
+        [419, 366],
+        [513, 358],
+        [592, 318],
+      ],
+      [
+        [303, 130],
+        [345, 172],
+        [384, 230],
+        [441, 273],
+        [464, 327],
+      ],
+      [
+        [395, 414],
+        [453, 468],
+        [449, 520],
+        [485, 583],
+      ],
+    ],
+  },
+  {
     id: "primary-star",
     width: 2172,
     height: 724,
@@ -46,8 +76,11 @@ const paths = [
   <svg
     class="header-logo-preview"
     data-header-logo={logo.id}
-    data-paths={JSON.stringify(paths)}
+    data-paths={JSON.stringify(logo.paths || paths)}
     viewBox={logo.viewBox}
+    preserveAspectRatio={
+      logo.id === "square" ? "xMinYMid meet" : "xMidYMid meet"
+    }
     width={logo.width}
     height={logo.height}
     aria-hidden="true"

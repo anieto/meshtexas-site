@@ -20,6 +20,9 @@
       >
         Inline Lone Star · Larger emblem
       </button>
+      <button type="button" data-logo-choice="square" aria-pressed="false">
+        Square / stacked
+      </button>
     </div>
     <label class="logo-comparison-motion">
       <input type="checkbox" id="logo-comparison-motion" />
@@ -171,7 +174,10 @@
           sync();
         }
       });
-      new MutationObserver(loadSelectedImage).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+      new MutationObserver(loadSelectedImage).observe(root, {
+        attributes: true,
+        attributeFilter: ["data-theme"],
+      });
       document.addEventListener("visibilitychange", sync);
       sync();
     }
