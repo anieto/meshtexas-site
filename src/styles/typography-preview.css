@@ -1,16 +1,100 @@
-/* Feedback preview: proportional reading text, with Neon retained for identity. */
-body,
-[data-theme="light"] body {
-  font-family:
-    system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    sans-serif;
+/* Reading preference applies to site chrome and articles; code stays monospace. */
+:root {
+  --font-reading:
+    system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
+:root[data-reading-font="monospace"] {
+  --font-reading: var(--font-neon);
+}
+body,
+[data-theme="light"] body,
+h1,
+h2,
+h3,
+h4,
 .site-header,
 .eyebrow,
 .region-abbr,
-.site-footer h3 {
+.btn,
+button,
+input,
+select,
+textarea {
+  font-family: var(--font-reading);
+}
+.pagefind-ui {
+  --pagefind-ui-font: var(--font-reading);
+}
+.footer-preferences:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding-block: 18px 24px;
+  text-align: center;
+  font-size: 0.75rem;
+}
+.footer-preferences .reading-font-label {
+  font-weight: 600;
+  color: var(--text);
+}
+.font-toggle {
+  display: inline-flex;
+  padding: 3px;
+  gap: 2px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg);
+}
+.font-toggle button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: var(--text-muted);
+  background: transparent;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.font-toggle button:hover {
+  color: var(--text);
+  background: var(--bg-2);
+}
+.font-toggle button[aria-pressed="true"] {
+  color: var(--text);
+  background: var(--bg-3);
+  border-color: var(--border);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 10%);
+}
+.font-toggle button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.footer-preferences .font-sample-standard {
+  font-family: system-ui, sans-serif;
+  color: inherit;
+}
+.footer-preferences .font-sample-mono {
   font-family: var(--font-neon);
+  color: inherit;
+}
+.footer-preferences > span {
+  color: var(--text-muted);
+}
+
+@media (pointer: coarse) {
+  .font-toggle button {
+    min-height: 44px;
+  }
+}
+@media (max-width: 480px) {
+  .footer-preferences > span:last-child {
+    flex-basis: 100%;
+  }
 }

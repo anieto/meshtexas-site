@@ -53,6 +53,9 @@ const ogImage = new URL(image, Astro.site);
           var t = localStorage.getItem("meshtexas-theme");
           if (t === "light" || t === "dark")
             document.documentElement.setAttribute("data-theme", t);
+          var font = localStorage.getItem("meshtexas-reading-font");
+          if (font === "monospace")
+            document.documentElement.setAttribute("data-reading-font", font);
         } catch {}
       })();
     </script>

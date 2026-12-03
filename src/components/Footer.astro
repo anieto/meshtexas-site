@@ -58,3 +58,64 @@ import { site } from "../data/site";
     </div>
   </div>
 </footer>
+
+<div class="site-shell footer-preferences" data-pagefind-ignore="all" hidden>
+  <span id="reading-font-label" class="reading-font-label">
+    Font style
+  </span>
+  <div class="font-toggle" role="group" aria-labelledby="reading-font-label">
+    <button
+      type="button"
+      data-reading-font-choice="standard"
+      aria-pressed="true"
+    >
+      <span class="font-sample-standard" aria-hidden="true">
+        Aa
+      </span>{" "}
+      Standard
+    </button>
+    <button
+      type="button"
+      data-reading-font-choice="monospace"
+      aria-pressed="false"
+    >
+      <span class="font-sample-mono" aria-hidden="true">
+        Aa
+      </span>{" "}
+      Monospace
+    </button>
+  </div>
+  <span>Saved on this device.</span>
+</div>
+
+<script is:inline>
+  (function () {
+    var controls = document.querySelectorAll("[data-reading-font-choice]");
+    if (!controls.length) return;
+    function sync() {
+      var font =
+        document.documentElement.getAttribute("data-reading-font") ===
+        "monospace"
+          ? "monospace"
+          : "standard";
+      controls.forEach(function (control) {
+        control.setAttribute(
+          "aria-pressed",
+          String(control.dataset.readingFontChoice === font),
+        );
+      });
+    }
+    sync();
+    controls[0].closest(".footer-preferences").hidden = false;
+    controls.forEach(function (control) {
+      control.addEventListener("click", function () {
+        var font = control.dataset.readingFontChoice;
+        document.documentElement.setAttribute("data-reading-font", font);
+        try {
+          localStorage.setItem("meshtexas-reading-font", font);
+        } catch {}
+        sync();
+      });
+    });
+  })();
+</script>
