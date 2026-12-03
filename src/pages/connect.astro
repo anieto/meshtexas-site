@@ -59,7 +59,7 @@ import Callout from '../components/Callout.astro';
       </Callout>
 
       <Callout variant="region-note" icon="i" heading="Also sending to MeshMapper?">
-        <p><code>CRP</code>, <code>ACT</code>, <code>DRT</code>, <code>UVA</code>, and <code>LRD</code> are MeshTexas-only regions; MeshMapper doesn't have them. If your observer feeds both networks, it needs a different code for each broker:</p>
+        <p><code>CRP</code>, <code>ACT</code>, <code>DRT</code>, <code>UVA</code>, <code>LRD</code>, and <code>BPT</code> are MeshTexas-only regions; MeshMapper doesn't have them. If your observer feeds both networks, it needs a different code for each broker:</p>
         <ul>
           <li><strong>agessaman&#39;s MQTT Observer firmware, beta channel:</strong> set <code>mqtt.iata</code> to MeshMapper's nearest region, then give the MeshTexas slot its own code with <code>set mqttN.iata</code> (see step 8 below).</li>
           <li><strong>agessaman&#39;s MQTT Observer firmware, stable release:</strong> one code goes to every broker, so use MeshMapper's nearest region.</li>
@@ -139,6 +139,7 @@ reboot</code></pre>
                 <span><code>DRT</code> Del Rio<small class="iata-covers">Covers: Del Rio, Brackettville</small></span>
                 <span><code>UVA</code> Uvalde / Winter Garden<small class="iata-covers">Covers: Uvalde, Sabinal, Eagle Pass, La Pryor, Crystal City, Carrizo Springs</small></span>
                 <span><code>LRD</code> Laredo<small class="iata-covers">Covers: Laredo, Cotulla</small></span>
+                <span><code>BPT</code> Beaumont–Port Arthur<small class="iata-covers">Covers: Beaumont, Port Arthur, Orange, Fannett, Winnie</small></span>
               </div>
               <pre><code>set mqtt.iata AUS</code></pre>
             </li>
@@ -162,7 +163,7 @@ reboot</code></pre>
               </details>
             </li>
             <li>
-              <strong>Optional: use a MeshTexas-only code on this slot.</strong> If your area's code isn't on MeshMapper (<code>CRP</code>, <code>ACT</code>, <code>DRT</code>, <code>UVA</code>, <code>LRD</code>) and you also feed MeshMapper, leave <code>mqtt.iata</code> on MeshMapper's nearest region and set this slot's code separately. Replace <code>mqtt1</code> with your slot:
+              <strong>Optional: use a MeshTexas-only code on this slot.</strong> If your area's code isn't on MeshMapper (<code>CRP</code>, <code>ACT</code>, <code>DRT</code>, <code>UVA</code>, <code>LRD</code>, <code>BPT</code>) and you also feed MeshMapper, leave <code>mqtt.iata</code> on MeshMapper's nearest region and set this slot's code separately. Replace <code>mqtt1</code> with your slot:
               <pre><code>set mqtt1.iata UVA
 get mqtt1.iata</code></pre>
               The slot reconnects by itself. To go back to using <code>mqtt.iata</code>, run <code>set mqtt1.iata</code> with no code.
@@ -208,6 +209,7 @@ get mqtt1.iata</code></pre>
                 <span><code>DRT</code> Del Rio<small class="iata-covers">Covers: Del Rio, Brackettville</small></span>
                 <span><code>UVA</code> Uvalde / Winter Garden<small class="iata-covers">Covers: Uvalde, Sabinal, Eagle Pass, La Pryor, Crystal City, Carrizo Springs</small></span>
                 <span><code>LRD</code> Laredo<small class="iata-covers">Covers: Laredo, Cotulla</small></span>
+                <span><code>BPT</code> Beaumont–Port Arthur<small class="iata-covers">Covers: Beaumont, Port Arthur, Orange, Fannett, Winnie</small></span>
               </div>
               <div class="iata-choice">
                 <div class="iata-choice-label">Choose your setup</div>
@@ -301,6 +303,7 @@ journalctl -u meshcoretomqtt -f</code></pre>
                 <span><code>DRT</code> Del Rio<small class="iata-covers">Covers: Del Rio, Brackettville</small></span>
                 <span><code>UVA</code> Uvalde / Winter Garden<small class="iata-covers">Covers: Uvalde, Sabinal, Eagle Pass, La Pryor, Crystal City, Carrizo Springs</small></span>
                 <span><code>LRD</code> Laredo<small class="iata-covers">Covers: Laredo, Cotulla</small></span>
+                <span><code>BPT</code> Beaumont–Port Arthur<small class="iata-covers">Covers: Beaumont, Port Arthur, Orange, Fannett, Winnie</small></span>
               </div>
               <div class="iata-choice">
                 <div class="iata-choice-label">Choose your setup</div>
