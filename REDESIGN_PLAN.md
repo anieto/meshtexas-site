@@ -182,3 +182,44 @@ Verified the local Pages preview serves both published Ghost articles, the annou
 Intentional omissions are Decap, the public Repeater Registry and its request workflows, and the old CT-only MeshMapper homepage link. The CT link is not being restored because a single regional external map does not match the statewide homepage focus. The two MeshTexas maps remain available with distinct Live Map and Map & Planning roles. Registry URLs retain retirement guidance, and legacy registry APIs return HTTP 410.
 
 The remaining launch checks are real form/email delivery and Turnstile behavior, authenticated admin workflows with the correct production bindings, and Ghost sign-in/comment behavior. Preview write blocking and isolated storage remain required during review.
+
+## Statewide Live Map entry — December 3, 2026
+
+Pending improvement from reviewer feedback: main-site **Live Map** links should open the full Texas network, even after a visitor has used a **Regional live map** link. Regional links should continue to select and frame their requested region.
+
+Checked the deployed analyzer's public `live.js` and `region-filter.js` on December 3. Regional URL selections persist in `meshcore-region-filter`; map movements persist in `live-map-view`. A plain `#/live` link restores both. Explicit `lat`, `lon`, and `zoom` parameters override the saved viewport, but do not clear the region filter. An empty `region=` is ignored; there is no explicit supported statewide/reset URL in the inspected handlers. Do not use an invalid region code as a reset workaround.
+
+Implementation proposal (not implemented):
+
+- Add a documented analyzer URL option, provisionally `#/live?view=texas`, that clears the active regional filter and fits the full Texas view before loading/displaying region-scoped activity. The parameter name is a proposal, not an existing capability.
+- Define the statewide view using configured Texas bounds or the configured Texas region set, rather than only currently reporting nodes. Preserve unrelated preferences such as theme and map layers.
+- After the analyzer supports and deploys this option, update statewide Live Map entry links in the header, footer, homepage, and other general entry points. Leave region-specific links unchanged.
+- Verify: regional link → return to website → main Live Map shows all Texas with no regional restriction; another regional link still selects and frames its region. Test fresh loads, existing analyzer tabs/hash navigation, mobile, and Safari. Ordinary analyzer visits without the explicit statewide option may retain their remembered view.
+
+This requires a small coordinated analyzer change; changing site links alone to a centered Texas viewport would leave the remembered region filter active. Only this plan was updated during the investigation.
+
+## Reviewer feedback preview and rollback — December 3, 2026
+
+Baseline before this review: `27535f9` on `codex/redesign-preview`. Production is unchanged. The following changes are saved as independent commits, currently local only:
+
+| Commit | Preview change | Independent rollback |
+| --- | --- | --- |
+| `d7ccdb7` | System proportional font for reading text; Monaspace Neon retained for headings/navigation and technical identity | Revert this commit to restore the previous typography. The experiment is isolated in `typography-preview.css` and its Layout import. |
+| `74b68d5` | More separation before the desktop theme switch; decorative chat marks on Discord links; menu explains Discord; official company name in footer | Revert this commit to restore the previous header/footer presentation. |
+| `8dbbb94` | Recorded status beside homepage map heading, with current activity link | Revert this commit to restore the previous map wording. |
+| `8d0271a` | MeshPeaks link and brief planning context on Coverage | Revert this commit to remove this resource. |
+| `dc3a73b` | Include the four existing regions without groups in directory search, accept the reported Corpus Christi spelling, and offer statewide Discord when no group matches | Revert this commit to restore the old directory filtering. |
+| `462f32d` | Complete-word matching in overlay and full-page search; retain user-entered quoted phrases | Revert this commit to restore Pagefind's broader default matching. |
+
+Use `git revert <commit>` on the preview branch for individual changes; do not reset or force-push shared history. Reverting all six restores the baseline presentation/behavior while retaining this planning record. Preview changes are reviewed locally first; a push to this branch redeploys only `new.meshtexas.org`.
+
+Validation: preview build passed including two Ghost articles. Browser checks verified a MeshPeaks query returns the Coverage resource, an unknown compound returns no results, and both overlay and full-page search behave consistently. Directory checks verified the reported `corpse christi` query returns Corpus Christi/CRP without claiming a listed local group, and an unknown county shows Discord guidance. Homepage reviewed in light/dark and at 390px width; mobile menu opened successfully and there was no homepage horizontal overflow. These are responsive browser checks, not physical-device testing; a separate Safari pass remains due.
+
+Remaining feedback work:
+
+- Logo: only a flattened existing logo was found. Obtain/locate the original transparent/vector Texas outline and wordmark before replacing it. Preserve the existing artwork for rollback.
+- Geographic search: all names already present in listing areas/descriptions remain searchable, and the four previously unlisted regions now participate. A complete town/county-to-group index still requires verified service-area data. Do not imply radio coverage or group membership from geographic proximity alone.
+- Map: statewide reset remains the coordinated analyzer follow-up above; no analyzer source or main-site map destinations were changed in this batch.
+- Realtime homepage embedding: no new feed or iframe was added; the existing recording is explicitly labeled. Evaluate performance and fallback behavior before a separate live-embed experiment.
+
+Reference checks: MeshCore's own company announcement uses “MeshCore Technologies Limited” (`https://blog.meshcore.io/2026/07/04/help-us-save-meshcore`). MeshPeaks identifies itself as an RF planning tool for LoRa, MeshCore, and Meshtastic (`https://meshpeaks.com/`). New explanatory wording is written for MeshTexas rather than copied from these resources.
