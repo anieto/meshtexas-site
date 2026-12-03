@@ -18,7 +18,8 @@
     Loading search…
   </p>
   <p class="search-dialog-help">
-    Use Tab to browse results. <a href="/search/">Open the full search page</a>
+    Search uses complete words. Use Tab to browse results.{" "}
+    <a href="/search/">Open the full search page</a>
   </p>
 </dialog>
 
@@ -61,6 +62,16 @@
           element: "#overlay-search",
           showSubResults: true,
           showImages: false,
+          // Require complete words rather than broad stem/partial matches.
+          processTerm: (term) =>
+            term.includes('"')
+              ? term
+              : term
+                  .trim()
+                  .split(/\s+/)
+                  .filter(Boolean)
+                  .map((word) => '"' + word + '"')
+                  .join(" "),
         });
         initialized = true;
         status.hidden = true;
