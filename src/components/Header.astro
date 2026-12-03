@@ -209,12 +209,44 @@ const links = [
   });
   function updateThemeLabel() {
     const dark = document.documentElement.dataset.theme === "dark";
+    // Ghost observes this attribute; its automatic detection only watches
+    // the comments' immediate parent, not the site's data-theme attribute.
+    document
+      .querySelectorAll<HTMLScriptElement>("script[data-ghost-comments]")
+      .forEach((script) => {
+        script.dataset.colorScheme = dark ? "dark" : "light";
+      });
+    document
+      .querySelectorAll<HTMLIFrameElement>('iframe[title="comments-frame"]')
+      .forEach((frame) => {
+        const root = frame.contentDocument?.documentElement;
+        if (root) root.style.colorScheme = dark ? "dark" : "light";
+      });
     if (themeButton) {
       themeButton.setAttribute("aria-checked", String(dark));
       themeButton.title = dark ? "Switch to light mode" : "Switch to dark mode";
     }
   }
   updateThemeLabel();
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", updateThemeLabel, {
+      once: true,
+    });
+  }
+  // Comments mount lazily. A capturing load listener also covers the iframe
+  // arriving after the header initializes, without rebuilding the discussion.
+  document.addEventListener(
+    "load",
+    (event) => {
+      if (
+        event.target instanceof HTMLIFrameElement &&
+        event.target.title === "comments-frame"
+      ) {
+        updateThemeLabel();
+      }
+    },
+    true,
+  );
   themeButton?.addEventListener("click", () => {
     const theme =
       document.documentElement.dataset.theme === "dark" ? "light" : "dark";

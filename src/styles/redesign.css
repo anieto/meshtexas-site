@@ -1689,3 +1689,9 @@ html.search-is-open {
   font-size: 0.875rem;
   font-weight: 600;
 }
+
+/* Keep the embedded document's canvas in the same scheme as the page.
+   A light iframe canvas can otherwise hide Ghost's dark-mode text. */
+iframe[title="comments-frame"] {
+  color-scheme: inherit;
+}
