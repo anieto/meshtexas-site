@@ -145,7 +145,10 @@ const links = [
         </a>
         <a class="menu-page" href={site.discord} target="_blank" rel="noopener">
           <span>MeshTexas Discord</span>
-          <small>Connect with MeshCore and Meshtastic users.</small>
+          <small>
+            Our online chat community for local connections and setup help.
+            MeshCore and Meshtastic welcome.
+          </small>
         </a>
       </div>
       <div class="menu-group">
@@ -209,7 +212,9 @@ const links = [
   });
   function updateThemeLabel() {
     const dark = document.documentElement.dataset.theme === "dark";
-    document.getElementById("ghost-comments-root")?.parentElement?.classList.toggle("comments-dark", dark);
+    document
+      .getElementById("ghost-comments-root")
+      ?.parentElement?.classList.toggle("comments-dark", dark);
     // Ghost observes this attribute; its automatic detection only watches
     // the comments' immediate parent, not the site's data-theme attribute.
     document
