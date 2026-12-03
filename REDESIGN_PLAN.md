@@ -1,6 +1,6 @@
 # MeshTexas redesign plan
 
-Updated December 2, 2026. Implementation is in progress on `codex/redesign-preview`. A local working preview includes the shared design, homepage, Communities search, Get Started, Observers, Coverage, and Community Support. Hosting at the new subdomain and production promotion are pending.
+Updated December 2, 2026. The redesign is deployed at `https://new.meshtexas.org` from `codex/redesign-preview` in the existing Cloudflare Pages project. It includes the shared design, animated homepage map preview, Communities search, Get Started, Observers, Coverage, Community Support, and the header search overlay. Production promotion remains pending; `meshtexas.org` continues to deploy from `main`.
 
 ## Purpose
 
@@ -109,20 +109,18 @@ Clearly label San Antonio-specific Keep Texas Connected / San Antonio Radio Club
 
 ## Preview at new.meshtexas.org
 
-Recommended arrangement is a dedicated redesign branch in the existing Cloudflare Pages project, with `new.meshtexas.org` attached to that branch's preview alias. `preview.meshtexas.org` is an acceptable alternative. The hostname has yet to be configured or verified.
+The public design preview is live at `https://new.meshtexas.org`. A proxied CNAME points to `codex-redesign-preview.meshtexas-site.pages.dev` in the existing `meshtexas-site` Pages project. Pushing `codex/redesign-preview` redeploys this preview; production remains on `main`. Do not merge the redesign into `main` until production promotion is explicitly approved.
 
-Cloudflare supports a custom domain for a branch through a proxied CNAME targeting the actual branch alias after its first successful deployment. Confirm the Pages project, branch deployment settings, DNS, and certificate status in the account before configuring it.
+Configured preview safeguards:
 
-Preview setup must cover the following items.
+- The preview notice and feedback path identify the test site.
+- The `new.meshtexas.org preview admin` Cloudflare Access application covers `new.meshtexas.org/admin*` and `/api/admin*`. General reviewers can view the public site; private admin workflows require Access.
+- `wrangler.jsonc` retains the production Access audience at top level. `env.preview.vars.ACCESS_AUD` uses the separate preview application's audience. Preserve both on future merges.
+- Preview D1 binding `REPEATERS_DB` uses `meshtexas-repeaters-preview` (migrated and empty). Preview R2 binding `HOST_ASSETS_BUCKET` uses `meshtexas-host-assets-preview`. Preview deployments must never bind production storage.
+- Middleware treats hosts other than `meshtexas.org`, `www.meshtexas.org`, and `meshtexas.net` as previews. It adds `X-Robots-Tag: noindex, nofollow` and rejects API write methods with HTTP 409. Keep these safeguards for the custom preview hostname and Pages aliases.
+- The Access JWT vulnerability is resolved. Verification pins the issuer to `https://meshtexas.cloudflareaccess.com`, requires RS256, a numeric unexpired `exp`, and a matching configured `ACCESS_AUD`. If the audience is unset, authentication fails closed. Signing keys are fetched only from the pinned team host, never from a token-supplied issuer. Production has the same fix in `c1cd1bc`; retain this behavior.
 
-- Add a small preview notice and a feedback path.
-- Explicitly configure preview database/storage bindings and email handling. Identify test submissions and use test records for private workflows.
-- Verify Turnstile hostname authorization and server-side validation.
-- Configure and verify authentication/access for the preview hostname and private APIs. Decide whether general reviewers need an invitation.
-- Set search-engine exclusion and verify actual responses for static pages and Pages Functions. The current article proxy removes upstream `X-Robots-Tag`, so article responses need explicit checking.
-- Check Ghost-generated links, redirects, cookies/member behavior, feeds, and canonical URLs on the preview host.
-- Verify search indexing and host-specific metadata. Avoid publishing preview-only URLs into production navigation or content.
-- Keep an identifiable deployment for review and document the production promotion and rollback procedure before launch.
+Before production promotion, verify form/email delivery and Turnstile validation, authorized admin workflows, Ghost-generated links and member behavior, search indexing, redirects, and host-specific metadata on the hosted preview. Document the production promotion and rollback procedure and identify the exact approved deployment. Preview writes remain disabled during design review.
 
 References used during planning are [Cloudflare custom branch domains](https://developers.cloudflare.com/pages/how-to/custom-branch-aliases/), [preview deployment behavior](https://developers.cloudflare.com/pages/configuration/preview-deployments/), [Pages bindings](https://developers.cloudflare.com/pages/functions/bindings/), and [Turnstile hostname management](https://developers.cloudflare.com/turnstile/additional-configuration/hostname-management/).
 
@@ -131,7 +129,7 @@ References used during planning are [Cloudflare custom branch domains](https://d
 - Keep the existing Astro/content architecture where it supports the redesign.
 - Test Ghost's layout markers and CSS against the new header/footer, including outage fallback behavior.
 - Check analyzer-backed Node Check and regional deep links through their normal entry points.
-- Review the existing Access JWT verification finding before exposing private preview workflows. Validate expected issuer, audience, and expiry with the actual Access configuration.
+- The Access JWT finding is resolved: retain pinned issuer/key retrieval, RS256, required expiry, and mandatory audience validation. Verify authorized admin workflows against the separate preview Access application without weakening these checks.
 - Handle malformed form bodies and partial failures with useful errors. Preserve existing data and avoid duplicate or inconsistent updates on retries.
 - Inventory legacy URLs and section anchors, then implement deliberate redirects for changed paths.
 - Verify registry retirement dependencies and remove Decap-specific credentials/configuration only after confirming their use.
@@ -143,7 +141,7 @@ References used during planning are [Cloudflare custom branch domains](https://d
 2. Prepare a dedicated redesign branch and shared typography, colors, navigation, footer, and responsive layouts.
 3. Implement the homepage, Communities, observer onboarding, and Community Support using existing verified content.
 4. Apply the design to guides, Node Check, hosting, articles, search, and supporting pages. Complete Decap and registry retirement with dependency handling.
-5. Configure the branch preview and custom hostname. Verify forms, admin access, Ghost, search, deep links, and failure states in the deployed environment.
+5. Branch preview, custom hostname, preview Access application, and separate storage are configured. Complete hosted integration checks before production promotion.
 6. Collect feedback from newcomers and community organizers, refine the site, and prepare the production rollout and rollback.
 
 An initial clickable prototype is approximately 1–2 developer days. A shareable integrated pilot is approximately 5–8 developer days, depending on support intake, typography/content changes, and integration findings. A custom homepage activity feed or request-tracking system adds work. These are effort estimates rather than calendar commitments.
@@ -167,11 +165,10 @@ An initial clickable prototype is approximately 1–2 developer days. A shareabl
 
 - Who receives and follows up on deployment, site-offer, and organizing requests, and what support is available statewide?
 - The existing invitation `https://discord.gg/MCEbb56CPa` was confirmed for the preview. How will county-room discovery work when those rooms are created?
-- Should the preview be publicly shareable or limited to invited reviewers?
 - What should visitors see at the retired registry URL, and what registry data should be retained for private records?
 
 ## Design references
 
 Use the approachable explanation and contribution paths of [Comchan](https://comchan.net/) and the regional directory and operator guidance of [New England Mesh](https://newenglandme.sh/) as guidance. Earlier references include NodakMesh, CascadiaMesh, Eastern US MeshCore, and Mesh101. Preserve MeshTexas's identity and verify technical claims for the Texas network.
 
-The initial implementation uses the existing email contact for deployment and organizing questions. The homepage uses an actual dated analyzer screenshot. Private host data/schema is retained while public registry APIs and Decap are retired. Preview writes are rejected and preview responses receive noindex headers. DNS and remote deployment settings have yet to be configured.
+The implementation uses the existing email contact for deployment and organizing questions. The homepage uses a dated recording of real Analyzer packet activity as an animated WebP, with a still-image option for reduced motion. The header search overlay uses the shared Pagefind index and supports Command-K / Control-K. Private host data/schema is retained while public registry APIs and Decap are retired. The hosted preview, separate storage, Access protection, write blocking, and noindex responses are configured as described above.
