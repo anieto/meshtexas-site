@@ -1,7 +1,8 @@
 ---
 import Layout from "../components/Layout.astro";
 import { regions, statewide, unlisted } from "../data/communities";
-import { site } from "../data/site";
+import { site, regionalLiveMap } from "../data/site";
+import { listingAliases } from "../lib/community-search.mjs";
 ---
 
 <Layout
@@ -32,12 +33,14 @@ import { site } from "../data/site";
   <section class="site-shell directory-section" id="regional">
     <div class="directory-toolbar">
       <div>
-        <label for="community-search">Find a city, area, or group</label>
+        <label for="community-search">
+          Find a city, county, area, or group
+        </label>
         <input
           type="search"
           id="community-search"
-          placeholder="Try Austin, Lubbock, or NTXMesh"
-          aria-controls="community-results"
+          placeholder="Try Round Rock, Williamson County, or NTXMesh"
+          aria-controls="community-results community-geography community-region-matches community-empty"
         />
       </div>
       <p class="small-note">
@@ -47,6 +50,16 @@ import { site } from "../data/site";
       </p>
     </div>
     <p id="community-count" role="status" class="small-note"></p>
+    <aside
+      id="community-geography"
+      aria-labelledby="community-geography-title"
+      hidden
+    >
+      <h2 id="community-geography-title"></h2>
+      <p id="community-geography-note" class="readable"></p>
+      <div id="community-place-choices" class="action-row"></div>
+      <div id="community-nearby-results"></div>
+    </aside>
     <div id="community-results">
       {regions.map((region) => (
         <div
@@ -59,7 +72,7 @@ import { site } from "../data/site";
             <h2>{region.name}</h2>
             <a
               class="btn btn-secondary btn-small"
-              href={site.liveMap + "?region=" + region.code}
+              href={regionalLiveMap(region.code)}
               target="_blank"
               rel="noopener"
             >
@@ -70,12 +83,14 @@ import { site } from "../data/site";
             <article
               class="directory-group"
               data-community-group
+              data-group-name={group.name}
               data-search={[
                 region.name,
                 region.code,
                 group.name,
                 group.area,
                 group.desc,
+                ...(listingAliases[group.name] || []),
               ]
                 .join(" ")
                 .toLowerCase()}
@@ -126,7 +141,7 @@ import { site } from "../data/site";
             </h2>
             <a
               class="btn btn-secondary btn-small"
-              href={site.liveMap + "?region=" + region.code}
+              href={regionalLiveMap(region.code)}
               target="_blank"
               rel="noopener"
             >
@@ -148,14 +163,26 @@ import { site } from "../data/site";
     <div id="community-empty" hidden>
       <h2>No matching group listed.</h2>
       <p>
-        We may not have a local group listed for your town or county yet. Try a
-        nearby city, or join MeshTexas Discord—our online chat community—to find
-        other operators.
+        We may not have a local group listed for your town or county yet. Search
+        a town or county, browse the listings, or join MeshTexas Discord—our
+        online chat community—to find other operators.
       </p>
       <a href={site.discord} target="_blank" rel="noopener">
         Join the conversation
       </a>
     </div>
+    <p class="small-note community-data-source">
+      Place lookup uses{" "}
+      <a
+        href="https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.2025.html"
+        target="_blank"
+        rel="noopener"
+      >
+        2025 U.S. Census Gazetteer data
+      </a>{" "}
+      for Texas cities, towns, census-designated places, and all 254 counties.
+      Some unincorporated communities may not be included.
+    </p>
     <noscript>
       <p>
         Browse the regional listings below. Searching this directory requires
@@ -215,11 +242,7 @@ import { site } from "../data/site";
     </p>
     <div class="inline-notes">
       {unlisted.map((region) => (
-        <a
-          href={site.liveMap + "?region=" + region.code}
-          target="_blank"
-          rel="noopener"
-        >
+        <a href={regionalLiveMap(region.code)} target="_blank" rel="noopener">
           {region.name} ({region.code})
         </a>
       ))}
@@ -240,9 +263,9 @@ import { site } from "../data/site";
     <div class="site-shell readable">
       <h2>Keep your community in the loop.</h2>
       <p>
-        To add a group or fix a link, email its name, area served, and public
-        contact links. Groups are welcome whichever broker, map, or radio
-        firmware they use.
+        To add a group or fix a link, email its name, home city, towns and
+        counties served, and public contact links. Groups are welcome whichever
+        broker, map, or radio firmware they use.
       </p>
       <a
         class="btn btn-secondary"
@@ -254,47 +277,5 @@ import { site } from "../data/site";
   </section>
 </Layout>
 <script>
-  const search = document.querySelector<HTMLInputElement>("#community-search");
-  const groups = Array.from(
-    document.querySelectorAll<HTMLElement>("[data-community-group]"),
-  );
-  const regions = Array.from(
-    document.querySelectorAll<HTMLElement>("[data-community-region]"),
-  );
-  const count = document.querySelector("#community-count");
-  const empty = document.querySelector<HTMLElement>("#community-empty");
-  function filterCommunities() {
-    const query = search?.value.trim().toLowerCase() || "";
-    let visible = 0;
-    for (const group of groups) {
-      group.hidden = !group.dataset.search?.includes(query);
-      if (!group.hidden) visible++;
-    }
-    for (const region of regions)
-      region.hidden = !region.querySelector(
-        "[data-community-group]:not([hidden])",
-      );
-    if (count)
-      count.textContent =
-        visible +
-        (visible === 1 ? " group" : " groups") +
-        (query ? " found" : " listed");
-    const unlisted = document.querySelectorAll<HTMLElement>(
-      "[data-unlisted-region]",
-    );
-    let matchingRegions = 0;
-    for (const region of unlisted) {
-      region.hidden = !query || !region.dataset.search?.includes(query);
-      if (!region.hidden) matchingRegions++;
-    }
-    const regionMatches = document.querySelector<HTMLElement>(
-      "#community-region-matches",
-    );
-    if (regionMatches) regionMatches.hidden = matchingRegions === 0;
-    if (count && matchingRegions)
-      count.textContent += ` · ${matchingRegions} matching region${matchingRegions === 1 ? "" : "s"} without a listed group`;
-    if (empty) empty.hidden = visible > 0 || matchingRegions > 0;
-  }
-  search?.addEventListener("input", filterCommunities);
-  filterCommunities();
+  import "../scripts/community-directory";
 </script>

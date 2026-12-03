@@ -1726,3 +1726,17 @@ a[href*="discord.gg/"]:not(.menu-page)::after,
     margin-inline-start: 0;
   }
 }
+
+/* Geographic suggestions stay separate from confirmed directory matches. */
+#community-geography {
+  margin-block: 24px 32px;
+  padding-block: 20px;
+  border-block: 1px solid var(--border);
+}
+#community-geography > h2 { font-size: 1.25rem; margin-bottom: 12px; }
+#community-geography > p { color: var(--text-muted); }
+#community-place-choices:empty,
+#community-nearby-results:empty { display: none; }
+#community-nearby-results { margin-top: 24px; }
+.community-distance { margin-block: 6px 12px; font-weight: 600; }
+.community-data-source { margin-top: 24px; max-width: 82ch; }
