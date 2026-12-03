@@ -4,15 +4,15 @@ Source for [meshtexas.org](https://meshtexas.org) — the public-facing site for
 
 ## Stack
 
-[Astro](https://astro.build), static output. Content lives in typed content collections, editable directly in the repo or through a web-based CMS ([Decap](https://decapcms.org)) at `/admin`. **Articles are the exception:** `/articles/*` is served by [Ghost](https://ghost.org) on the MeshTexas server (admin at `write.meshtexas.org/articles/ghost/`), wrapped in this site's layout by `functions/articles/[[path]].js`. The Ghost theme lives in `ghost-theme/`.
+[Astro](https://astro.build), static output. Guides and hosting content live in typed content collections, edited directly in the repository. Community directory records live in `src/data/communities.ts`. **Articles are the exception:** `/articles/*` is served by [Ghost](https://ghost.org) on the MeshTexas server (admin at `write.meshtexas.org/articles/ghost/`), wrapped in this site's layout by `functions/articles/[[path]].js`. The Ghost theme lives in `ghost-theme/`.
 
 - `src/pages/` — routes (homepage, Connect, About, Host a Node, Contribute, Search); `partials/chrome.astro` is the layout the Articles proxy wraps Ghost pages in
 - `src/components/` — shared Layout/Header/Footer/Callout components
 - `src/content/` — content collections (`host-a-node/`, `learn/`)
 - `src/content.config.ts` — collection schemas
 - `src/styles/global.css` — shared styles, light/dark theme
-- `public/admin/` — Decap CMS config and entry page
-- `functions/api/` — Cloudflare Pages Functions handling the CMS's GitHub OAuth login
+- `functions/api/` — analyzer-backed Node Check, hosting inquiries, and protected host asset management
+- `src/pages/admin/` — private host asset screens and links to Ghost publishing
 
 ## Local development
 
@@ -22,6 +22,21 @@ npm run dev
 ```
 
 `npm run build` also runs [Pagefind](https://pagefind.app) (site search) as a postbuild step automatically.
+
+## Redesign preview
+
+The redesign is developed on `codex/redesign-preview`. See [REDESIGN_PLAN.md](REDESIGN_PLAN.md) for scope and remaining launch decisions.
+
+```
+npm run build:preview
+npm run preview:local
+```
+
+The local Pages preview runs at `http://127.0.0.1:8788` and includes Pages Functions. Plain Astro development is useful for layout work, while Node Check and Ghost proxy behavior require the Pages preview.
+
+Preview hosts receive `noindex` responses and reject API writes, including host inquiries and host-record edits. Deployment/organizing help uses explicit email links. Private host data is retained in the existing schema. Decap and public registry APIs have retired and respond with HTTP 410. The homepage network image is a dated screenshot linked to the preferred live map.
+
+A hosted preview and `new.meshtexas.org` still need Cloudflare branch/DNS/access configuration. Production remains tied to `main`. After the preview review, confirm private admin access, email delivery, Ghost member behavior, and data bindings before promotion.
 
 ## Contributing content
 

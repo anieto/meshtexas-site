@@ -10,7 +10,9 @@
     "build": "astro build",
     "postbuild": "node scripts/pagefind.mjs",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "build:preview": "PUBLIC_SITE_PREVIEW=true npm run build",
+    "preview:local": "wrangler pages dev dist --ip 127.0.0.1 --port 8788"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.19",

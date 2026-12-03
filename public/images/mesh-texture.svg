@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="760" viewBox="0 0 520 760">
+  <!-- Static network geometry shared with the NodeScope mesh background. -->
+  <g fill="none" stroke="#247dc0" stroke-opacity=".32" stroke-width="1">
+    <path d="M-41.6 91.2L93.6 53.2"/>
+    <path d="M-41.6 91.2L41.6 326.8"/>
+    <path d="M93.6 53.2L176.8 190.0"/>
+    <path d="M176.8 190.0L41.6 326.8"/>
+    <path d="M41.6 326.8L130.0 516.8"/>
+    <path d="M130.0 516.8L-31.2 638.4"/>
+    <path d="M130.0 516.8L249.6 691.6"/>
+    <path d="M-31.2 638.4L249.6 691.6"/>
+    <path d="M249.6 691.6L379.6 577.6"/>
+    <path d="M379.6 577.6L488.8 714.4"/>
+    <path d="M379.6 577.6L551.2 440.8"/>
+    <path d="M488.8 714.4L551.2 440.8"/>
+    <path d="M551.2 440.8L405.6 334.4"/>
+    <path d="M405.6 334.4L478.4 144.4"/>
+    <path d="M478.4 144.4L353.6 45.6"/>
+    <path d="M405.6 334.4L353.6 45.6"/>
+  </g>
+  <g fill="#f77520" fill-opacity=".5">
+    <circle cx="-41.6" cy="91.2" r="2.5"/>
+    <circle cx="93.6" cy="53.2" r="2.5"/>
+    <circle cx="176.8" cy="190.0" r="2.5"/>
+    <circle cx="41.6" cy="326.8" r="2.5"/>
+    <circle cx="130.0" cy="516.8" r="2.5"/>
+    <circle cx="-31.2" cy="638.4" r="2.5"/>
+    <circle cx="249.6" cy="691.6" r="2.5"/>
+    <circle cx="379.6" cy="577.6" r="2.5"/>
+    <circle cx="488.8" cy="714.4" r="2.5"/>
+    <circle cx="551.2" cy="440.8" r="2.5"/>
+    <circle cx="405.6" cy="334.4" r="2.5"/>
+    <circle cx="478.4" cy="144.4" r="2.5"/>
+    <circle cx="353.6" cy="45.6" r="2.5"/>
+  </g>
+</svg>

@@ -1,0 +1,113 @@
+---
+import Layout from "../components/Layout.astro";
+import { site } from "../data/site";
+---
+
+<Layout
+  title="Understand local coverage — MeshTexas"
+  description="Explore the Texas MeshCore live map and learn how observer data, node locations, and terrain relate to coverage."
+>
+  <div class="page-intro">
+    <div class="site-shell">
+      <p class="eyebrow">Explore what’s around you</p>
+      <h1>What can your radio reach?</h1>
+      <p class="hero-sub">
+        Our Live Map and Analyzer show the MeshCore network. Check with local
+        operators, then test from the places you actually want to use your
+        radio.
+      </p>
+      <div class="action-row">
+        <a
+          class="btn btn-primary"
+          href={site.liveMap}
+          target="_blank"
+          rel="noopener"
+        >
+          Open Live Map
+        </a>
+        <a href={site.analyzer} target="_blank" rel="noopener">
+          Network Analyzer
+        </a>
+      </div>
+    </div>
+  </div>
+  <section class="site-shell guide-layout">
+    <aside class="guide-nav" aria-label="On this page">
+      <h2>Reading the network</h2>
+      <a href="#observations">What’s been heard</a>
+      <a href="#terrain">Terrain & placement</a>
+      <a href="#test">Test your radio</a>
+      <a href="#gaps">Gaps on the map</a>
+    </aside>
+    <div class="guide-content">
+      <article id="observations">
+        <h2>A map starts with observations.</h2>
+        <p>
+          The live view shows nodes and traffic that reach participating
+          observers. A node marker can show an advertised location, and recent
+          activity tells you that something was heard.
+        </p>
+        <p>
+          That information helps you explore the network. It doesn’t establish
+          reliable reception at every nearby address. Observer availability,
+          antenna placement, local radio settings, and time all affect what
+          appears.
+        </p>
+        <a href={site.liveMap} target="_blank" rel="noopener">
+          Watch the network in the analyzer’s live view
+        </a>
+      </article>
+      <article id="terrain">
+        <h2>Height and terrain make a difference.</h2>
+        <p>
+          A clear path between antennas can matter more than distance alone.
+          Hills, buildings, trees, and a low indoor antenna can change your
+          results substantially.
+        </p>
+        <p>
+          The standalone MeshTexas map includes line-of-sight profiles and
+          propagation estimates to help plan a site. Treat those predictions as
+          planning inputs and confirm them with field tests.
+        </p>
+        <div class="inline-notes">
+          <a href={site.planningMap} target="_blank" rel="noopener">
+            Terrain & line-of-sight tools
+          </a>
+          <a href="/learn/antennas">Antenna guide</a>
+        </div>
+      </article>
+      <article id="test">
+        <h2>Try the places that matter to you.</h2>
+        <p>
+          Ask your local group about radio settings, repeaters, and test
+          locations. Send an advert from your radio, then use Node Check to see
+          whether an observer heard it.
+        </p>
+        <p>
+          Try more than one location and time. Ask another operator to exchange
+          messages with you. A successful message exchange gives different
+          information from an advert appearing on an observer.
+        </p>
+        <div class="inline-notes">
+          <a href="/communities">Find local operators</a>
+          <a href="/node-check">Open Node Check</a>
+        </div>
+      </article>
+      <article id="gaps">
+        <h2>No dots nearby?</h2>
+        <p>
+          Your area may have few radios, or it may have a local mesh without an
+          observer reporting to these tools. Start a conversation before drawing
+          conclusions from an empty map.
+        </p>
+        <div class="inline-notes">
+          <a href={site.discord} target="_blank" rel="noopener">
+            Ask in MeshTexas Discord
+          </a>
+          <a href="/observers">Connect an observer</a>
+          <a href="/support#deployment">Discuss a coverage gap</a>
+        </div>
+      </article>
+    </div>
+  </section>
+</Layout>

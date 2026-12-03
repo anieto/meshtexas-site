@@ -1,0 +1,135 @@
+---
+import Layout from "../components/Layout.astro";
+import { site } from "../data/site";
+---
+
+<Layout
+  title="Get on the mesh — MeshTexas"
+  description="Your first MeshCore radio, from choosing hardware to pairing the app and sending a message in Texas."
+>
+  <div class="page-intro">
+    <div class="site-shell">
+      <p class="eyebrow">Your first radio connection</p>
+      <h1>Get on the mesh.</h1>
+      <p class="hero-sub">
+        Start with a compatible radio and a nearby community. We’ll help you
+        take it from there.
+      </p>
+    </div>
+  </div>
+  <section class="site-shell guide-layout">
+    <aside class="guide-nav" aria-label="On this page">
+      <h2>From radio to first message</h2>
+      <a href="#before-you-buy">Before you buy</a>
+      <a href="#radio">Choose a radio</a>
+      <a href="#firmware">Install MeshCore</a>
+      <a href="#pair">Pair your phone</a>
+      <a href="#message">Send a message</a>
+    </aside>
+    <div class="guide-content">
+      <article id="before-you-buy">
+        <h2>Before you buy</h2>
+        <h3>Who do you want to communicate with?</h3>
+        <p>
+          Most communities listed here use MeshCore for their broader networks.
+          Meshtastic can also suit a group of friends, an event, or a temporary
+          setup, and has ongoing community networks of its own. Ask the people
+          you want to reach which platform they use: the two don’t communicate
+          directly over radio.
+        </p>
+        <p>
+          This guide walks through MeshCore. The MeshTexas Discord welcomes
+          users of both platforms.
+        </p>
+        <p>
+          Ask a local group which devices and settings work well in your area.
+          Radio range depends on terrain and antenna placement. A node on a map
+          is a useful clue, and testing tells you more.
+        </p>
+        <div class="inline-notes">
+          <a href="/communities">Find a local community</a>
+          <a href="/learn/meshcore-vs-meshtastic">
+            Compare MeshCore and Meshtastic
+          </a>
+          <a href="/coverage">Understand coverage</a>
+        </div>
+      </article>
+      <article id="radio">
+        <h2>Choose a radio</h2>
+        <p>
+          A companion radio connects to your phone, usually over Bluetooth. It
+          handles the radio side while the MeshCore app handles your contacts
+          and messages. Some devices have their own keyboard and screen.
+        </p>
+        <p>
+          Check support for the exact board and its US radio-band version before
+          buying. The MeshCore flasher lists supported devices.
+        </p>
+        <div class="inline-notes">
+          <a href="https://flasher.meshcore.io/" target="_blank" rel="noopener">
+            Official device & firmware flasher
+          </a>
+          <a href="https://mesh101.com" target="_blank" rel="noopener">
+            Mesh101 hardware guides
+          </a>
+        </div>
+      </article>
+      <article id="firmware">
+        <h2>Install MeshCore</h2>
+        <p>
+          Use the official web flasher and the instructions for your exact
+          device. Choose its companion role for use with a phone. A repeater or
+          observer uses a different setup.
+        </p>
+        <p>
+          Attach the correct antenna before transmitting, then confirm your
+          local community’s radio settings.
+        </p>
+        <a href="/learn/getting-started">Read the detailed setup guide</a>
+      </article>
+      <article id="pair">
+        <h2>Pair your phone</h2>
+        <p>
+          Install the MeshCore app, turn on your radio, and connect using the
+          app’s device picker. Follow your device’s pairing instructions. Give
+          it a recognizable name and check your radio settings with your local
+          group.
+        </p>
+        <a href="https://meshcore.io/" target="_blank" rel="noopener">
+          Find the MeshCore apps
+        </a>
+      </article>
+      <article id="message">
+        <h2>Send a message</h2>
+        <p>
+          With compatible settings and radios in range, send a short
+          introduction on the local public channel. Public channels can be read
+          by other people listening. Use a direct message or a private channel
+          with a secret key for private conversations.
+        </p>
+        <p>
+          To check how far your node’s advert reaches the observers, use Node
+          Check. Observers only report traffic they hear, so an empty result is
+          one piece of information to investigate.
+        </p>
+        <div class="action-row">
+          <a class="btn btn-primary" href="/node-check">
+            Open Node Check
+          </a>
+          <a href="/learn/is-the-mesh-private">Understand privacy</a>
+        </div>
+      </article>
+      <h2>Need a hand?</h2>
+      <p>
+        Bring your device model and a description of what you’ve tried. Your
+        local group or the MeshTexas Discord can help you work through it.
+      </p>
+      <div class="inline-notes">
+        <a href={site.discord} target="_blank" rel="noopener">
+          Ask in MeshTexas Discord
+        </a>
+        <a href="/learn">Browse the learning guides</a>
+      </div>
+    </div>
+  </section>
+</Layout>

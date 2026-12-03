@@ -1,0 +1,130 @@
+---
+import Layout from "../components/Layout.astro";
+import { site } from "../data/site";
+---
+
+<Layout
+  title="Connect an observer — MeshTexas"
+  description="Help put your Texas mesh on the map. Learn what a MeshCore observer needs and follow the MeshTexas broker setup instructions."
+>
+  <div class="page-intro">
+    <div class="site-shell">
+      <p class="eyebrow">Contribute a view of your local mesh</p>
+      <h1>Put your area on the map.</h1>
+      <p class="hero-sub">
+        An observer reports the radio traffic it hears to MeshTexas. That’s what
+        feeds the live map and analyzer.
+      </p>
+      <div class="action-row">
+        <a class="btn btn-primary" href="/connect#observer">
+          Open observer setup
+        </a>
+        <a href="/join">Bring your community aboard</a>
+      </div>
+    </div>
+  </div>
+  <section class="site-shell guide-layout">
+    <aside class="guide-nav" aria-label="On this page">
+      <h2>Observer onboarding</h2>
+      <a href="#what-it-does">What it does</a>
+      <a href="#requirements">What you need</a>
+      <a href="#setup">Set it up</a>
+      <a href="#verify">Check your data</a>
+      <a href="#privacy">Reporting & privacy</a>
+    </aside>
+    <div class="guide-content">
+      <article id="what-it-does">
+        <h2>What it does</h2>
+        <p>
+          Your observer hears local MeshCore packets and sends observations over
+          the internet to our MQTT broker. The analyzer uses them to show nodes,
+          signal information, and packet paths.
+        </p>
+        <p>
+          A repeater relays radio traffic to extend reach. Observer reporting
+          makes that activity visible online. Some installations do both jobs.
+        </p>
+      </article>
+      <article id="requirements">
+        <h2>What you need</h2>
+        <ul>
+          <li>
+            A radio supported by your chosen observer firmware or capture
+            software.
+          </li>
+          <li>Internet at the site, through Wi-Fi or a connected host.</li>
+          <li>
+            Reliable power and a suitable antenna with a useful view of your
+            area.
+          </li>
+          <li>
+            Your local radio settings and the appropriate reporting region.
+          </li>
+        </ul>
+        <p>
+          Our instructions cover dedicated MQTT observer firmware,
+          meshcoretomqtt, and meshcore-packet-capture. Choose the route that
+          fits your hardware.
+        </p>
+      </article>
+      <article id="setup">
+        <h2>Set it up</h2>
+        <p>
+          Follow the existing configuration guide for your observer method. It
+          includes broker settings, supported region codes, and the differences
+          to check when reporting to multiple networks.
+        </p>
+        <div class="action-row">
+          <a class="btn btn-primary" href="/connect#observer">
+            Follow the setup instructions
+          </a>
+        </div>
+        <p style="margin-top:20px">
+          If your region is missing, email your city to{" "}
+          <a href="mailto:info@meshtexas.org?subject=Observer%20region">
+            info@meshtexas.org
+          </a>{" "}
+          so we can help select or add its code.
+        </p>
+      </article>
+      <article id="verify">
+        <h2>Check your data</h2>
+        <p>
+          Open the analyzer and filter to your reporting region. Check for your
+          observer and recent observations. A nearby node advert can help
+          confirm the whole path is working.
+        </p>
+        <div class="inline-notes">
+          <a href={site.analyzer} target="_blank" rel="noopener">
+            Open Network Analyzer
+          </a>
+          <a href={site.liveMap} target="_blank" rel="noopener">
+            Open Live Map
+          </a>
+          <a href="/node-check">Check a node</a>
+        </div>
+      </article>
+      <article id="privacy">
+        <h2>Reporting & privacy</h2>
+        <p>
+          Observers report what reaches their radio. Public and hashtag channels
+          can be readable by anyone with the relevant known key. Direct messages
+          and private channels with secret keys remain encrypted in the
+          collected packets.
+        </p>
+        <p>
+          MeshTexas’s collection and retention practices are described on the
+          privacy page. Let your local community know when you connect an
+          observer.
+        </p>
+        <div class="inline-notes">
+          <a href="/privacy">Data & retention</a>
+          <a href="/learn/is-the-mesh-private">Mesh privacy explained</a>
+          <a href={site.discord} target="_blank" rel="noopener">
+            Ask for observer help
+          </a>
+        </div>
+      </article>
+    </div>
+  </section>
+</Layout>

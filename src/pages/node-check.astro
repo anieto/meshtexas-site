@@ -15,7 +15,7 @@ import Layout from '../components/Layout.astro';
         <div class="nc-search-box">
           <input id="nc-query" name="q" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"
             placeholder="Node name, public key, or shared contact link" required maxlength="300">
-          <button type="submit" class="nc-btn nc-btn-primary" id="nc-submit">Check</button>
+          <button type="submit" class="btn btn-primary nc-btn nc-btn-primary" id="nc-submit">Check</button>
         </div>
         <p class="nc-mine" id="nc-mine" hidden></p>
       </form>
@@ -42,7 +42,7 @@ import Layout from '../components/Layout.astro';
             <p>In the MeshCore app, send an advert and choose Flood. On a repeater or room server, use the <code>advert</code> command. Give it a minute to reach the observers, then check again.</p>
           </div>
         </details>
-        <p class="nc-footnote">Results come from the <a href="https://analyzer.meshtexas.org" target="_blank" rel="noopener">MeshTexas analyzer ↗</a>, which only hears what reaches one of its observers. They update about every 30 seconds.</p>
+        <p class="nc-footnote">Results come from the <a href="https://analyzer.meshtexas.org/#/home" target="_blank" rel="noopener">MeshTexas analyzer ↗</a>, which only hears what reaches one of its observers. They update about every 30 seconds.</p>
       </div>
     </div>
   </section>
@@ -70,19 +70,7 @@ import Layout from '../components/Layout.astro';
   .nc-search-box input:focus { outline: none; }
   .nc-mine { margin: 10px 2px 0; font-size: 0.85rem; color: var(--text-muted); }
 
-  .nc-btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    padding: 8px 14px; border-radius: 8px; font: inherit; font-size: 0.875rem; font-weight: 500;
-    border: 1px solid var(--border); background: var(--bg-3); color: var(--text);
-    cursor: pointer; white-space: nowrap; text-decoration: none;
-  }
-  .nc-btn:hover { border-color: var(--accent); text-decoration: none; color: var(--text); }
-  .nc-btn-primary { background: var(--accent-dim); border-color: var(--accent-dim); color: #fff; padding: 10px 22px; font-size: 0.95rem; }
-  .nc-btn-primary:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .nc-btn:disabled { opacity: 0.6; cursor: progress; }
-  .nc-btn-live { border-color: var(--accent); color: var(--accent); }
   .nc-btn-live::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
-  .nc-btn-live:hover { background: var(--accent-dim); border-color: var(--accent-dim); color: #fff; }
   #nc-result [hidden] { display: none !important; }
   .nc-linkish { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); cursor: pointer; }
   .nc-linkish:hover { text-decoration: underline; }
@@ -509,7 +497,7 @@ import Layout from '../components/Layout.astro';
   function livePanel(key: string, nodeName: string | null, { autoStart = false, onClose }: { autoStart?: boolean; onClose?: () => void } = {}) {
     const panel = el('div', { class: 'nc-panel nc-live' });
     const intro = () => {
-      const start = el('button', { type: 'button', class: 'nc-btn nc-btn-primary' }, 'Start live test');
+      const start = el('button', { type: 'button', class: 'btn btn-primary nc-btn nc-btn-primary' }, 'Start live test');
       start.addEventListener('click', () => begin());
       panel.className = 'nc-panel nc-live';
       panel.replaceChildren(
@@ -535,7 +523,7 @@ import Layout from '../components/Layout.astro';
       const status = el('span', { class: 'nc-live-status' }, el('span', { class: 'nc-pulse', 'aria-hidden': 'true' }), 'Starting…');
       const time = el('span', { class: 'nc-live-time' }, clock(LIVE_SECONDS));
       const bar = el('span', { style: 'width:100%' });
-      const stop = el('button', { type: 'button', class: 'nc-btn' }, 'Stop');
+      const stop = el('button', { type: 'button', class: 'btn btn-secondary nc-btn' }, 'Stop');
       const note = el('p', { class: 'nc-live-note' },
         'Send a flood advert now: in the MeshCore app, send an advert and choose Flood; on a repeater or room server, run ',
         el('code', {}, 'advert'), '. Reports usually arrive within a few seconds.');
@@ -603,10 +591,10 @@ import Layout from '../components/Layout.astro';
         stopLive = null;
         bar.style.width = '0%';
         time.textContent = '';
-        const again = el('button', { type: 'button', class: 'nc-btn' }, 'Run again');
+        const again = el('button', { type: 'button', class: 'btn btn-secondary nc-btn' }, 'Run again');
         again.addEventListener('click', () => begin());
         if (onClose) {
-          const close = el('button', { type: 'button', class: 'nc-btn' }, 'Close');
+          const close = el('button', { type: 'button', class: 'btn btn-secondary nc-btn' }, 'Close');
           close.addEventListener('click', onClose);
           stop.replaceWith(again, close);
         } else {
@@ -667,7 +655,7 @@ import Layout from '../components/Layout.astro';
 
   function renderReport(report: Report) {
     const shareUrl = `${location.origin}/node-check/${report.node.key.slice(0, 16)}`;
-    const copy = el('button', { type: 'button', class: 'nc-btn' }, 'Copy link');
+    const copy = el('button', { type: 'button', class: 'btn btn-secondary nc-btn' }, 'Copy link');
     copy.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(shareUrl);
@@ -676,7 +664,7 @@ import Layout from '../components/Layout.astro';
         copy.textContent = shareUrl;
       }
     });
-    const again = el('button', { type: 'button', class: 'nc-btn' }, 'Check again');
+    const again = el('button', { type: 'button', class: 'btn btn-secondary nc-btn' }, 'Check again');
     again.addEventListener('click', () => run(report.node.key));
 
     // The live test stays out of the way until asked for, then opens under
@@ -688,7 +676,7 @@ import Layout from '../components/Layout.astro';
       liveSlot.hidden = true;
       liveButton.focus();
     };
-    const liveButton = el('button', { type: 'button', class: 'nc-btn nc-btn-live' }, 'Live test');
+    const liveButton = el('button', { type: 'button', class: 'btn btn-secondary nc-btn nc-btn-live' }, 'Live test');
     liveButton.addEventListener('click', () => {
       stopLive?.();
       liveSlot.replaceChildren(livePanel(report.node.key, report.node.name, { autoStart: true, onClose: closeLive }));
@@ -714,7 +702,7 @@ import Layout from '../components/Layout.astro';
           liveButton,
           again,
           copy,
-          el('a', { class: 'nc-btn', href: report.analyzerUrl, target: '_blank', rel: 'noopener' }, 'Analyzer ↗'),
+          el('a', { class: 'btn btn-secondary nc-btn', href: report.analyzerUrl, target: '_blank', rel: 'noopener' }, 'Analyzer ↗'),
         ),
       ),
       el('div', { class: 'nc-status' }, report.verdict.headline),

@@ -68,6 +68,10 @@ export async function onRequestPost(context) {
     return jsonResponse({ error: 'Invalid JSON body' }, 400);
   }
 
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return jsonResponse({ error: 'Expected a JSON object' }, 400);
+  }
+
   const email = typeof body.email === 'string' ? body.email.trim() : '';
   const address = typeof body.address === 'string' ? body.address.trim() : '';
   const roofHeight = typeof body.roofHeight === 'string' ? body.roofHeight.trim() : '';

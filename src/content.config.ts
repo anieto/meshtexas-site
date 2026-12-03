@@ -1,8 +1,7 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
-// Field schema mirrors admin-config-sketch.yml's Decap CMS config exactly —
-// this is the source of truth for both, don't let them drift apart.
+// Repository-authored content is validated here during the Astro build.
 
 const hostANode = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/host-a-node' }),

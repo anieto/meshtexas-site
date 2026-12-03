@@ -143,7 +143,10 @@ async function loadChrome(env, url) {
     .replace(/<meta\s+(?:charset|name="viewport"|name="description"|property="og:[^"]*"|name="twitter:[^"]*")[^>]*>/gi, '');
   return {
     head,
-    header: html.slice(bodyStart, slot),
+    header: html.slice(bodyStart, slot).replace(
+      'href="/articles"',
+      'href="/articles" aria-current="page"'
+    ),
     footer: html.slice(slot + SLOT.length, bodyEnd),
   };
 }

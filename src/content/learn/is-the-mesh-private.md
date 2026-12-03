@@ -27,7 +27,7 @@ If you want a conversation nobody can follow, you don't stop the room from heari
 
 ## What observers do (and don't do)
 
-An [observer](/learn/glossary#observer-node) is a radio that listens to mesh traffic and reports what it hears to our [broker](/learn/glossary#broker). The broker feeds the [analyzer](https://analyzer.meshtexas.org) and [live map](https://livemap.meshtexas.org).
+An [observer](/learn/glossary#observer-node) is a radio that listens to mesh traffic and reports what it hears to our [broker](/learn/glossary#broker). The broker feeds the [analyzer](https://analyzer.meshtexas.org) and [live map](https://analyzer.meshtexas.org/#/live).
 
 An observer is **not a bridge between the mesh and the internet**:
 

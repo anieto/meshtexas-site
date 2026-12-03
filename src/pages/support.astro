@@ -1,0 +1,134 @@
+---
+import Layout from "../components/Layout.astro";
+import { site } from "../data/site";
+---
+
+<Layout
+  title="Community support — MeshTexas"
+  description="Get help planning a Texas MeshCore deployment, offer a repeater site, connect an observer, or start a local mesh group."
+>
+  <div class="page-intro">
+    <div class="site-shell">
+      <p class="eyebrow">Resources for the people building it</p>
+      <h1>Grow your local mesh.</h1>
+      <p class="hero-sub">
+        Share what you’re working on. We can help you find guidance, nearby
+        operators, and resources for your next step.
+      </p>
+    </div>
+  </div>
+  <section class="site-shell">
+    <article class="support-row" id="deployment">
+      <h2>Plan a deployment.</h2>
+      <div>
+        <p>
+          Working on a coverage gap or your first repeater? Email us a little
+          context so we can help you work out where to start.
+        </p>
+        <ul>
+          <li>Your town or county and the area you want to connect.</li>
+          <li>The equipment and potential sites you already have.</li>
+          <li>What you’ve tested and what help you’re looking for.</li>
+        </ul>
+        <a
+          class="btn btn-primary"
+          href="mailto:info@meshtexas.org?subject=Deployment%20help&body=Town%20or%20county%3A%0A%0AArea%20we%20want%20to%20connect%3A%0A%0AEquipment%20and%20sites%20available%3A%0A%0ATests%20so%20far%3A%0A%0AHelp%20needed%3A"
+        >
+          Email a deployment question
+        </a>
+        <p class="small-note" style="margin-top:16px">
+          This opens your email app. Volunteer assistance depends on the area,
+          available people, and the project.
+        </p>
+      </div>
+    </article>
+    <article class="support-row" id="hosting">
+      <h2>Offer a repeater site.</h2>
+      <div>
+        <p>
+          A good location can be more valuable than extra transmit power. If you
+          have a rooftop, elevated site, or a clear view toward a gap, find out
+          what hosting involves.
+        </p>
+        <p>
+          The existing commercial hosting program describes San Antonio-area
+          installation arrangements. For other areas, contact us to discuss
+          local possibilities.
+        </p>
+        <a class="btn btn-secondary" href="/host-a-node">
+          Read about hosting
+        </a>
+      </div>
+    </article>
+    <article class="support-row" id="organizing">
+      <h2>Bring people together.</h2>
+      <div>
+        <p>
+          Start by meeting the operators around you. Join an established group
+          or use MeshTexas Discord to find others nearby. County rooms are
+          planned to make those introductions easier.
+        </p>
+        <p>
+          Want to start a group? Tell us your area, where people can reach you,
+          and what would help. We can share resources and add a public listing
+          when you’re ready.
+        </p>
+        <div class="inline-notes">
+          <a href={site.discord} target="_blank" rel="noopener">
+            Join MeshTexas Discord
+          </a>
+          <a href="mailto:info@meshtexas.org?subject=Starting%20a%20local%20mesh%20group">
+            Ask for organizing help
+          </a>
+          <a href="/communities#add">List your group</a>
+        </div>
+      </div>
+    </article>
+    <article class="support-row" id="observers">
+      <h2>Make your network visible.</h2>
+      <div>
+        <p>
+          Connect an observer to help your community understand its traffic,
+          paths, and signal observations. MeshTexas hosts the broker and shared
+          tools.
+        </p>
+        <div class="inline-notes">
+          <a href="/observers">Observer onboarding</a>
+          <a href="/join">Bring your area to MeshTexas</a>
+        </div>
+      </div>
+    </article>
+  </section>
+  <section class="tint">
+    <div class="site-shell">
+      <h2>Tools for your next site</h2>
+      <div class="support-links">
+        <article>
+          <h3>Terrain & line of sight</h3>
+          <p>
+            Explore elevation profiles, terrain, and propagation estimates on
+            the standalone map.
+          </p>
+          <a href={site.planningMap} target="_blank" rel="noopener">
+            Open planning tools
+          </a>
+        </article>
+        <article>
+          <h3>Installation guidance</h3>
+          <p>
+            Work through placement, antennas, power, and weather protection.
+          </p>
+          <a href="/learn/repeaters">Read the repeater guide</a>
+        </article>
+        <article>
+          <h3>Share your results</h3>
+          <p>
+            A build report or field test helps the next community make better
+            decisions.
+          </p>
+          <a href="/contribute">Write a community article</a>
+        </article>
+      </div>
+    </div>
+  </section>
+</Layout>

@@ -3,7 +3,7 @@ import Layout from '../../components/Layout.astro';
 ---
 <Layout
   title="Admin Dashboard — MeshTexas"
-  description="Links to MeshTexas admin tools: content, repeater requests, and the commercial host asset database."
+  description="Private commercial host asset records and links to article publishing."
 >
   <div data-pagefind-ignore="all">
     <div class="page-intro">
@@ -19,17 +19,13 @@ import Layout from '../../components/Layout.astro';
     <section class="about-section">
       <div class="container-narrow">
         <div class="admin-dashboard-grid">
-          <a class="admin-dashboard-card" href="/admin/requests">
-            <h3>Repeater Requests</h3>
-            <p>Review pending edit and deletion requests for the public repeater directory.</p>
-          </a>
           <a class="admin-dashboard-card" href="/admin/hosts">
             <h3>Commercial Host Assets</h3>
             <p>Contact info, roof/mounting details, and equipment on file for each commercial repeater install.</p>
           </a>
-          <a class="admin-dashboard-card" href="/admin">
-            <h3>Site Content (CMS)</h3>
-            <p>Edit articles and pages.</p>
+          <a class="admin-dashboard-card" href="https://write.meshtexas.org/articles/ghost/">
+            <h3>Article publishing</h3>
+            <p>Write and review community articles in Ghost.</p>
           </a>
         </div>
       </div>

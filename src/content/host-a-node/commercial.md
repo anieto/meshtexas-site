@@ -1,9 +1,11 @@
 ---
 title: Commercial & Business Properties
 description: Information for businesses and property managers interested in
-  hosting a subsidized MeshTexas repeater on their rooftop.
+  hosting a repeater through the San Antonio-area program.
 thumbnail: /images/commerical_node_1.png
 ---
+**This page describes the San Antonio-area Keep Texas Connected program.** For a site elsewhere in Texas, [contact MeshTexas](/support#hosting) to discuss local options.
+
 **Keep Texas Connected** is looking for commercial property owners and managers willing to host a small, solar-powered MeshCore repeater. Your rooftop location becomes an important link in a growing, citizen-deployed mesh network that keeps Texas connected when cell service, internet, or the power grid goes down.
 
 **What we're looking for:** an accessible flat roof over 30 feet above ground level, or with a 5+ mile unobstructed view of the surrounding area. Roof height and clear sightlines provide the largest coverage, but locations that link currently unconnected parts of the area are also highly valued.

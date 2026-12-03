@@ -1,102 +1,345 @@
 ---
-import Layout from '../components/Layout.astro';
-import { Image } from 'astro:assets';
-import logo from '../assets/logo.png';
+import Layout from "../components/Layout.astro";
+import { site } from "../data/site";
+import { regions } from "../data/communities";
+const featured = regions.filter((region) =>
+  ["AUS", "DFW", "SAT", "HOU"].includes(region.code),
+);
 ---
+
 <Layout
-  title="MeshTexas — Texas MeshCore Mesh Network"
-  description="A community-run MeshCore LoRa mesh network for Texas. Connect your device, join the mesh, and communicate without internet or cell towers."
+  title="MeshTexas — A Mesh Network, Built by Texans"
+  description="Connect with Texas communities through MeshCore, with a place for Meshtastic users, too. See the network in action and get help getting on the air."
 >
-  <section class="hero">
-    <div class="container">
-      <div class="hero-inner">
-        <div class="hero-content">
-          <h1>A MeshCore Network, Built by Texans</h1>
-          <p class="hero-sub">A community-run <a href="https://meshcore.io" target="_blank" rel="noopener">MeshCore</a> LoRa radio network spanning Texas — no internet, no cell towers, no infrastructure required. Just radios talking to radios.</p>
-          <div class="hero-actions">
-            <a href="/connect" class="btn btn-primary">Connect Your Device</a>
-            <a href="/about" class="btn btn-secondary">Learn More</a>
+  <div class="mesh-surface home-intro-surface">
+    <section class="home-intro site-shell">
+      <div class="home-copy">
+        <p class="eyebrow">Connecting Texas communities</p>
+        <h1>
+          <span>A Mesh Network,</span>
+          <span>Built by Texans</span>
+        </h1>
+        <p class="lead">
+          Connecting Texas communities through MeshCore, with a place for
+          Meshtastic users, too.
+        </p>
+        <p>
+          MeshTexas is a volunteer-run community building a MeshCore radio
+          network across Texas. Small radios carry text messages without cell
+          service or internet.
+        </p>
+        <div class="action-row">
+          <a class="btn btn-primary" href="/communities">
+            Find your community
+          </a>
+          <a class="text-link" href="/get-started">
+            Get started
+          </a>
+        </div>
+      </div>
+      <figure class="network-preview">
+        <div class="network-preview-heading">
+          <span>The Texas MeshCore network, in action</span>
+          <a href={site.liveMap} target="_blank" rel="noopener">
+            Open Live Map
+          </a>
+        </div>
+        <div class="network-image network-video">
+          <img
+            id="packet-preview"
+            src="/images/network-preview-v2.jpg"
+            width="1380"
+            height="860"
+            alt="Recorded MeshCore packet activity across Texas"
+            data-animation="/images/network-packets.webp"
+            fetchpriority="high"
+          />
+          <button
+            id="packet-preview-toggle"
+            class="packet-preview-toggle"
+            type="button"
+            aria-controls="packet-preview"
+            hidden
+          >
+            Play animation
+          </button>
+        </div>
+        <figcaption>
+          <span>Recorded preview · December 2, 2026</span>
+          <span class="map-credit">
+            Map ©{" "}
+            <a
+              href="https://www.openstreetmap.org/copyright"
+              target="_blank"
+              rel="noopener"
+            >
+              OpenStreetMap
+            </a>{" "}
+            ·{" "}
+            <a
+              href="https://carto.com/attributions"
+              target="_blank"
+              rel="noopener"
+            >
+              CARTO
+            </a>
+          </span>
+        </figcaption>
+        <div class="network-preview-footer">
+          <div>
+            <a href={site.analyzer} target="_blank" rel="noopener">
+              Network Analyzer
+            </a>
+            <p>Explore MeshCore packets, nodes, and recent activity.</p>
+          </div>
+          <div>
+            <a href={site.planningMap} target="_blank" rel="noopener">
+              Map & Planning
+            </a>
+            <p>Plan MeshCore sites with terrain and propagation tools.</p>
           </div>
         </div>
-        <div class="hero-logo">
-          <Image src={logo} alt="MeshTexas — Connecting the Lone Star State" />
+      </figure>
+    </section>
+  </div>
+
+  <section class="home-communities">
+    <div class="site-shell">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Start close to home</p>
+          <h2>Find your people.</h2>
         </div>
+        <a class="text-link" href="/communities">
+          All Texas communities
+        </a>
+      </div>
+      <div class="region-directory">
+        {featured.map((region) => (
+          <a href={"/communities#" + region.code.toLowerCase()}>
+            <span class="region-abbr">{region.code}</span>
+            <span>{region.name}</span>
+            <span class="region-detail">Local groups & network links</span>
+          </a>
+        ))}
+      </div>
+      <div class="discord-note">
+        <div>
+          <h3>No local group yet? You’re welcome here.</h3>
+          <p>
+            Meet Texans using MeshCore and Meshtastic. Find local connections,
+            ask questions, and share what you’re building. County rooms are
+            planned for the MeshTexas Discord.
+          </p>
+        </div>
+        <a
+          class="btn btn-secondary"
+          href={site.discord}
+          target="_blank"
+          rel="noopener"
+        >
+          Join MeshTexas Discord
+        </a>
       </div>
     </div>
   </section>
 
-  <section class="eli5">
-    <div class="container">
-      <div class="eli5-inner">
-        <p>Cell towers down after a storm? No signal out on a trail? MeshTexas lets people send text messages phone-to-phone using small radios instead of the cell network — no towers, no monthly bill, no internet connection needed. Anyone can join: pick up a compatible radio, pair it with your phone, and you're on the mesh in minutes.</p>
+  <section class="site-shell platform-intro">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">MeshCore and Meshtastic in Texas</p>
+        <h2>Two ways to build a mesh.</h2>
+      </div>
+      <a class="text-link" href="/learn/meshcore-vs-meshtastic">
+        Compare the platforms
+      </a>
+    </div>
+    <div class="platform-columns">
+      <div>
+        <h3>Connect with the broader network</h3>
+        <p>
+          MeshTexas focuses on connecting Texas communities through MeshCore.
+          Most communities in our directory use it to build their broader local
+          and regional networks. Our Live Map and Analyzer show MeshCore
+          activity.
+        </p>
+      </div>
+      <div>
+        <h3>Bring a mesh along</h3>
+        <p>
+          Meshtastic is also part of our community. It can be useful for
+          friends, events, camping trips, and temporary setups. It also supports
+          ongoing community networks; ask local groups what they use.
+        </p>
+      </div>
+    </div>
+    <p class="platform-note">
+      The two systems don’t communicate directly over radio. Before choosing
+      equipment, check what the people you want to connect with are using. Both
+      are welcome in the MeshTexas Discord.
+    </p>
+  </section>
+
+  <div class="mesh-surface mesh-surface-quiet mesh-offset-how">
+    <section class="site-shell how-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">How the mesh works</p>
+          <h2>
+            Your phone, a radio,
+            <br />
+            and a way through.
+          </h2>
+        </div>
+        <p class="section-description">
+          MeshCore carries short messages over LoRa radio. Range depends on
+          terrain, antenna height, and the repeaters around you.
+        </p>
+      </div>
+      <div class="radio-explainer">
+        <div>
+          <span class="role-label">At your end</span>
+          <h3>Phone + companion</h3>
+          <p>
+            Pair a small radio with the MeshCore app. Your phone writes the
+            message; your radio sends it.
+          </p>
+        </div>
+        <div>
+          <span class="role-label">Along the way</span>
+          <h3>Repeaters</h3>
+          <p>
+            Well-placed repeaters pass messages between radios, helping them
+            reach beyond a single hop.
+          </p>
+        </div>
+        <div>
+          <span class="role-label">On the map</span>
+          <h3>Observers</h3>
+          <p>
+            Observers report what they hear over the internet. That feeds the
+            map and analyzer you see here.
+          </p>
+        </div>
+      </div>
+      <div class="inline-notes">
+        <a href="/learn/getting-started">Follow the first-radio guide</a>
+        <a href="/learn/is-the-mesh-private">Understand message privacy</a>
+        <a href="/coverage">What the map can tell you</a>
+      </div>
+    </section>
+  </div>
+
+  <section class="observer-feature">
+    <div class="site-shell observer-grid">
+      <div>
+        <p class="eyebrow">Give your area a view of the network</p>
+        <h2>
+          Help put your
+          <br />
+          mesh on the map.
+        </h2>
+        <p class="lead">Connect an observer.</p>
+        <p>
+          An observer listens to local radio traffic and reports it to
+          MeshTexas. Your community gets a clearer picture of the paths,
+          signals, and nodes around it.
+        </p>
+        <p>
+          You’ll need a compatible radio, internet where it sits, and a good
+          place to listen.
+        </p>
+        <a class="btn btn-primary" href="/observers">
+          Set up an observer
+        </a>
+      </div>
+      <div class="observer-checklist">
+        <h3>Already running a local mesh?</h3>
+        <ul>
+          <li>Use your local radio settings.</li>
+          <li>Choose the right reporting region.</li>
+          <li>Connect to the MeshTexas broker.</li>
+          <li>Check that your observer is reporting.</li>
+        </ul>
+        <a href="/join">Bring your area to MeshTexas</a>
+        <p>
+          Observers make activity visible online. A repeater extends radio
+          reach. Some installations do both.
+        </p>
       </div>
     </div>
   </section>
 
-  <section class="what tint">
-    <div class="container">
-      <h2>What is <a href="https://meshcore.io" target="_blank" rel="noopener">MeshCore</a>?</h2>
-      <div class="cards">
-        <div class="card">
-          <div class="card-icon">📡</div>
-          <h3>LoRa Radio</h3>
-          <p>MeshCore devices use long-range LoRa radio to send encrypted messages between nodes — covering several miles per hop with affordable hardware.</p>
+  <div class="home-build-surface">
+    <section class="site-shell build-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Build it together</p>
+          <h2>Help expand the Texas mesh.</h2>
         </div>
-        <div class="card">
-          <div class="card-icon">🔁</div>
-          <h3>Self-Healing Mesh</h3>
-          <p>Every node is a relay. Messages automatically find their way through the network, routing around outages without any central server.</p>
-        </div>
-        <div class="card">
-          <div class="card-icon">🔒</div>
-          <h3>Encrypted by Default</h3>
-          <p>All traffic is end-to-end encrypted using public-key cryptography. Each device generates its own identity — no accounts, no registration.</p>
-        </div>
-        <div class="card">
-          <div class="card-icon">⚡</div>
-          <h3>Off-Grid Ready</h3>
-          <p>Runs on battery or solar. When cell towers and internet go down — storms, disasters, grid failures — the mesh keeps working.</p>
-        </div>
-      </div>
-      <div class="what-cta">
-        <a href="https://meshcore.io" target="_blank" rel="noopener" class="btn btn-accent">Learn More About MeshCore ↗</a>
-      </div>
-    </div>
-  </section>
-
-  <section class="tools">
-    <div class="container">
-      <h2>Network Tools</h2>
-      <div class="tool-cards">
-        <a href="/node-check" class="tool-card">
-          <div class="tool-header">
-            <span class="tool-name">Node Check</span>
-            <span class="tool-url">meshtexas.org/node-check</span>
-          </div>
-          <p>Is your node getting out? See which observers hear it, how far its adverts travel, and what to fix if something looks wrong.</p>
-        </a>
-        <a href="https://analyzer.meshtexas.org" target="_blank" rel="noopener" class="tool-card">
-          <div class="tool-header">
-            <span class="tool-name">Analyzer</span>
-            <span class="tool-url">analyzer.meshtexas.org ↗</span>
-          </div>
-          <p>Live packet visualization, node tracking, route analysis, and deep mesh analytics for the Texas network. Powered by CoreScope.</p>
-        </a>
-        <a href="https://livemap.meshtexas.org" target="_blank" rel="noopener" class="tool-card">
-          <div class="tool-header">
-            <span class="tool-name">Live Map</span>
-            <span class="tool-url">livemap.meshtexas.org ↗</span>
-          </div>
-          <p>Real-time map of node positions, message routes, and advert paths across the Texas network, with line-of-sight and RF propagation tools.</p>
-        </a>
-        <a href="https://ct.meshmapper.net" target="_blank" rel="noopener" class="tool-card">
-          <div class="tool-header">
-            <span class="tool-name">MeshMapper — CT Region</span>
-            <span class="tool-url">ct.meshmapper.net ↗</span>
-          </div>
-          <p>Coverage map for a broader Texas region. Shows confirmed BIDIR, TX, RX, and DISC observations from wardriving and fixed observers.</p>
+        <a class="text-link" href="/support">
+          Community support
         </a>
       </div>
-    </div>
-  </section>
+      <div class="support-links">
+        <article>
+          <h3>Plan a deployment</h3>
+          <p>
+            Get help thinking through a coverage gap, equipment, and the next
+            useful repeater location.
+          </p>
+          <a href="/support#deployment">Ask for deployment help</a>
+        </article>
+        <article>
+          <h3>Offer a good site</h3>
+          <p>
+            A rooftop, high spot, or clear view could be the link your local
+            mesh needs.
+          </p>
+          <a href="/host-a-node">Explore hosting a node</a>
+        </article>
+        <article>
+          <h3>Share what you learn</h3>
+          <p>
+            Write up a build, a field test, or a lesson that could help another
+            Texas community.
+          </p>
+          <a href="/contribute">Contribute an article</a>
+        </article>
+      </div>
+    </section>
+  </div>
+  <div class="site-shell home-utility">
+    <span>Already on the air?</span>
+    <a href="/node-check">Check your node</a>
+    <a href="/articles">Read community articles</a>
+    <a href="/learn">Browse the guides</a>
+  </div>
 </Layout>
+
+<script>
+  const preview = document.querySelector<HTMLImageElement>("#packet-preview");
+  const toggle = document.querySelector<HTMLButtonElement>(
+    "#packet-preview-toggle",
+  );
+  if (preview && toggle) {
+    const still = preview.src;
+    const animation = preview.dataset.animation!;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let playing = false;
+    const setPlaying = (next: boolean) => {
+      playing = next;
+      preview.src = next ? animation : still;
+      toggle.textContent = next ? "Pause animation" : "Play animation";
+    };
+    toggle.hidden = false;
+    toggle.addEventListener("click", () => setPlaying(!playing));
+    reducedMotion.addEventListener("change", () => {
+      if (reducedMotion.matches) setPlaying(false);
+    });
+    preview.addEventListener("error", () => {
+      if (playing) setPlaying(false);
+    });
+    if (!reducedMotion.matches) setPlaying(true);
+  }
+</script>

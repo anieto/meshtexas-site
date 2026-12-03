@@ -1,40 +1,86 @@
 ---
-import Layout from '../../components/Layout.astro';
-import { getCollection } from 'astro:content';
+import Layout from "../../components/Layout.astro";
+import { getCollection } from "astro:content";
 
-const pages = (await getCollection('learn')).sort(
-  (a, b) => (a.data.order ?? 999) - (b.data.order ?? 999)
+const pages = (await getCollection("learn")).sort(
+  (a, b) => (a.data.order ?? 999) - (b.data.order ?? 999),
 );
+const groups = [
+  {
+    title: "Start here",
+    description: "Choose a platform and make your first radio connection.",
+    ids: ["getting-started", "meshcore-vs-meshtastic"],
+  },
+  {
+    title: "Build your mesh",
+    description: "Learn about antennas, repeaters, and shared infrastructure.",
+    ids: ["antennas", "repeaters", "room-servers"],
+  },
+  {
+    title: "Understand the network",
+    description:
+      "Look up the terminology and understand how message privacy works.",
+    ids: [],
+  },
+];
+const startingIds = groups.flatMap((group) => group.ids);
 ---
+
 <Layout
   title="Mesh Basics — MeshTexas"
   description="Getting started with MeshCore, a glossary of common terms, and guidance on antennas and repeaters."
 >
   <div class="page-intro">
-    <div class="container-narrow">
+    <div class="site-shell">
+      <p class="eyebrow">Learn the network</p>
       <h1>Mesh Basics</h1>
-      <p class="hero-sub">New to MeshCore, or just want a reference for the terminology and hardware? Start here.</p>
+      <p class="hero-sub">
+        New to MeshCore, or just want a reference for the terminology and
+        hardware? Start here.
+      </p>
     </div>
   </div>
 
   <section class="about-section">
-    <div class="container-narrow">
+    <div class="site-shell">
       {pages.length === 0 && (
         <p class="hint">Nothing published yet — check back soon.</p>
       )}
-      <div class="article-list">
-        {pages.map((page) => (
-          <a href={`/learn/${page.id}/`} class="article-card">
-            <div class="article-card-body">
-              <h2>{page.data.title}</h2>
-              <p>{page.data.description}</p>
+      {groups.map((group, index) => {
+        const guides = pages.filter(
+          (page) =>
+            group.ids.includes(page.id) ||
+            (index === groups.length - 1 && !startingIds.includes(page.id)),
+        );
+        return (
+          guides.length > 0 && (
+            <div class="learn-group" aria-labelledby={`learn-group-${index}`}>
+              <div class="learn-group-heading">
+                <h2 id={`learn-group-${index}`}>{group.title}</h2>
+                <p>{group.description}</p>
+              </div>
+              <div class="learn-directory">
+                {guides.map((page) => (
+                  <a href={`/learn/${page.id}/`} class="learn-card">
+                    <div class="article-card-body">
+                      <h3>{page.data.title}</h3>
+                      <p>{page.data.description}</p>
+                      <span class="learn-card-link">Read the guide</span>
+                    </div>
+                    {page.data.thumbnail && (
+                      <img
+                        src={page.data.thumbnail}
+                        alt=""
+                        class="article-card-thumbnail"
+                      />
+                    )}
+                  </a>
+                ))}
+              </div>
             </div>
-            {page.data.thumbnail && (
-              <img src={page.data.thumbnail} alt="" class="article-card-thumbnail" />
-            )}
-          </a>
-        ))}
-      </div>
+          )
+        );
+      })}
     </div>
   </section>
 </Layout>

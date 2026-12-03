@@ -24,9 +24,11 @@ Join a public channel and say hello. You'll see direct messages, channel traffic
 
 Not sure anyone heard you? Send a flood advert, then run a [Node Check](/node-check) to see which observers across Texas picked it up.
 
-## 5. Join the Texas network
+## 5. Find your Texas community
 
-The steps above get any MeshCore radio talking to the mesh in general. To see your device's traffic on MeshTexas's own live map and analyzer — or to set one up as a dedicated **observer node** that feeds our regional broker — head to [Connect](/connect#observer) for the specific configuration. If your town already has a MeshCore group, see [Bring Your Area to MeshTexas](/join).
+Find a [local group](/communities) to confirm settings and exchange a test message. Use [Node Check](/node-check) to see which participating observers have heard your node. Its results depend on what reaches an observer.
+
+If you want to help feed the map and analyzer, [connect an observer](/observers). That is a separate contribution from setting up your personal radio.
 
 ---
 

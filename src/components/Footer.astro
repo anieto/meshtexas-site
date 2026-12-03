@@ -1,8 +1,57 @@
 ---
+import { site } from "../data/site";
 ---
-<footer data-pagefind-ignore="all">
-  <div class="container">
-    <p>MeshTexas is a volunteer-run community project, not a business. Not affiliated with MeshCore Ltd.</p>
-    <p><a href="https://meshcore.io" target="_blank" rel="noopener">MeshCore</a> · <a href="https://analyzer.meshtexas.org" target="_blank" rel="noopener">Analyzer</a> · <a href="https://livemap.meshtexas.org" target="_blank" rel="noopener">Live Map</a> · <a href="mailto:info@meshtexas.org">Contact</a> · <a href="mailto:admin@meshtexas.org">Site Issues</a> · <a href="/privacy">Privacy</a> · <a href="/admin/dashboard">Admin</a></p>
+
+<footer class="site-footer" data-pagefind-ignore="all">
+  <div class="site-shell footer-grid">
+    <div class="footer-about">
+      <a href="/" class="footer-name">
+        MeshTexas
+      </a>
+      <p>
+        A volunteer-run Texas mesh community.
+        <br />
+        MeshCore & Meshtastic welcome.
+      </p>
+      <a href={site.discord} target="_blank" rel="noopener">
+        Join the MeshTexas Discord
+      </a>
+    </div>
+    <div>
+      <h2>Get connected</h2>
+      <a href="/get-started">Get started</a>
+      <a href="/communities">Find a community</a>
+      <a href="/coverage">Understand coverage</a>
+      <a href={site.liveMap} target="_blank" rel="noopener">
+        Live Map
+      </a>
+      <a href={site.planningMap} target="_blank" rel="noopener">
+        Map & Planning
+      </a>
+      <a href="/node-check">Node Check</a>
+    </div>
+    <div>
+      <h2>Build & learn</h2>
+      <a href="/observers">Connect an observer</a>
+      <a href="/support">Community support</a>
+      <a href="/host-a-node">Host a node</a>
+      <a href="/learn">Mesh basics</a>
+    </div>
+    <div>
+      <h2>From the community</h2>
+      <a href="/articles">Articles</a>
+      <a href="/contribute">Write an article</a>
+      <a href="/about">About MeshTexas</a>
+      <a href="/search">Search the site</a>
+    </div>
+  </div>
+  <div class="site-shell footer-bottom">
+    <p>Independent community project. Not affiliated with MeshCore Ltd.</p>
+    <div>
+      <a href="mailto:info@meshtexas.org">Contact</a>
+      <a href="mailto:admin@meshtexas.org">Site issues</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/admin/dashboard">Admin</a>
+    </div>
   </div>
 </footer>
