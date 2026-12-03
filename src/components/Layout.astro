@@ -63,13 +63,15 @@ const ogImage = new URL(image, Astro.site);
     </script>
     <script is:inline define:vars={{ logoPreviewEnabled: preview }}>
       (function () {
-        if (!logoPreviewEnabled) return;
+        var compareLogos =
+          logoPreviewEnabled &&
+          new URLSearchParams(location.search).has("logo");
         var root = document.documentElement;
         root.setAttribute("data-logo-preview-enabled", "");
         var key = "meshtexas-logo-preview";
         var query = new URLSearchParams(location.search).get("logo");
         var allowed = ["primary-star", "inline-star-large", "square"];
-        var selected = null;
+        var selected = "primary-star";
         if (query === "current") {
           try {
             localStorage.removeItem(key);
@@ -81,7 +83,9 @@ const ogImage = new URL(image, Astro.site);
           } catch {}
         } else {
           try {
-            selected = localStorage.getItem(key);
+            selected = compareLogos
+              ? localStorage.getItem(key) || "primary-star"
+              : "primary-star";
           } catch {}
         }
         if (allowed.includes(selected))
@@ -107,7 +111,7 @@ const ogImage = new URL(image, Astro.site);
       </div>
     )}
     <Header />
-    {preview && <LogoComparison />}
+    <LogoComparison />
 
     <Main
       id="main-content"

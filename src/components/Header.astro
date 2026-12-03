@@ -1,6 +1,6 @@
 ---
 import SearchOverlay from "./SearchOverlay.astro";
-import { site, isPreview } from "../data/site";
+import { site } from "../data/site";
 import HeaderLogoPreview from "./HeaderLogoPreview.astro";
 const pathname = Astro.url.pathname;
 const links = [
@@ -16,12 +16,12 @@ const links = [
   <div class="site-shell header-row">
     <a class="site-brand" href="/" aria-label="MeshTexas home">
       <img
-        src="/images/meshtexas-logo-wide.png"
-        width="1328"
-        height="500"
-        alt="MeshTexas — Connecting the Lone Star State"
+        src="/brand/meshtexas/meshtexas-primary-star-light.png"
+        width="2172"
+        height="724"
+        alt="MeshTexas"
       />
-      {isPreview && <HeaderLogoPreview />}
+      <HeaderLogoPreview />
     </a>
     <div class="header-navigation">
       <nav class="site-nav" aria-label="Main navigation">

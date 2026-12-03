@@ -29,7 +29,7 @@
       Animate packets
     </label>
     <button type="button" class="logo-comparison-reset">
-      Use current logo
+      Use selected site logo
     </button>
     <a href="/previews/logo-review">Logo gallery</a>
   </div>
@@ -128,7 +128,7 @@
         last = 0;
         hidePackets();
         var selected = root.getAttribute("data-logo-preview");
-        panel.hidden = !selected;
+        panel.hidden = !new URLSearchParams(location.search).has("logo");
         loadSelectedImage();
         buttons.forEach(function (button) {
           button.setAttribute(
@@ -141,7 +141,7 @@
       }
       function choose(value) {
         if (value) root.setAttribute("data-logo-preview", value);
-        else root.removeAttribute("data-logo-preview");
+        else root.setAttribute("data-logo-preview", "primary-star");
         try {
           if (value) localStorage.setItem(key, value);
           else localStorage.removeItem(key);
