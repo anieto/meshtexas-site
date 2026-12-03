@@ -5,6 +5,11 @@
 // by Access in the browser) and verifies its signature against Access's
 // own published JWKS before trusting anything in it.
 
+// The only Access team whose tokens are trusted. Never take the issuer from
+// the token itself: anyone can mint a token naming their own server as iss.
+const TEAM_HOST = 'meshtexas.cloudflareaccess.com';
+const ISSUER = `https://${TEAM_HOST}`;
+
 let jwksCache = null;
 let jwksCacheTeamHost = null;
 
@@ -52,17 +57,20 @@ export async function getAccessEmail(request, env) {
     const header = JSON.parse(base64UrlToString(parts[0]));
     const payload = JSON.parse(base64UrlToString(parts[1]));
 
-    if (!payload.email || !payload.iss) return null;
-    if (typeof payload.exp === 'number' && Date.now() / 1000 > payload.exp) return null;
+    if (!payload.email || payload.iss !== ISSUER) return null;
+    if (typeof payload.exp !== 'number' || Date.now() / 1000 > payload.exp) return null;
     if (typeof payload.nbf === 'number' && Date.now() / 1000 < payload.nbf) return null;
 
-    if (env && env.ACCESS_AUD) {
-      const aud = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
-      if (!aud.includes(env.ACCESS_AUD)) return null;
+    // Fail closed: the token must be for this deployment's Access application.
+    if (!env || !env.ACCESS_AUD) {
+      console.error('ACCESS_AUD is not configured; rejecting Access identity');
+      return null;
     }
+    const aud = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
+    if (!aud.includes(env.ACCESS_AUD)) return null;
+    if (header.alg !== 'RS256') return null;
 
-    const teamHost = new URL(payload.iss).hostname;
-    const jwks = await getJwks(teamHost);
+    const jwks = await getJwks(TEAM_HOST);
     const jwk = jwks.find((k) => k.kid === header.kid);
     if (!jwk) return null;
 

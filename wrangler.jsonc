@@ -2,6 +2,11 @@
   "name": "meshtexas-site",
   "pages_build_output_dir": "./dist",
   "compatibility_date": "2026-07-20",
+  // Production (main). ACCESS_AUD is the meshtexas.org Access application's
+  // audience tag; admin APIs reject Access tokens issued for any other app.
+  "vars": {
+    "ACCESS_AUD": "0bbba48e2a300184f8aa763b9aff680b6022be1539d770ed406a18a8606c0290"
+  },
   "d1_databases": [
     {
       "binding": "REPEATERS_DB",
@@ -14,5 +19,27 @@
       "binding": "HOST_ASSETS_BUCKET",
       "bucket_name": "meshtexas-host-assets"
     }
-  ]
+  ],
+  "env": {
+    // Branch previews (new.meshtexas.org and *.meshtexas-site.pages.dev) never
+    // touch production records: they get their own empty database and bucket.
+    "preview": {
+      "vars": {
+        "ACCESS_AUD": ""
+      },
+      "d1_databases": [
+        {
+          "binding": "REPEATERS_DB",
+          "database_name": "meshtexas-repeaters-preview",
+          "database_id": "bde208e5-7851-45ee-8336-b1971e6a1925"
+        }
+      ],
+      "r2_buckets": [
+        {
+          "binding": "HOST_ASSETS_BUCKET",
+          "bucket_name": "meshtexas-host-assets-preview"
+        }
+      ]
+    }
+  }
 }
