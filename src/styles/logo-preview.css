@@ -193,3 +193,18 @@
     padding-left: 0;
   }
 }
+
+/* Give the stacked mark its own compact desktop slot. Auto margins keep
+   Search centered between More and Live Map after the links move closer. */
+@media (min-width: 1181px) {
+  [data-logo-preview="square"] .site-brand {
+    width: 180px;
+    flex-basis: 180px;
+  }
+  [data-logo-preview="square"] .header-row {
+    justify-content: flex-start;
+  }
+  [data-logo-preview="square"] .header-search {
+    margin-inline: auto;
+  }
+}
