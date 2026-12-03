@@ -24,8 +24,9 @@
     // Branch previews (new.meshtexas.org and *.meshtexas-site.pages.dev) never
     // touch production records: they get their own empty database and bucket.
     "preview": {
+      // Audience of the "new.meshtexas.org preview admin" Access application.
       "vars": {
-        "ACCESS_AUD": ""
+        "ACCESS_AUD": "4194460ac0b879ab84cae0b387496a38508d6c733e0a15eab4e3e9de3580c862"
       },
       "d1_databases": [
         {
