@@ -89,18 +89,77 @@ const ogImage = new URL(image, Astro.site);
 </html>
 
 <script>
-  const guideLinks = Array.from(
-    document.querySelectorAll<HTMLAnchorElement>(".guide-nav a"),
-  );
-  function markGuideSection() {
-    for (const link of guideLinks) {
-      if (link.hash === window.location.hash)
-        link.setAttribute("aria-current", "location");
-      else link.removeAttribute("aria-current");
+  // Shared by every section sidebar. Scrolling updates only the selected link;
+  // native anchor navigation continues to own the URL and browser history.
+  document.querySelectorAll<HTMLElement>(".guide-nav").forEach((nav) => {
+    const entries = Array.from(
+      nav.querySelectorAll<HTMLAnchorElement>('a[href*="#"]'),
+    )
+      .filter(
+        (link) =>
+          link.origin === location.origin &&
+          link.pathname === location.pathname &&
+          link.hash,
+      )
+      .map((link) => {
+        let section: HTMLElement | null = null;
+        try {
+          section = document.getElementById(
+            decodeURIComponent(link.hash.slice(1)),
+          );
+        } catch {}
+        return { link, section };
+      })
+      .filter(
+        (entry): entry is { link: HTMLAnchorElement; section: HTMLElement } =>
+          !!entry.section,
+      );
+    if (!entries.length) return;
+    let pending = false;
+    const select = (active: HTMLAnchorElement) => {
+      for (const { link } of entries) {
+        if (link === active) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      }
+    };
+    const update = () => {
+      pending = false;
+      const inset =
+        parseFloat(
+          getComputedStyle(document.documentElement).scrollPaddingTop,
+        ) || 0;
+      const margin =
+        parseFloat(getComputedStyle(entries[0].section).scrollMarginTop) || 0;
+      const threshold = inset + margin + 8;
+      let active = entries[0];
+      for (const entry of entries) {
+        if (entry.section.getBoundingClientRect().top <= threshold)
+          active = entry;
+      }
+      // The last section can be shorter than the space below the sticky header.
+      if (
+        window.scrollY > 0 &&
+        window.scrollY + window.innerHeight >=
+          document.documentElement.scrollHeight - 2
+      ) {
+        active = entries[entries.length - 1];
+      }
+      select(active.link);
+    };
+    const schedule = () => {
+      if (!pending) {
+        pending = true;
+        requestAnimationFrame(update);
+      }
+    };
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    window.addEventListener("hashchange", schedule);
+    window.addEventListener("pageshow", schedule);
+    if (typeof ResizeObserver !== "undefined") {
+      const observer = new ResizeObserver(schedule);
+      entries.forEach(({ section }) => observer.observe(section));
     }
-  }
-  if (guideLinks.length) {
-    markGuideSection();
-    window.addEventListener("hashchange", markGuideSection);
-  }
+    schedule();
+  });
 </script>

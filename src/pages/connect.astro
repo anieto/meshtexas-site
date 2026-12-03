@@ -6,7 +6,7 @@ import Callout from '../components/Callout.astro';
   title="Connect — MeshTexas"
   description="Connect your MeshCore device to the MeshTexas broker — setup instructions for MeshCore firmware, meshcoretomqtt, and meshcore-packet-capture."
 >
-  <section class="connect tint">
+  <section class="connect">
     <div class="container">
       <h1>Observer setup</h1>
       <p class="section-sub">Pick the one that fits where you're starting from.</p>
@@ -65,7 +65,7 @@ import Callout from '../components/Callout.astro';
           <li><strong>agessaman&#39;s MQTT Observer firmware, stable release:</strong> one code goes to every broker, so use MeshMapper's nearest region.</li>
           <li><strong>meshcoretomqtt and meshcore-packet-capture:</strong> set a code per broker (see their tabs below).</li>
         </ul>
-        <p>Standard MeshCore firmware from meshcore-dev doesn't publish to MQTT brokers on its own. Observers use one of the three options above.</p>
+        <p>Standard MeshCore firmware doesn’t publish to MQTT brokers directly. To report traffic to MeshTexas, use agessaman’s MQTT Observer firmware, meshcoretomqtt, or meshcore-packet-capture. Setup instructions for each are below.</p>
       </Callout>
 
       <h3 class="setup-heading">Setup Instructions</h3>
@@ -170,7 +170,9 @@ get mqtt1.iata</code></pre>
               <details class="hint-collapsible">
                 <summary>Needs the beta channel of agessaman&#39;s MQTT Observer firmware</summary>
                 <div class="hint-body">
-                  <p>Per-slot codes are a feature of agessaman&#39;s MQTT Observer firmware, not standard MeshCore firmware. They're in its <a href="https://github.com/agessaman/MeshCore/releases/tag/observer-mqtt-beta-latest" target="_blank" rel="noopener">observer-mqtt-beta-latest</a> builds from October 21, 2026 on, and aren't in its stable release yet. A node flashed from the beta channel keeps getting beta updates over the air until you re-flash it by cable. On older builds, <code>set mqtt1.iata</code> returns an error and nothing changes.</p>
+                  <p>Per-slot codes still require the <a href="https://github.com/agessaman/MeshCore/releases/tag/observer-mqtt-beta-latest" target="_blank" rel="noopener">beta channel</a> of agessaman&#39;s MQTT Observer firmware, not standard MeshCore firmware. The stable channel currently uses one shared <code>mqtt.iata</code> for every broker. On builds without per-slot support, <code>set mqtt1.iata</code> returns an error.</p>
+                  <p>Current observer builds can change update channels with <code>ota branch beta</code>, followed by <code>ota update</code>. To return to stable, use <code>ota branch prod</code> and <code>ota update</code>. An older build may need an update on its existing channel first. Beta firmware can include other experimental changes; review the release notes before switching.</p>
+                  <p>Verified December 2, 2026 against the <a href="https://github.com/agessaman/MeshCore/blob/observer-firmware/MQTT_IMPLEMENTATION.md" target="_blank" rel="noopener">stable setup guide</a> and <a href="https://github.com/agessaman/MeshCore/blob/observer-firmware-dev/MQTT_IMPLEMENTATION.md#per-slot-region-codes" target="_blank" rel="noopener">beta per-slot region documentation</a>. Check <code>get mqtt1.iata</code> on your installed build before relying on separate region codes.</p>
                 </div>
               </details>
             </li>
