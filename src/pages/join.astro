@@ -1,4 +1,5 @@
 ---
+import { site } from "../data/site";
 import Layout from '../components/Layout.astro';
 import Callout from '../components/Callout.astro';
 ---
@@ -20,7 +21,7 @@ import Callout from '../components/Callout.astro';
         <div class="card">
           <div class="card-icon">🗺️</div>
           <h3>Your nodes on the map</h3>
-          <p>Repeaters, companions, and room servers your observer hears show up on the <a href="https://analyzer.meshtexas.org/#/live" target="_blank" rel="noopener">live map</a> and <a href="https://analyzer.meshtexas.org/#/home" target="_blank" rel="noopener">analyzer</a>.</p>
+          <p>Repeaters, companions, and room servers your observer hears show up on the <a href={site.liveMap} target="_blank" rel="noopener">live map</a> and <a href="https://analyzer.meshtexas.org/#/home" target="_blank" rel="noopener">analyzer</a>.</p>
         </div>
         <div class="card">
           <div class="card-icon">📍</div>

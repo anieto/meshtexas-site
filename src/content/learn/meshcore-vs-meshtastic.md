@@ -34,7 +34,7 @@ MeshCore separates the companion radios people use to send messages from the rep
 
 It takes people, equipment, and suitable sites to grow that infrastructure. Coverage is uneven, and a map is not a promise that your radio can connect. [Find your local community](/communities) or learn about [hosting a node](/host-a-node).
 
-The MeshTexas [Live Map](https://analyzer.meshtexas.org/#/live), [Analyzer](https://analyzer.meshtexas.org/#/home), and [Map & Planning tools](https://livemap.meshtexas.org) focus on MeshCore. They do not show Meshtastic coverage. [Learn what the map can tell you](/coverage).
+The MeshTexas [Live Map](https://analyzer.meshtexas.org/#/live?region=all), [Analyzer](https://analyzer.meshtexas.org/#/home), and [Map & Planning tools](https://livemap.meshtexas.org) focus on MeshCore. They do not show Meshtastic coverage. [Learn what the map can tell you](/coverage).
 
 ## Where Meshtastic fits
 

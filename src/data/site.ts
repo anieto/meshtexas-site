@@ -1,5 +1,11 @@
+// Explicit All-region entry resets a previously selected regional map view.
+const liveMapBase = "https://analyzer.meshtexas.org/#/live";
+
+export const regionalLiveMap = (region: string) =>
+  `${liveMapBase}?region=${encodeURIComponent(region)}`;
+
 export const site = {
-  liveMap: "https://analyzer.meshtexas.org/#/live",
+  liveMap: `${liveMapBase}?region=all`,
   analyzer: "https://analyzer.meshtexas.org/#/home",
   planningMap: "https://livemap.meshtexas.org",
   discord: "https://discord.gg/MCEbb56CPa",

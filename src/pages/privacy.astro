@@ -1,4 +1,5 @@
 ---
+import { site } from "../data/site";
 import Layout from '../components/Layout.astro';
 ---
 <Layout
@@ -25,7 +26,7 @@ import Layout from '../components/Layout.astro';
       </ul>
 
       <h2>Mesh data</h2>
-      <p>Our observers listen to the same radio traffic any MeshCore radio can hear and send it to the <a href="https://analyzer.meshtexas.org/#/home" target="_blank" rel="noopener">analyzer</a> and <a href="https://analyzer.meshtexas.org/#/live" target="_blank" rel="noopener">live map</a>. From each packet we record:</p>
+      <p>Our observers listen to the same radio traffic any MeshCore radio can hear and send it to the <a href="https://analyzer.meshtexas.org/#/home" target="_blank" rel="noopener">analyzer</a> and <a href={site.liveMap} target="_blank" rel="noopener">live map</a>. From each packet we record:</p>
       <ul>
         <li>what a node announces about itself: its name, public key, type, and location if the owner chose to broadcast one;</li>
         <li>the path the packet took (which repeaters relayed it), which observer heard it, and the signal strength;</li>
