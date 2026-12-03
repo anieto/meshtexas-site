@@ -1,0 +1,16 @@
+/* Feedback preview: proportional reading text, with Neon retained for identity. */
+body,
+[data-theme="light"] body {
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+}
+.site-header,
+.eyebrow,
+.region-abbr,
+.site-footer h3 {
+  font-family: var(--font-neon);
+}
