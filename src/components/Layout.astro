@@ -1,10 +1,12 @@
 ---
 import Header from "./Header.astro";
 import Footer from "./Footer.astro";
+import LogoComparison from "./LogoComparison.astro";
 import "../styles/global.css";
 import "../styles/redesign.css";
 import "../styles/buttons.css";
 import "../styles/typography-preview.css";
+import "../styles/logo-preview.css";
 import { isPreview as preview } from "../data/site";
 // Ghost templates supply their own main landmark inside the shared chrome.
 const Main = Astro.url.pathname.startsWith("/partials/") ? "div" : "main";
@@ -59,6 +61,33 @@ const ogImage = new URL(image, Astro.site);
         } catch {}
       })();
     </script>
+    <script is:inline define:vars={{ logoPreviewEnabled: preview }}>
+      (function () {
+        if (!logoPreviewEnabled) return;
+        var root = document.documentElement;
+        root.setAttribute("data-logo-preview-enabled", "");
+        var key = "meshtexas-logo-preview";
+        var query = new URLSearchParams(location.search).get("logo");
+        var allowed = ["primary-star", "inline-star-large"];
+        var selected = null;
+        if (query === "current") {
+          try {
+            localStorage.removeItem(key);
+          } catch {}
+        } else if (allowed.includes(query)) {
+          selected = query;
+          try {
+            localStorage.setItem(key, selected);
+          } catch {}
+        } else {
+          try {
+            selected = localStorage.getItem(key);
+          } catch {}
+        }
+        if (allowed.includes(selected))
+          root.setAttribute("data-logo-preview", selected);
+      })();
+    </script>
   </head>
   <body>
     <a class="skip-link" href="#main-content">
@@ -67,7 +96,10 @@ const ogImage = new URL(image, Astro.site);
     {preview && (
       <div class="preview-notice" data-pagefind-ignore="all">
         <div class="site-shell">
-          <span>MeshTexas design preview</span>
+          <span>
+            MeshTexas design preview ·{" "}
+            <a href="/?logo=primary-star">Compare header logos</a>
+          </span>
           <a href="mailto:admin@meshtexas.org?subject=Website%20preview%20feedback">
             Send feedback
           </a>
@@ -75,6 +107,7 @@ const ogImage = new URL(image, Astro.site);
       </div>
     )}
     <Header />
+    {preview && <LogoComparison />}
 
     <Main
       id="main-content"

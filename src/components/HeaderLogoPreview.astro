@@ -1,0 +1,69 @@
+---
+const logos = [
+  { id: "primary-star", width: 2172, height: 724, transform: "" },
+  {
+    id: "inline-star-large",
+    width: 1920,
+    height: 450,
+    transform: "translate(659 -7) scale(.65)",
+  },
+];
+const paths = [
+  [
+    [165, 330],
+    [238, 367],
+    [330, 354],
+    [325, 400],
+    [386, 450],
+    [451, 468],
+    [449, 520],
+    [485, 583],
+  ],
+  [
+    [303, 130],
+    [345, 172],
+    [384, 230],
+    [374, 270],
+    [352, 294],
+  ],
+  [
+    [592, 318],
+    [513, 358],
+    [538, 398],
+    [507, 432],
+  ],
+];
+---
+
+{logos.map((logo) => (
+  <svg
+    class="header-logo-preview"
+    data-header-logo={logo.id}
+    data-paths={JSON.stringify(paths)}
+    viewBox={`0 0 ${logo.width} ${logo.height}`}
+    width={logo.width}
+    height={logo.height}
+    aria-hidden="true"
+    focusable="false"
+  >
+    <image
+      class="logo-light"
+      data-src={`/brand/meshtexas/meshtexas-${logo.id}-light.png`}
+      width={logo.width}
+      height={logo.height}
+    />
+    <image
+      class="logo-dark"
+      data-src={`/brand/meshtexas/meshtexas-${logo.id}-dark.png`}
+      width={logo.width}
+      height={logo.height}
+    />
+    <g transform={logo.transform}>
+      <path class="logo-motion-route" fill="none" />
+      <path class="logo-motion-trail" />
+      <g class="logo-motion-packet">
+        <rect x="-9" y="-9" width="18" height="18" rx="5" />
+      </g>
+    </g>
+  </svg>
+))}
