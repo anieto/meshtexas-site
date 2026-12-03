@@ -78,9 +78,7 @@ const paths = [
     data-header-logo={logo.id}
     data-paths={JSON.stringify(logo.paths || paths)}
     viewBox={logo.viewBox}
-    preserveAspectRatio={
-      logo.id === "square" ? "xMinYMid meet" : "xMidYMid meet"
-    }
+    preserveAspectRatio="xMidYMid meet"
     width={logo.width}
     height={logo.height}
     aria-hidden="true"
