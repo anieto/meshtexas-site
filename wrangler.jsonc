@@ -3,7 +3,7 @@
   "pages_build_output_dir": "./dist",
   "compatibility_date": "2026-07-20",
   // Production (main). ACCESS_AUD is the meshtexas.org Access application's
-  // audience tag; admin APIs reject Access tokens issued for any other app.
+  // audience tag; admin APIs reject tokens for any other app, or if unset.
   "vars": {
     "ACCESS_AUD": "0bbba48e2a300184f8aa763b9aff680b6022be1539d770ed406a18a8606c0290"
   },
