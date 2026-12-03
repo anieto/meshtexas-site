@@ -27,7 +27,8 @@
   --amber: #99500a;
   --orange: #be4f0a;
   --orange-bright: #f77520;
-  --radius: 5px;
+  --radius: 12px;
+  --field-radius: 10px;
   --max-width: 1280px;
   --font-neon: "Monaspace Neon", ui-monospace, monospace;
 }
@@ -437,7 +438,7 @@ nav.site-nav {
 }
 .network-preview {
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--radius);
   overflow: hidden;
   background: var(--bg-2);
 }
@@ -812,7 +813,7 @@ input[type="search"],
 .directory-region {
   margin-top: 24px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius);
   overflow: hidden;
   background: var(--bg);
   scroll-margin-top: 120px;
@@ -1182,7 +1183,7 @@ input[type="search"],
   --pagefind-ui-border: var(--border);
   --pagefind-ui-tag: var(--bg-3);
   --pagefind-ui-font: var(--font-neon);
-  --pagefind-ui-border-radius: 5px;
+  --pagefind-ui-border-radius: 10px;
 }
 @media (max-width: 360px) {
   .site-brand,
@@ -1223,7 +1224,7 @@ input[type="search"],
 .article-card {
   padding: 24px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius);
   background: var(--bg);
   align-items: center;
 }
@@ -1318,7 +1319,7 @@ input[type="search"],
   padding: 28px;
   background: var(--bg);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius);
   color: var(--text);
 }
 .learn-card:hover {
@@ -1524,7 +1525,7 @@ input[type="search"],
   background: var(--bg);
   color: var(--text);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius);
   box-shadow: 0 20px 80px #0005;
 }
 .search-dialog::backdrop {
@@ -1694,4 +1695,11 @@ html.search-is-open {
    A light iframe canvas can otherwise hide Ghost's dark-mode text. */
 iframe[title="comments-frame"] {
   color-scheme: inherit;
+}
+
+/* Softer fields complement the pill actions without becoming pills themselves. */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="submit"]):not([type="button"]),
+textarea,
+select {
+  border-radius: var(--field-radius);
 }

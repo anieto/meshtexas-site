@@ -1,6 +1,6 @@
 /* Shared action controls. Keep navigation links and the theme switch distinct. */
 :root {
-  --button-radius: 7px;
+  --button-radius: 999px;
   --button-blue: #085fba;
   --button-blue-hover: #064d99;
   --button-blue-edge: #034780;

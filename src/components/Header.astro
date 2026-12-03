@@ -209,6 +209,7 @@ const links = [
   });
   function updateThemeLabel() {
     const dark = document.documentElement.dataset.theme === "dark";
+    document.getElementById("ghost-comments-root")?.parentElement?.classList.toggle("comments-dark", dark);
     // Ghost observes this attribute; its automatic detection only watches
     // the comments' immediate parent, not the site's data-theme attribute.
     document
@@ -220,7 +221,12 @@ const links = [
       .querySelectorAll<HTMLIFrameElement>('iframe[title="comments-frame"]')
       .forEach((frame) => {
         const root = frame.contentDocument?.documentElement;
-        if (root) root.style.colorScheme = dark ? "dark" : "light";
+        if (root) {
+          root.style.colorScheme = dark ? "dark" : "light";
+          // Some cached Ghost embeds don't react to data-color-scheme.
+          // Update their existing theme class too, preserving comment drafts.
+          root.querySelector(".ghost-display")?.classList.toggle("dark", dark);
+        }
       });
     if (themeButton) {
       themeButton.setAttribute("aria-checked", String(dark));
