@@ -1,4 +1,5 @@
 ---
+import SearchOverlay from "./SearchOverlay.astro";
 import { site } from "../data/site";
 const pathname = Astro.url.pathname;
 const links = [
@@ -20,16 +21,52 @@ const links = [
         alt="MeshTexas — Connecting the Lone Star State"
       />
     </a>
-    <nav class="site-nav" aria-label="Main navigation">
-      {links.map(({ href, label }) => (
-        <a
-          href={href}
-          aria-current={pathname.startsWith(href) ? "page" : undefined}
-        >
-          {label}
-        </a>
-      ))}
-    </nav>
+    <div class="header-navigation">
+      <nav class="site-nav" aria-label="Main navigation">
+        {links.map(({ href, label }) => (
+          <a
+            href={href}
+            aria-current={pathname.startsWith(href) ? "page" : undefined}
+          >
+            {label}
+          </a>
+        ))}
+      </nav>
+      <button
+        class="btn btn-secondary btn-small menu-button"
+        type="button"
+        id="menu-toggle"
+        aria-expanded="false"
+        aria-controls="site-menu"
+      >
+        <span class="menu-label-desktop">More</span>
+        <span class="menu-label-mobile">Menu</span>
+      </button>
+    </div>
+    <a
+      href="/search/"
+      class="header-search"
+      data-search-trigger
+      aria-label="Search MeshTexas"
+      aria-haspopup="dialog"
+      aria-controls="site-search-dialog"
+      aria-keyshortcuts="Meta+K Control+K"
+      title="Search (⌘K / Ctrl+K)"
+    >
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        aria-hidden="true"
+      >
+        <circle cx="10.5" cy="10.5" r="6.5" />
+        <path d="m16 16 4.5 4.5" />
+      </svg>
+      <span>Search</span>
+    </a>
     <div class="header-tools">
       <a
         class="btn btn-primary btn-small header-map"
@@ -62,15 +99,6 @@ const links = [
             <span class="theme-moon">☾</span>
           </span>
         </span>
-      </button>
-      <button
-        class="btn btn-secondary btn-small menu-button"
-        type="button"
-        id="menu-toggle"
-        aria-expanded="false"
-        aria-controls="site-menu"
-      >
-        Menu
       </button>
     </div>
   </div>
@@ -145,10 +173,13 @@ const links = [
       <a href="/about">About MeshTexas</a>
       <a href="/contribute">Write an article</a>
       <a href="mailto:info@meshtexas.org">Contact</a>
-      <a href="/search">Search the site</a>
+      <a href="/search" data-search-trigger>
+        Search the site
+      </a>
     </div>
   </div>
 </header>
+<SearchOverlay />
 <script>
   const menuButton = document.querySelector<HTMLButtonElement>("#menu-toggle");
   const menu = document.querySelector<HTMLElement>("#site-menu");

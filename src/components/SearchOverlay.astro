@@ -1,0 +1,125 @@
+<dialog
+  id="site-search-dialog"
+  class="search-dialog"
+  aria-labelledby="site-search-title"
+  data-pagefind-ignore="all"
+>
+  <div class="search-dialog-heading">
+    <div>
+      <h2 id="site-search-title">Search MeshTexas</h2>
+      <p>Guides, communities, articles, and tools.</p>
+    </div>
+    <button type="button" class="search-close" aria-label="Close search">
+      Close <kbd>Esc</kbd>
+    </button>
+  </div>
+  <div id="overlay-search"></div>
+  <p class="search-load-status" role="status">
+    Loading search…
+  </p>
+  <p class="search-dialog-help">
+    Use Tab to browse results. <a href="/search/">Open the full search page</a>
+  </p>
+</dialog>
+
+<script is:inline>
+  (() => {
+    const dialog = document.getElementById("site-search-dialog");
+    if (!dialog || typeof dialog.showModal !== "function") return;
+    const closeButton = dialog.querySelector(".search-close");
+    const status = dialog.querySelector(".search-load-status");
+    let initialized = false;
+    let loading;
+    let returnFocus;
+    const focusInput = () => {
+      if (dialog.open)
+        dialog.querySelector(".pagefind-ui__search-input")?.focus();
+    };
+    const initialize = () => {
+      if (initialized) {
+        focusInput();
+        return;
+      }
+      if (loading) return loading;
+      loading = (async () => {
+        if (!document.querySelector('link[href="/pagefind/pagefind-ui.css"]')) {
+          const css = document.createElement("link");
+          css.rel = "stylesheet";
+          css.href = "/pagefind/pagefind-ui.css";
+          document.head.append(css);
+        }
+        if (!window.PagefindUI) {
+          await new Promise((resolve, reject) => {
+            const script = document.createElement("script");
+            script.src = "/pagefind/pagefind-ui.js";
+            script.onload = resolve;
+            script.onerror = reject;
+            document.head.append(script);
+          });
+        }
+        new window.PagefindUI({
+          element: "#overlay-search",
+          showSubResults: true,
+          showImages: false,
+        });
+        initialized = true;
+        status.hidden = true;
+        requestAnimationFrame(focusInput);
+      })().catch(() => {
+        status.textContent =
+          "Search could not load. Try the full search page below.";
+        loading = undefined;
+      });
+      return loading;
+    };
+    const open = () => {
+      if (dialog.open) {
+        focusInput();
+        return;
+      }
+      returnFocus = document.activeElement;
+      const menu = document.getElementById("site-menu");
+      if (menu) menu.hidden = true;
+      document
+        .getElementById("menu-toggle")
+        ?.setAttribute("aria-expanded", "false");
+      dialog.showModal();
+      document.documentElement.classList.add("search-is-open");
+      initialize();
+    };
+    document.querySelectorAll("[data-search-trigger]").forEach((trigger) => {
+      trigger.addEventListener("click", (event) => {
+        event.preventDefault();
+        open();
+      });
+    });
+    document.addEventListener("keydown", (event) => {
+      if (
+        (event.metaKey || event.ctrlKey) &&
+        event.key.toLowerCase() === "k" &&
+        !event.altKey
+      ) {
+        event.preventDefault();
+        if (dialog.open) dialog.close();
+        else open();
+      }
+    });
+    closeButton.addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", (event) => {
+      const box = dialog.getBoundingClientRect();
+      if (
+        event.target === dialog &&
+        (event.clientX < box.left ||
+          event.clientX > box.right ||
+          event.clientY < box.top ||
+          event.clientY > box.bottom)
+      )
+        dialog.close();
+    });
+    dialog.addEventListener("close", () => {
+      document.documentElement.classList.remove("search-is-open");
+      if (returnFocus instanceof HTMLElement && returnFocus.isConnected)
+        returnFocus.focus();
+    });
+  })();
+</script>
