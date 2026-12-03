@@ -107,11 +107,50 @@ import { site } from "../data/site";
         </div>
       ))}
     </div>
+    <div id="community-region-matches" hidden>
+      {unlisted.map((region) => (
+        <article
+          class="directory-region"
+          data-unlisted-region
+          data-search={[
+            region.name,
+            region.code,
+            region.code === "CRP" ? "corpse christi" : "",
+          ]
+            .join(" ")
+            .toLowerCase()}
+        >
+          <div class="directory-region-title">
+            <h2>
+              {region.name} ({region.code})
+            </h2>
+            <a
+              class="btn btn-secondary btn-small"
+              href={site.liveMap + "?region=" + region.code}
+              target="_blank"
+              rel="noopener"
+            >
+              Regional live map
+            </a>
+          </div>
+          <div class="directory-group">
+            <p>
+              No local group is listed here yet. Connect through{" "}
+              <a href={site.discord} target="_blank" rel="noopener">
+                MeshTexas Discord
+              </a>{" "}
+              to meet nearby operators.
+            </p>
+          </div>
+        </article>
+      ))}
+    </div>
     <div id="community-empty" hidden>
       <h2>No matching group listed.</h2>
       <p>
-        Try a nearby city or join the MeshTexas Discord to find other operators
-        in your area.
+        We may not have a local group listed for your town or county yet. Try a
+        nearby city, or join MeshTexas Discord—our online chat community—to find
+        other operators.
       </p>
       <a href={site.discord} target="_blank" rel="noopener">
         Join the conversation
@@ -129,7 +168,7 @@ import { site } from "../data/site";
       <div class="section-heading">
         <div>
           <p class="eyebrow">A place to start</p>
-          <h2>Still finding your people?</h2>
+          <h2>Still looking for a local community?</h2>
         </div>
         <a
           class="btn btn-primary"
@@ -240,7 +279,21 @@ import { site } from "../data/site";
         visible +
         (visible === 1 ? " group" : " groups") +
         (query ? " found" : " listed");
-    if (empty) empty.hidden = visible > 0;
+    const unlisted = document.querySelectorAll<HTMLElement>(
+      "[data-unlisted-region]",
+    );
+    let matchingRegions = 0;
+    for (const region of unlisted) {
+      region.hidden = !query || !region.dataset.search?.includes(query);
+      if (!region.hidden) matchingRegions++;
+    }
+    const regionMatches = document.querySelector<HTMLElement>(
+      "#community-region-matches",
+    );
+    if (regionMatches) regionMatches.hidden = matchingRegions === 0;
+    if (count && matchingRegions)
+      count.textContent += ` · ${matchingRegions} matching region${matchingRegions === 1 ? "" : "s"} without a listed group`;
+    if (empty) empty.hidden = visible > 0 || matchingRegions > 0;
   }
   search?.addEventListener("input", filterCommunities);
   filterCommunities();
