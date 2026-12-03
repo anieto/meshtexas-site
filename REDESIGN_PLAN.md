@@ -172,3 +172,13 @@ An initial clickable prototype is approximately 1–2 developer days. A shareabl
 Use the approachable explanation and contribution paths of [Comchan](https://comchan.net/) and the regional directory and operator guidance of [New England Mesh](https://newenglandme.sh/) as guidance. Earlier references include NodakMesh, CascadiaMesh, Eastern US MeshCore, and Mesh101. Preserve MeshTexas's identity and verify technical claims for the Texas network.
 
 The implementation uses the existing email contact for deployment and organizing questions. The homepage uses a dated recording of real Analyzer packet activity as an animated WebP, with a still-image option for reduced motion. The header search overlay uses the shared Pagefind index and supports Command-K / Control-K. Private host data/schema is retained while public registry APIs and Decap are retired. The hosted preview, separate storage, Access protection, write blocking, and noindex responses are configured as described above.
+
+## Live-site parity review — December 2, 2026
+
+Compared the public production pages and `origin/main` with the redesign. All existing page/content source files remain, including the seven Learn guides, detailed observer setup, regional onboarding, commercial/residential hosting information, About, Contribute, Privacy, and Search. Community data matches production: 13 regional groups and three statewide groups, with their descriptions and contact links preserved.
+
+Verified the local Pages preview serves both published Ghost articles, the announcement tag, and RSS; all seven Learn routes; residential hosting; and Node Check deep links. Checked static internal destinations and section anchors with no missing targets found. Node Check APIs, private host APIs, Ghost theme/member functionality, and the pinned Access verifier remain in the implementation; this review did not submit production forms, exercise authenticated private records, or send test messages.
+
+Intentional omissions are Decap, the public Repeater Registry and its request workflows, and the old CT-only MeshMapper homepage link. The CT link is not being restored because a single regional external map does not match the statewide homepage focus. The two MeshTexas maps remain available with distinct Live Map and Map & Planning roles. Registry URLs retain retirement guidance, and legacy registry APIs return HTTP 410.
+
+The remaining launch checks are real form/email delivery and Turnstile behavior, authenticated admin workflows with the correct production bindings, and Ghost sign-in/comment behavior. Preview write blocking and isolated storage remain required during review.
