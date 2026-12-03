@@ -174,37 +174,14 @@
 .site-brand [data-header-logo="square"] {
   height: 80px;
   box-sizing: border-box;
-  padding-left: 16px;
 }
 @media (max-width: 800px) {
   .site-brand [data-header-logo="square"] {
     height: 70px;
-    padding-left: 12px;
   }
 }
 @media (max-width: 440px) {
   .site-brand [data-header-logo="square"] {
     height: 58px;
-  }
-}
-
-@media (max-width: 600px) {
-  .site-brand [data-header-logo="square"] {
-    padding-left: 0;
-  }
-}
-
-/* Give the stacked mark its own compact desktop slot. Auto margins keep
-   Search centered between More and Live Map after the links move closer. */
-@media (min-width: 1181px) {
-  [data-logo-preview="square"] .site-brand {
-    width: 180px;
-    flex-basis: 180px;
-  }
-  [data-logo-preview="square"] .header-row {
-    justify-content: flex-start;
-  }
-  [data-logo-preview="square"] .header-search {
-    margin-inline: auto;
   }
 }
