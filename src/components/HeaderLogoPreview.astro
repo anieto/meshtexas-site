@@ -1,10 +1,17 @@
 ---
 const logos = [
-  { id: "primary-star", width: 2172, height: 724, transform: "" },
+  {
+    id: "primary-star",
+    width: 2172,
+    height: 724,
+    viewBox: "75 55 2040 620",
+    transform: "",
+  },
   {
     id: "inline-star-large",
     width: 1920,
     height: 450,
+    viewBox: "80 20 1760 410",
     transform: "translate(659 -7) scale(.65)",
   },
 ];
@@ -40,7 +47,7 @@ const paths = [
     class="header-logo-preview"
     data-header-logo={logo.id}
     data-paths={JSON.stringify(paths)}
-    viewBox={`0 0 ${logo.width} ${logo.height}`}
+    viewBox={logo.viewBox}
     width={logo.width}
     height={logo.height}
     aria-hidden="true"
