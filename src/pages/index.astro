@@ -37,14 +37,34 @@ const featured = regions.filter((region) =>
           </a>
         </div>
       </div>
-      <figure class="network-preview">
+      <figure
+        class="network-preview"
+        data-live-preview
+        data-live-enabled={
+          import.meta.env.PUBLIC_LIVE_EMBED_ENABLED !== "false"
+            ? "true"
+            : "false"
+        }
+      >
         <div class="network-preview-heading">
-          <span>Recorded network activity</span>
+          <span data-live-heading>Recorded network activity</span>
           <a href={site.liveMap} target="_blank" rel="noopener">
             Open Live Map
           </a>
         </div>
-        <div class="network-image network-video">
+        <div class="live-preview-actions" hidden>
+          <button
+            class="btn btn-secondary btn-small"
+            type="button"
+            data-live-start
+          >
+            Watch live activity
+          </button>
+          <p class="small-note" role="status" data-live-status>
+            Recorded preview · choose Watch live activity for current traffic.
+          </p>
+        </div>
+        <div class="network-image network-video" data-live-stage>
           <img
             id="packet-preview"
             src="/images/network-preview-v2.jpg"
@@ -65,7 +85,7 @@ const featured = regions.filter((region) =>
           </button>
         </div>
         <figcaption>
-          <span>
+          <span data-recording-caption>
             Recorded December 2, 2026 · Open Live Map for current activity
           </span>
           <span class="map-credit">
@@ -320,6 +340,7 @@ const featured = regions.filter((region) =>
 </Layout>
 
 <script>
+  import "../scripts/home-live-preview";
   const preview = document.querySelector<HTMLImageElement>("#packet-preview");
   const toggle = document.querySelector<HTMLButtonElement>(
     "#packet-preview-toggle",
@@ -336,6 +357,11 @@ const featured = regions.filter((region) =>
     };
     toggle.hidden = false;
     toggle.addEventListener("click", () => setPlaying(!playing));
+    document.addEventListener("live-preview-active", (event) => {
+      const active = (event as CustomEvent<boolean>).detail;
+      toggle.hidden = active;
+      setPlaying(!active && !reducedMotion.matches);
+    });
     reducedMotion.addEventListener("change", () => {
       if (reducedMotion.matches) setPlaying(false);
     });

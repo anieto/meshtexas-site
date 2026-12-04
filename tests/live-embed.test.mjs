@@ -1,0 +1,67 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  embedUrl,
+  readEmbedMessage,
+  ANALYZER_ORIGIN,
+} from "../src/lib/live-embed.mjs";
+const frame = {};
+const message = (data, overrides = {}) => ({
+  origin: ANALYZER_ORIGIN,
+  source: frame,
+  data: { source: "corescope-live-embed", version: 1, ...data },
+  ...overrides,
+});
+test("embed URL explicitly selects isolated live mode, All, and theme", () => {
+  assert.equal(
+    embedUrl("dark"),
+    `${ANALYZER_ORIGIN}/#/live?embed=1&region=all&theme=dark`,
+  );
+  assert.ok(embedUrl(null).endsWith("theme=light"));
+});
+test("accept only the expected origin, current iframe window and protocol", () => {
+  assert.equal(readEmbedMessage(message({ type: "ready" }), frame), "ready");
+  for (const overrides of [
+    { origin: "https://example.com" },
+    { source: {} },
+    { data: null },
+    { data: { source: "corescope-live-embed", version: 2, type: "ready" } },
+  ])
+    assert.equal(
+      readEmbedMessage(message({ type: "ready" }, overrides), frame),
+      null,
+    );
+  assert.equal(readEmbedMessage(message({ type: "ready" }), null), null);
+});
+test("transport is distinct from readiness and only known fatal errors trigger fallback", () => {
+  for (const state of ["connected", "disconnected"])
+    assert.equal(
+      readEmbedMessage(message({ type: "transport", state }), frame),
+      state,
+    );
+  assert.equal(
+    readEmbedMessage(message({ type: "transport", state: "other" }), frame),
+    null,
+  );
+  assert.equal(
+    readEmbedMessage(
+      message({ type: "error", code: "data_unavailable", fatal: true }),
+      frame,
+    ),
+    "error",
+  );
+  assert.equal(
+    readEmbedMessage(
+      message({ type: "error", code: "init_failed", fatal: true }),
+      frame,
+    ),
+    "error",
+  );
+  assert.equal(
+    readEmbedMessage(
+      message({ type: "error", code: "init_failed", fatal: false }),
+      frame,
+    ),
+    null,
+  );
+});
