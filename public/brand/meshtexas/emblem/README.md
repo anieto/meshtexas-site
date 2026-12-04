@@ -23,3 +23,7 @@ Approved December 4, 2026: enlarged emblem scale, transparent and solid light/da
 - `meshtexas-emblem-mt-corner-light|dark`: orange/blue MT in the open upper-right corner.
 - Each has a 1024px static PNG, a self-contained SVG composition, a 256px animated WebP, and a 128px animated GIF. Lettering is static; the packet follows the same three routes as the emblem-only version.
 - Backgrounds match the emblem-only light/dark blue tiles. Use the static PNG as the reduced-motion fallback. Name-above experiments are not part of the approved set.
+
+## Current approved animation
+
+Use the versioned `motion-v4/` GIF/WebP downloads for the current high-contrast, constant-speed treatment. Longer chains take longer to traverse; pulse and pause durations are equal after every chain. The gallery and site header now use the same shared renderer. Previous animation folders remain archived for rollback.

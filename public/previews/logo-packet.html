@@ -34,7 +34,8 @@
 </div>
 <p class="note">Concept animation · not live network data · respects reduced-motion preferences</p>
 </main>
-<script>
+<script type="module">
+import {createPacketRenderer} from "/brand/meshtexas/packet-motion.mjs";
 const themeToggle = document.getElementById('theme-toggle');
 let dark = matchMedia('(prefers-color-scheme: dark)').matches;
 function applyTheme() {
@@ -54,36 +55,12 @@ const chains = [
   [[303,130],[345,172],[384,230],[441,273],[464,327]],
   [[395,414],[453,468],[449,520],[485,583]],
 ];
-const duration = 3200, cycle = 4800;
-let elapsed = 0, last = 0, active = -1, length = 0, nodes = [], animation;
-function selectChain(index) {
-  if (active === index) return;
-  active = index;
-  route.setAttribute('d', chains[index].map(([x,y],i) => `${i ? 'L' : 'M'}${x} ${y}`).join(' '));
-  length = route.getTotalLength();
-  nodeGroup.replaceChildren();
-  nodes = chains[index].map(([x,y]) => {
-    const node = document.createElementNS('http://www.w3.org/2000/svg','circle');
-    node.setAttribute('class','node');
-    node.setAttribute('cx',x); node.setAttribute('cy',y); node.setAttribute('r',14);
-    nodeGroup.append(node);
-    return node;
-  });
-}
-function draw() {
-  selectChain(Math.floor(elapsed / cycle) % chains.length);
-  const phase = elapsed % cycle, moving = phase < duration;
-  const distance = Math.min(phase / duration, 1) * length;
-  const p = route.getPointAtLength(distance);
-  packet.setAttribute('transform', `translate(${p.x} ${p.y})`);
-  packet.style.opacity = moving ? '1' : '0';
-  const q = route.getPointAtLength(Math.max(0, distance - 22));
-  trail.setAttribute('d', moving ? `M${q.x} ${q.y} L${p.x} ${p.y}` : '');
-  nodes.forEach(n => {
-    const d = Math.hypot(p.x - Number(n.getAttribute('cx')), p.y - Number(n.getAttribute('cy')));
-    n.style.opacity = moving ? String(Math.max(0, 1 - d / 30) * .8) : '0';
-  });
-}
+route.ownerSVGElement.setAttribute('data-paths',JSON.stringify(chains));
+nodeGroup.replaceChildren();
+const render=createPacketRenderer(route.ownerSVGElement,{route,trail,packet});
+let elapsed=0,last=0,animation;
+function draw(){render(elapsed,!preference.matches);}
+
 function frame(now) {
   if (last && !document.hidden) elapsed += Math.min(now - last, 100);
   last = now;

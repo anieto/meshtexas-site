@@ -2,14 +2,19 @@ from pathlib import Path
 import math, subprocess, tempfile, base64, re
 from concurrent.futures import ThreadPoolExecutor
 root=Path(__file__).resolve().parents[2]/'public/brand/meshtexas/emblem'
-contrast='--contrast' in __import__('sys').argv
+steady='--steady' in __import__('sys').argv
+contrast='--contrast' in __import__('sys').argv or steady
 prominent='--prominent' in __import__('sys').argv or contrast
-output=root/('motion-v3' if contrast else 'motion-v2') if prominent else root
+output=root/('motion-v4' if steady else 'motion-v3' if contrast else 'motion-v2') if prominent else root
 output.mkdir(exist_ok=True)
 frame_count=210 if prominent else 144
 frames=Path(tempfile.mkdtemp(prefix='meshtexas-emblem-'))
 source=(root/'meshtexas-emblem.svg').read_text()
 paths=[[(165,330),(238,367),(330,354),(325,400),(386,450),(451,468),(449,520),(485,583)],[(303,130),(345,172),(384,230),(374,270),(352,294)],[(592,318),(513,358),(538,398),(507,432)]]
+lengths=[sum(math.dist(a,b) for a,b in zip(chain,chain[1:])) for chain in paths]
+travel_frames=[math.ceil(length/140*10) for length in lengths]
+schedule=[(index,phase) for index,n in enumerate(travel_frames) for phase in range(n+48)]
+if steady: frame_count=len(schedule)
 def point(chain,phase):
     lengths=[math.dist(a,b) for a,b in zip(chain,chain[1:])];d=sum(lengths)*phase
     for a,b,length in zip(chain,chain[1:],lengths):
@@ -17,21 +22,24 @@ def point(chain,phase):
         d-=length
     return chain[-1]
 def render(i):
-    chain=paths[i//(70 if prominent else 48)];phase=i%(70 if prominent else 48);overlay=''
+    index,phase=schedule[i] if steady else (i//(70 if prominent else 48),i%(70 if prominent else 48))
+    chain=paths[index];overlay=''
+    travel=travel_frames[index] if steady else 24
     if prominent:
-        if phase<24:
-            progress=phase/23
+        if phase<travel:
+            progress=min(phase*14/lengths[index],1) if steady else phase/23
             x,y=point(chain,progress)
-            trail=[point(chain,max(0,progress-.22)+(.22 if progress>=.22 else progress)*j/10) for j in range(11)]
+            trail_fraction=min(progress,90/lengths[index]) if steady else min(progress,.22)
+            trail=[point(chain,progress-trail_fraction+trail_fraction*j/10) for j in range(11)]
             d=' '.join(('M' if j==0 else 'L')+f'{a} {b}' for j,(a,b) in enumerate(trail))
             overlay=f'<path d="{d}" fill="none" stroke="#ff7900" stroke-width="26" opacity=".2" stroke-linecap="round"/><path d="{d}" fill="none" stroke="#ff9a32" stroke-width="12" stroke-linecap="round"/><g transform="translate({x} {y})"><circle r="25" fill="#ff7900" opacity=".3"/><rect x="-14" y="-14" width="28" height="28" rx="7" fill="#ff7900" stroke="#fff4dc" stroke-width="3"/></g>'
-        elif phase<32:
-            x,y=chain[-1];t=(phase-24)/8
+        elif phase<travel+8:
+            x,y=chain[-1];t=(phase-travel)/8
             overlay=f'<circle cx="{x}" cy="{y}" r="{16+24*t}" fill="none" stroke="#ff9a32" stroke-width="8" opacity="{1-t}"/><circle cx="{x}" cy="{y}" r="14" fill="#ff7900" opacity="{1-t}"/>'
-    elif phase<32:
+    elif phase<travel+8:
         x,y=point(chain,phase/31)
         overlay=f'<g transform="translate({x} {y})"><circle r="13" fill="#ff7900" opacity=".22"/><rect x="-8" y="-8" width="16" height="16" rx="4" fill="#ff7900" stroke="#fff4dc" stroke-width="2"/></g>'
-    if contrast and prominent and phase<24:
+    if contrast and prominent and phase<travel:
         # A dark keyline separates the trail from bright nodes; a pale core
         # keeps the route legible when the whole icon is only 56 points wide.
         edge=f'<path d="{d}" fill="none" stroke="#071426" stroke-width="26" stroke-linecap="round"/>'

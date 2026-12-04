@@ -34,7 +34,8 @@
     <a href="/previews/logo-review">Logo gallery</a>
   </div>
 </div>
-<script is:inline>
+<script>
+  import { createPacketRenderer } from "../../public/brand/meshtexas/packet-motion.mjs";
   (function () {
     function init() {
       var root = document.documentElement;
@@ -55,13 +56,12 @@
         document.querySelectorAll("[data-header-logo]"),
       ).map(function (svg) {
         return {
-          svg: svg,
-          chains: JSON.parse(svg.getAttribute("data-paths")),
-          route: svg.querySelector(".logo-motion-route"),
-          trail: svg.querySelector(".logo-motion-trail"),
-          packet: svg.querySelector(".logo-motion-packet"),
-          active: -1,
-          length: 0,
+          svg,
+          render: createPacketRenderer(svg, {
+            route: svg.querySelector(".logo-motion-route"),
+            trail: svg.querySelector(".logo-motion-trail"),
+            packet: svg.querySelector(".logo-motion-packet"),
+          }),
         };
       });
       var elapsed = 0,
@@ -69,8 +69,7 @@
         raf = 0;
       function hidePackets() {
         motions.forEach(function (motion) {
-          motion.packet.style.display = "none";
-          motion.trail.setAttribute("d", "");
+          motion.render(elapsed, false);
         });
       }
       function frame(now) {
@@ -80,35 +79,7 @@
         var m = motions.find(function (motion) {
           return motion.svg.getAttribute("data-header-logo") === choice;
         });
-        if (m) {
-          var index = Math.floor(elapsed / 4800) % m.chains.length;
-          if (m.active !== index) {
-            m.active = index;
-            m.route.setAttribute(
-              "d",
-              m.chains[index]
-                .map(function (point, i) {
-                  return (i ? "L" : "M") + point[0] + " " + point[1];
-                })
-                .join(" "),
-            );
-            m.length = m.route.getTotalLength();
-          }
-          var phase = elapsed % 4800,
-            moving = phase < 3200;
-          var distance = Math.min(phase / 3200, 1) * m.length;
-          var p = m.route.getPointAtLength(distance),
-            q = m.route.getPointAtLength(Math.max(0, distance - 22));
-          m.packet.setAttribute(
-            "transform",
-            "translate(" + p.x + " " + p.y + ")",
-          );
-          m.packet.style.display = moving ? "block" : "none";
-          m.trail.setAttribute(
-            "d",
-            moving ? "M" + q.x + " " + q.y + " L" + p.x + " " + p.y : "",
-          );
-        }
+        if (m) m.render(elapsed);
         raf = requestAnimationFrame(frame);
       }
       function loadSelectedImage() {
