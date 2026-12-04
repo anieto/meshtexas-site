@@ -47,22 +47,26 @@ const featured = regions.filter((region) =>
         }
       >
         <div class="network-preview-heading">
-          <span data-live-heading>Recorded network activity</span>
-          <a href={site.liveMap} target="_blank" rel="noopener">
-            Open Live Map
-          </a>
-        </div>
-        <div class="live-preview-actions" hidden>
-          <button
-            class="btn btn-secondary btn-small"
-            type="button"
-            data-live-start
-          >
-            Watch live activity
-          </button>
-          <p class="small-note" role="status" data-live-status>
-            Recorded preview · choose Watch live activity for current traffic.
-          </p>
+          <div class="network-preview-label">
+            <span data-live-heading>Recorded network activity</span>
+            <p class="small-note" role="status" data-live-status>
+              Live activity loads when this map is visible.
+            </p>
+          </div>
+          <div class="network-preview-controls">
+            <span class="live-preview-actions" hidden>
+              <button
+                class="btn btn-secondary btn-small"
+                type="button"
+                data-live-start
+              >
+                Watch live
+              </button>
+            </span>
+            <a href={site.liveMap} target="_blank" rel="noopener">
+              Open full map ↗
+            </a>
+          </div>
         </div>
         <div class="network-image network-video" data-live-stage>
           <img

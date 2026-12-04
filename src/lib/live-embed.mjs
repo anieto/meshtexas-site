@@ -22,3 +22,13 @@ export function readEmbedMessage(event, frameWindow) {
     return "error";
   return null;
 }
+
+export function shouldAutoStart({
+  visible,
+  hidden,
+  reducedMotion,
+  saveData,
+  stopped,
+}) {
+  return visible && !hidden && !reducedMotion && !saveData && !stopped;
+}

@@ -65,3 +65,23 @@ test("transport is distinct from readiness and only known fatal errors trigger f
     null,
   );
 });
+
+test("automatic live activity respects visibility, preferences and explicit stops", async () => {
+  const { shouldAutoStart } = await import("../src/lib/live-embed.mjs");
+  const state = {
+    visible: true,
+    hidden: false,
+    reducedMotion: false,
+    saveData: false,
+    stopped: false,
+  };
+  assert.equal(shouldAutoStart(state), true);
+  for (const override of [
+    { visible: false },
+    { hidden: true },
+    { reducedMotion: true },
+    { saveData: true },
+    { stopped: true },
+  ])
+    assert.equal(shouldAutoStart({ ...state, ...override }), false);
+});
