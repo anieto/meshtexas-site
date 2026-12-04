@@ -2,8 +2,9 @@ from pathlib import Path
 import math, subprocess, tempfile, base64, re
 from concurrent.futures import ThreadPoolExecutor
 root=Path(__file__).resolve().parents[2]/'public/brand/meshtexas/emblem'
-prominent='--prominent' in __import__('sys').argv
-output=root/'motion-v2' if prominent else root
+contrast='--contrast' in __import__('sys').argv
+prominent='--prominent' in __import__('sys').argv or contrast
+output=root/('motion-v3' if contrast else 'motion-v2') if prominent else root
 output.mkdir(exist_ok=True)
 frame_count=210 if prominent else 144
 frames=Path(tempfile.mkdtemp(prefix='meshtexas-emblem-'))
@@ -30,6 +31,12 @@ def render(i):
     elif phase<32:
         x,y=point(chain,phase/31)
         overlay=f'<g transform="translate({x} {y})"><circle r="13" fill="#ff7900" opacity=".22"/><rect x="-8" y="-8" width="16" height="16" rx="4" fill="#ff7900" stroke="#fff4dc" stroke-width="2"/></g>'
+    if contrast and prominent and phase<24:
+        # A dark keyline separates the trail from bright nodes; a pale core
+        # keeps the route legible when the whole icon is only 56 points wide.
+        edge=f'<path d="{d}" fill="none" stroke="#071426" stroke-width="26" stroke-linecap="round"/>'
+        core=f'<path d="{d}" fill="none" stroke="#ffe1a3" stroke-width="8" stroke-linecap="round"/>'
+        overlay=edge+overlay.replace('<g transform=',core+'<g transform=',1)
     s=source.replace('</svg></svg>',overlay+'</svg></svg>')
     subprocess.run(['rsvg-convert','-w','256','-h','256','-o',str(frames/f'{i:03d}.png')],input=s.encode(),check=True)
 with ThreadPoolExecutor(max_workers=4) as pool:list(pool.map(render,range(frame_count)))
