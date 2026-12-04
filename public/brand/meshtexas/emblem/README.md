@@ -16,3 +16,10 @@ These exports do not replace the website favicon or current header logo automati
 Animated WebP (256px) and GIF (128px) are available as `meshtexas-emblem-animated` with optional `-blue-light` and `-blue-dark` suffixes. One packet travels along three existing mesh chains in a 14.4-second loop, including brief pauses. No text or emblem geometry was changed. GIF has binary transparency; WebP preserves smoother alpha edges. Colored variants use light blue #cde1f1 / dark blue #243e54 backgrounds. Static PNG remains the fallback for reduced motion and unsupported views. These exports do not add GIF support to NodeScope; that requires a separate app change.
 
 Approved December 4, 2026: enlarged emblem scale, transparent and solid light/dark blue tiles, static and animated. Gallery: `/previews/logo-review`. Regenerate animations using `python3 scripts/brand/export-emblem-animation.py` (requires rsvg-convert and ImageMagick). The master square SVG preserves the existing raster artwork with a clipped viewport; it is not a traced vector.
+
+## Named square lockups (saved December 4, 2026)
+
+- `meshtexas-emblem-named-light|dark`: approved original wordmark below the emblem.
+- `meshtexas-emblem-mt-corner-light|dark`: orange/blue MT in the open upper-right corner.
+- Each has a 1024px static PNG, a self-contained SVG composition, a 256px animated WebP, and a 128px animated GIF. Lettering is static; the packet follows the same three routes as the emblem-only version.
+- Backgrounds match the emblem-only light/dark blue tiles. Use the static PNG as the reduced-motion fallback. Name-above experiments are not part of the approved set.

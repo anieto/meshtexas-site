@@ -1,5 +1,5 @@
 from pathlib import Path
-import math, subprocess, tempfile
+import math, subprocess, tempfile, base64, re
 from concurrent.futures import ThreadPoolExecutor
 root=Path(__file__).resolve().parents[2]/'public/brand/meshtexas/emblem'
 frames=Path(tempfile.mkdtemp(prefix='meshtexas-emblem-'))
@@ -30,5 +30,24 @@ for theme,color in [('light','#cde1f1'),('dark','#243e54')]:
     target=root/f'meshtexas-emblem-animated-blue-{theme}.webp'
     magick(root/'meshtexas-emblem-animated.webp','-coalesce','-background',color,'-alpha','remove','-alpha','off','-loop','0','-define','webp:lossless=true',target)
     magick(target,'-coalesce','-resize','128x128','-loop','0',root/f'meshtexas-emblem-animated-blue-{theme}.gif')
+# Reuse the same packet frames for approved named square lockups.
+for kind in ['named','mt-corner']:
+    for theme in ['light','dark']:
+        name=f'meshtexas-emblem-{kind}-{theme}'
+        variant=root/f'{name}.svg'
+        if not variant.exists(): continue
+        variantSource=variant.read_text()
+        subprocess.run(['rsvg-convert','-w','1024','-h','1024',str(variant),'-o',str(root/f'{name}.png')],check=True)
+        iconFrames=Path(tempfile.mkdtemp(prefix=name))
+        def renderVariant(i):
+            uri='data:image/png;base64,'+base64.b64encode((frames/f'{i:03d}.png').read_bytes()).decode()
+            svg=re.sub(r'href="data:image/png;base64,[^"]+"',lambda _:f'href="{uri}"',variantSource,count=1)
+            subprocess.run(['rsvg-convert','-w','256','-h','256','-o',str(iconFrames/f'{i:03d}.png')],input=svg.encode(),check=True)
+        with ThreadPoolExecutor(max_workers=4) as pool:list(pool.map(renderVariant,range(144)))
+        iconFiles=[str(p) for p in sorted(iconFrames.glob('*.png'))]
+        magick('-delay','10',*iconFiles,'-loop','0','-define','webp:lossless=true',root/f'{name}-animated.webp')
+        magick('-delay','10',*iconFiles,'-resize','128x128','-loop','0',root/f'{name}-animated.gif')
+        import shutil
+        shutil.rmtree(iconFrames)
 import shutil
 shutil.rmtree(frames)
