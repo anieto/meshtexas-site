@@ -2,10 +2,11 @@ from pathlib import Path
 import math, subprocess, tempfile, base64, re
 from concurrent.futures import ThreadPoolExecutor
 root=Path(__file__).resolve().parents[2]/'public/brand/meshtexas/emblem'
-steady='--steady' in __import__('sys').argv
+steel='--steel' in __import__('sys').argv
+steady='--steady' in __import__('sys').argv or steel
 contrast='--contrast' in __import__('sys').argv or steady
 prominent='--prominent' in __import__('sys').argv or contrast
-output=root/('motion-v4' if steady else 'motion-v3' if contrast else 'motion-v2') if prominent else root
+output=root/('motion-v5' if steel else 'motion-v4' if steady else 'motion-v3' if contrast else 'motion-v2') if prominent else root
 output.mkdir(exist_ok=True)
 frame_count=210 if prominent else 144
 frames=Path(tempfile.mkdtemp(prefix='meshtexas-emblem-'))
@@ -54,7 +55,7 @@ files=[str(p) for p in sorted(frames.glob('*.png'))]
 def magick(*args): subprocess.run(['magick',*map(str,args)],check=True)
 magick('-delay','10','-dispose','Background',*files,'-loop','0','-define','webp:lossless=true',output/'meshtexas-emblem-animated.webp')
 magick('-delay','10','-dispose','Background',*files,'-resize','128x128','-channel','A','-threshold','50%','+channel','-loop','0',output/'meshtexas-emblem-animated.gif')
-for theme,color in [('light','#cde1f1'),('dark','#243e54')]:
+for theme,color in [('light','#cde1f1'),('dark','#52758f' if steel else '#243e54')]:
     magick(root/'meshtexas-emblem-512.png','-background',color,'-alpha','remove','-alpha','off',output/f'meshtexas-emblem-blue-{theme}.png')
     target=output/f'meshtexas-emblem-animated-blue-{theme}.webp'
     magick(output/'meshtexas-emblem-animated.webp','-coalesce','-background',color,'-alpha','remove','-alpha','off','-loop','0','-define','webp:lossless=true',target)
@@ -63,7 +64,7 @@ for theme,color in [('light','#cde1f1'),('dark','#243e54')]:
 for kind in ['named','mt-corner']:
     for theme in ['light','dark']:
         name=f'meshtexas-emblem-{kind}-{theme}'
-        variant=root/f'{name}.svg'
+        variant=root/(f'{name}-steel.svg' if steel and theme=='dark' else f'{name}.svg')
         if not variant.exists(): continue
         variantSource=variant.read_text()
         subprocess.run(['rsvg-convert','-w','1024','-h','1024',str(variant),'-o',str(output/f'{name}.png')],check=True)

@@ -26,4 +26,6 @@ Approved December 4, 2026: enlarged emblem scale, transparent and solid light/da
 
 ## Current approved animation
 
-Use the versioned `motion-v4/` GIF/WebP downloads for the current high-contrast, constant-speed treatment. Longer chains take longer to traverse; pulse and pause durations are equal after every chain. The gallery and site header now use the same shared renderer. Previous animation folders remain archived for rollback.
+Use the versioned `motion-v5/` GIF/WebP downloads for the current high-contrast, constant-speed treatment. Longer chains take longer to traverse; pulse and pause durations are equal after every chain. The gallery and site header now use the same shared renderer. Previous animation folders remain archived for rollback.
+
+Dark icon tiles now use #52758f steel blue. Matching static dark PNGs are in motion-v5; original dark tiles remain available in the parent folder.
