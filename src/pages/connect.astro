@@ -1,6 +1,7 @@
 ---
 import Layout from '../components/Layout.astro';
 import Callout from '../components/Callout.astro';
+import {observerRegions} from '../data/observer-regions.mjs';
 ---
 <Layout
   title="Connect — MeshTexas"
@@ -57,31 +58,19 @@ import Callout from '../components/Callout.astro';
       <section id="regions" class="observer-region-list">
         <h3>Choose your reporting region</h3>
         <p>Use the listed region that best fits your local community. These codes group observations for the analyzer; they are not radio coverage guarantees. If you are unsure, ask your local group.</p>
-        <div class="iata-grid">
-                <span><code>SAT</code> San Antonio<small class="iata-covers">Reporting area: San Antonio, Pearsall, Jourdanton, Pleasanton, Floresville</small></span>
-                <span><code>AUS</code> Austin</span>
-                <span><code>HOU</code> Houston<small class="iata-covers">Reporting area: Houston, The Woodlands, Conroe, Montgomery</small></span>
-                <span><code>DFW</code> Dallas–Fort Worth</span>
-                <span><code>ELP</code> El Paso</span>
-                <span><code>ABI</code> Abilene</span>
-                <span><code>AMA</code> Amarillo</span>
-                <span><code>MFE</code> McAllen<small class="iata-covers">Reporting area: McAllen, Edinburg, Harlingen</small></span>
-                <span><code>SJT</code> San Angelo</span>
-                <span><code>TXK</code> Texarkana</span>
-                <span><code>TYR</code> Tyler–Longview</span>
-                <span><code>CRP</code> Corpus Christi</span>
-                <span><code>ACT</code> Waco</span>
-                <span><code>LBB</code> Lubbock</span>
-                <span><code>MAF</code> Midland–Odessa</span>
-                <span><code>DRT</code> Del Rio<small class="iata-covers">Reporting area: Del Rio, Brackettville</small></span>
-                <span><code>UVA</code> Uvalde / Winter Garden<small class="iata-covers">Reporting area: Uvalde, Sabinal, Eagle Pass, La Pryor, Crystal City, Carrizo Springs</small></span>
-                <span><code>LRD</code> Laredo<small class="iata-covers">Reporting area: Laredo, Cotulla</small></span>
-                <span><code>BPT</code> Beaumont–Port Arthur<small class="iata-covers">Reporting area: Beaumont, Port Arthur, Orange, Fannett, Winnie</small></span>
-              </div>
+        <div class="observer-region-picker">
+          <label for="observer-region">Reporting region</label>
+          <select id="observer-region" aria-describedby="observer-region-status">
+            <option value="">Choose your region…</option>
+            {observerRegions.map(region => <option value={region.code}>{region.code} — {region.name}</option>)}
+          </select>
+          <p id="observer-region-status" role="status">Select a region to fill in the commands and configuration examples below.</p>
+        </div>
+        <noscript><p>Choose a code from the list and replace <code>YOUR_REGION</code> in each example manually. Automatic updates require JavaScript.</p></noscript>
       </section>
 
       <Callout variant="region-note" icon="!" heading="Only listed region codes are accepted">
-        <p>Devices tagged with a region code that isn't in the list above won't be able to connect. Don't see your area? <a href="/join">Let us know</a> and we'll add it.</p>
+        <p>Devices tagged with a region code that isn't in the selector above won't be able to connect. Don't see your area? <a href="/join">Let us know</a> and we'll add it.</p>
       </Callout>
 
       <Callout variant="region-note" icon="i" heading="Already reporting to another broker?">
@@ -139,8 +128,8 @@ reboot</code></pre>
             </li>
             <li>
               <strong>Set your region</strong> using your chosen reporting code. If you already report to another broker, leave this shared default unchanged and set the MeshTexas slot override instead:
-              <p class="hint">Use a code from <a href="#regions">Choose your reporting region</a> above. <code>AUS</code> is an example; replace it with your code.</p>
-              <pre><code>set mqtt.iata AUS</code></pre>
+              <p class="hint">The examples use your <a href="#regions">selected reporting region</a>. If you see <code>YOUR_REGION</code>, choose a region above before using them.</p>
+              <pre><code data-region-example>set mqtt.iata YOUR_REGION</code></pre>
             </li>
             <li>
               <strong>Check your existing slots and available memory.</strong> Run <code>get mqtt.status</code> and <code>get mqtt.presets</code>. Fresh installs usually use slots 1 and 2 for Let’s Mesh; choose an unused slot, or deliberately replace a broker you no longer need. The commands below use <code>mqtt3</code> as an example.
@@ -163,8 +152,8 @@ reboot</code></pre>
               </details>
             </li>
             <li>
-              <strong>Optional: give MeshTexas its own region code.</strong> Use this when another broker expects a different region. Replace <code>mqtt3</code> with your selected slot and <code>UVA</code> with your MeshTexas reporting code:
-              <pre><code>set mqtt3.iata UVA
+              <strong>Optional: give MeshTexas its own region code.</strong> Use this when another broker expects a different region. Replace <code>mqtt3</code> with your selected slot and use your selected MeshTexas reporting code:
+              <pre><code data-region-example>set mqtt3.iata YOUR_REGION
 get mqtt3.iata</code></pre>
               <p>The slot reconnects automatically. A blank override follows the shared <code>mqtt.iata</code>. Clear an override with <code>set mqtt3.iata</code> and no code.</p>
               <details class="hint-collapsible">
@@ -192,15 +181,15 @@ get mqtt3.diag</code></pre>
               <strong>Start with a working meshcoretomqtt installation.</strong> If you have not installed it or connected your serial radio yet, follow the <a href="https://github.com/Cisien/meshcoretomqtt#readme" target="_blank" rel="noopener">upstream installation guide</a> first. The examples below use its standard Linux configuration directory, <code>/etc/mctomqtt/config.d/</code>.
             </li>
             <li>
-              <strong>Set your IATA region</strong> — replace <code>AUS</code> with your chosen reporting region, then expand the option that matches your setup:
-              <p class="hint">Use a code from <a href="#regions">Choose your reporting region</a> above. <code>AUS</code> is an example; replace it with your code.</p>
+              <strong>Set your IATA region</strong> — choose your reporting region above, then expand the option that matches your setup:
+              <p class="hint">The examples use your <a href="#regions">selected reporting region</a>. If you see <code>YOUR_REGION</code>, choose a region above before using them.</p>
               <div class="iata-choice">
                 <div class="iata-choice-label">Choose your setup</div>
                 <details class="hint-collapsible">
                   <summary>Recommended: set the region only for MeshTexas</summary>
                   <div class="hint-body">
                     <p>Sets IATA only for the MeshTexas broker — safe when you're also connected to other regional meshes. Create <code>30-texasmesh.toml</code> in <code>config.d/</code>:</p>
-                    <pre><code>[[broker]]
+                    <pre><code data-region-example>[[broker]]
 name = "meshtexas"
 enabled = true
 server = "mqtt.meshtexas.org"
@@ -219,15 +208,15 @@ method = "token"
 audience = "mqtt.meshtexas.org"
 
 [broker.topics]
-iata = "AUS"</code></pre>
+iata = "YOUR_REGION"</code></pre>
                   </div>
                 </details>
                 <details class="hint-collapsible">
                   <summary>Alternative: share one default region across your brokers</summary>
                   <div class="hint-body">
                     <p>Simpler option — sets IATA globally. Create or edit <code>/etc/mctomqtt/config.d/99-user.toml</code>:</p>
-                    <pre><code>[general]
-iata = "AUS"</code></pre>
+                    <pre><code data-region-example>[general]
+iata = "YOUR_REGION"</code></pre>
                     <p>Then create <code>30-texasmesh.toml</code> in <code>config.d/</code> without a <code>[broker.topics]</code> block:</p>
                     <pre><code>[[broker]]
 name = "meshtexas"
@@ -266,15 +255,15 @@ journalctl -u mctomqtt -f</code></pre>
               <strong>Start with a working companion-radio connection.</strong> Follow the <a href="https://github.com/agessaman/meshcore-packet-capture#readme" target="_blank" rel="noopener">upstream installation guide</a> if needed. This tool is for companion radios, not repeater firmware. The managed Linux/macOS installation loads <code>/etc/meshcore-packet-capture/config.d/*.toml</code>; user services, Docker, and custom <code>--config</code> installs may use a different directory. Use the directory your running process actually loads.
             </li>
             <li>
-              <strong>Set your IATA region</strong> — replace <code>AUS</code> with your chosen reporting region, then expand the option that matches your setup:
-              <p class="hint">Use a code from <a href="#regions">Choose your reporting region</a> above. <code>AUS</code> is an example; replace it with your code.</p>
+              <strong>Set your IATA region</strong> — choose your reporting region above, then expand the option that matches your setup:
+              <p class="hint">The examples use your <a href="#regions">selected reporting region</a>. If you see <code>YOUR_REGION</code>, choose a region above before using them.</p>
               <div class="iata-choice">
                 <div class="iata-choice-label">Choose your setup</div>
                 <details class="hint-collapsible">
                   <summary>Recommended: set the region only for MeshTexas</summary>
                   <div class="hint-body">
                     <p>Sets IATA only for the MeshTexas broker — safe when you're also connected to other regional meshes. Create <code>30-meshtexas.toml</code> in your active <code>config.d/</code> directory. The upstream <code>presets/</code> directory contains templates; placing a file there alone does not activate it:</p>
-                    <pre><code>[[broker]]
+                    <pre><code data-region-example>[[broker]]
 name = "meshtexas"
 enabled = true
 server = "mqtt.meshtexas.org"
@@ -284,7 +273,7 @@ websocket_path = "/mqtt"
 keepalive = 55
 qos = 0
 retain = true
-iata = "AUS"
+iata = "YOUR_REGION"
 
 [broker.tls]
 enabled = true
@@ -299,8 +288,8 @@ audience = "mqtt.meshtexas.org"</code></pre>
                   <summary>Alternative: share one default region across your brokers</summary>
                   <div class="hint-body">
                     <p>Simpler option — sets IATA globally. Create or edit <code>/etc/meshcore-packet-capture/config.d/99-user.toml</code>:</p>
-                    <pre><code>[general]
-iata = "AUS"</code></pre>
+                    <pre><code data-region-example>[general]
+iata = "YOUR_REGION"</code></pre>
                     <p>Then create <code>30-meshtexas.toml</code> in the same active <code>config.d/</code> directory without an <code>iata</code> line:</p>
                     <pre><code>[[broker]]
 name = "meshtexas"
@@ -340,6 +329,7 @@ audience = "mqtt.meshtexas.org"</code></pre>
 </Layout>
 
 <script>
+  import "../scripts/observer-region";
   document.querySelectorAll('.tab-btn').forEach(function(btn) {
     btn.addEventListener('click', function() {
       var tab = btn.getAttribute('data-tab');
@@ -358,6 +348,13 @@ audience = "mqtt.meshtexas.org"</code></pre>
 </script>
 
 <style>
+  .observer-region-list { scroll-margin-top: 110px; }
+  .observer-region-picker { margin-block: 16px 24px; max-width: 640px; }
+  .observer-region-picker label { display: block; font-weight: 600; margin-bottom: 8px; }
+  .observer-region-picker select { width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); color: var(--text); font: inherit; }
+  .observer-region-picker select:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .observer-region-picker p { margin-top: 10px; color: var(--text-muted); font-size: .875rem; }
+
   .path-cards { margin-top: 0; margin-bottom: 56px; }
 
   .path-cards .card {
