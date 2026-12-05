@@ -58,19 +58,26 @@ import {observerRegions} from '../data/observer-regions.mjs';
       <section id="regions" class="observer-region-list">
         <h3>Choose your reporting region</h3>
         <p>Use the listed region that best fits your local community. These codes group observations for the analyzer; they are not radio coverage guarantees. If you are unsure, ask your local group.</p>
-        <div class="observer-region-picker">
-          <label for="observer-region">Reporting region</label>
-          <select id="observer-region" aria-describedby="observer-region-status">
-            <option value="">Choose your region…</option>
-            {observerRegions.map(region => <option value={region.code}>{region.code} — {region.name}</option>)}
-          </select>
+        <fieldset class="observer-region-picker" aria-describedby="observer-region-status">
+          <legend>Choose a region to update the setup examples</legend>
+          <div class="observer-region-grid">
+            {observerRegions.map(region => (
+              <label class="observer-region-card">
+                <input type="radio" name="observer-region" value={region.code} />
+                <span class="observer-region-card-body">
+                  <span class="observer-region-name"><code>{region.code}</code> <strong>{region.name}</strong></span>
+                  <small>Reporting area: {region.area}</small>
+                </span>
+              </label>
+            ))}
+          </div>
           <p id="observer-region-status" role="status">Select a region to fill in the commands and configuration examples below.</p>
-        </div>
+        </fieldset>
         <noscript><p>Choose a code from the list and replace <code>YOUR_REGION</code> in each example manually. Automatic updates require JavaScript.</p></noscript>
       </section>
 
       <Callout variant="region-note" icon="!" heading="Only listed region codes are accepted">
-        <p>Devices tagged with a region code that isn't in the selector above won't be able to connect. Don't see your area? <a href="/join">Let us know</a> and we'll add it.</p>
+        <p>Devices tagged with a region code that isn't in the regions above won't be able to connect. Don't see your area? <a href="/join">Let us know</a> and we'll add it.</p>
       </Callout>
 
       <Callout variant="region-note" icon="i" heading="Already reporting to another broker?">
@@ -349,11 +356,18 @@ audience = "mqtt.meshtexas.org"</code></pre>
 
 <style>
   .observer-region-list { scroll-margin-top: 110px; }
-  .observer-region-picker { margin-block: 16px 24px; max-width: 640px; }
-  .observer-region-picker label { display: block; font-weight: 600; margin-bottom: 8px; }
-  .observer-region-picker select { width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); color: var(--text); font: inherit; }
-  .observer-region-picker select:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-  .observer-region-picker p { margin-top: 10px; color: var(--text-muted); font-size: .875rem; }
+  .observer-region-picker { margin: 16px 0 24px; padding: 0; border: 0; min-width: 0; }
+  .observer-region-picker legend { font-weight: 600; margin-bottom: 14px; }
+  .observer-region-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px; }
+  .observer-region-card { display: flex; align-items: flex-start; gap: 12px; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); cursor: pointer; }
+  .observer-region-card:hover { border-color: var(--accent); }
+  .observer-region-card:has(input:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .observer-region-card:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .observer-region-card input { flex: 0 0 auto; margin: 5px 0 0; accent-color: var(--accent); }
+  .observer-region-card-body { display: grid; gap: 8px; min-width: 0; }
+  .observer-region-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+  .observer-region-card small { color: var(--text-muted); line-height: 1.6; }
+  .observer-region-picker p { margin-top: 14px; color: var(--text-muted); font-size: .875rem; }
 
   .path-cards { margin-top: 0; margin-bottom: 56px; }
 
