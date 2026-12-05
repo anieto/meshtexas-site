@@ -33,7 +33,7 @@ import Callout from '../components/Callout.astro';
       </div>
 
       <h2 id="observer" class="observer-heading">Observer Setup</h2>
-      <p class="section-sub">The MeshTexas broker accepts connections from any Texas-area MeshCore observer. Auth uses the same JWT model as MeshMapper and Waev — your device signs its own token from its keypair. No credentials or registration required.</p>
+      <p class="section-sub">The MeshTexas broker accepts connections from Texas-area MeshCore observers. No MeshTexas account, shared username, or password is needed. Supported observer software authenticates automatically using the radio’s keypair. These instructions report MeshCore traffic; they do not connect Meshtastic radios.</p>
 
       <div class="broker-info">
         <div class="broker-detail">
@@ -54,22 +54,43 @@ import Callout from '../components/Callout.astro';
         </div>
       </div>
 
+      <section id="regions" class="observer-region-list">
+        <h3>Choose your reporting region</h3>
+        <p>Use the listed region that best fits your local community. These codes group observations for the analyzer; they are not radio coverage guarantees. If you are unsure, ask your local group.</p>
+        <div class="iata-grid">
+                <span><code>SAT</code> San Antonio<small class="iata-covers">Reporting area: San Antonio, Pearsall, Jourdanton, Pleasanton, Floresville</small></span>
+                <span><code>AUS</code> Austin</span>
+                <span><code>HOU</code> Houston<small class="iata-covers">Reporting area: Houston, The Woodlands, Conroe, Montgomery</small></span>
+                <span><code>DFW</code> Dallas–Fort Worth</span>
+                <span><code>ELP</code> El Paso</span>
+                <span><code>ABI</code> Abilene</span>
+                <span><code>AMA</code> Amarillo</span>
+                <span><code>MFE</code> McAllen<small class="iata-covers">Reporting area: McAllen, Edinburg, Harlingen</small></span>
+                <span><code>SJT</code> San Angelo</span>
+                <span><code>TXK</code> Texarkana</span>
+                <span><code>TYR</code> Tyler–Longview</span>
+                <span><code>CRP</code> Corpus Christi</span>
+                <span><code>ACT</code> Waco</span>
+                <span><code>LBB</code> Lubbock</span>
+                <span><code>MAF</code> Midland–Odessa</span>
+                <span><code>DRT</code> Del Rio<small class="iata-covers">Reporting area: Del Rio, Brackettville</small></span>
+                <span><code>UVA</code> Uvalde / Winter Garden<small class="iata-covers">Reporting area: Uvalde, Sabinal, Eagle Pass, La Pryor, Crystal City, Carrizo Springs</small></span>
+                <span><code>LRD</code> Laredo<small class="iata-covers">Reporting area: Laredo, Cotulla</small></span>
+                <span><code>BPT</code> Beaumont–Port Arthur<small class="iata-covers">Reporting area: Beaumont, Port Arthur, Orange, Fannett, Winnie</small></span>
+              </div>
+      </section>
+
       <Callout variant="region-note" icon="!" heading="Only listed region codes are accepted">
-        <p>Devices tagged with a region code that isn't in the list below won't be able to connect. Don't see your area? <a href="/join">Let us know</a> and we'll add it.</p>
+        <p>Devices tagged with a region code that isn't in the list above won't be able to connect. Don't see your area? <a href="/join">Let us know</a> and we'll add it.</p>
       </Callout>
 
-      <Callout variant="region-note" icon="i" heading="Also sending to MeshMapper?">
-        <p><code>CRP</code>, <code>ACT</code>, <code>DRT</code>, <code>UVA</code>, <code>LRD</code>, and <code>BPT</code> are MeshTexas-only regions; MeshMapper doesn't have them. If your observer feeds both networks, it needs a different code for each broker:</p>
-        <ul>
-          <li><strong>agessaman&#39;s MQTT Observer firmware, beta channel:</strong> set <code>mqtt.iata</code> to MeshMapper's nearest region, then give the MeshTexas slot its own code with <code>set mqttN.iata</code> (see step 8 below).</li>
-          <li><strong>agessaman&#39;s MQTT Observer firmware, stable release:</strong> one code goes to every broker, so use MeshMapper's nearest region.</li>
-          <li><strong>meshcoretomqtt and meshcore-packet-capture:</strong> set a code per broker (see their tabs below).</li>
-        </ul>
-        <p>Standard MeshCore firmware from meshcore-dev doesn't publish to MQTT brokers on its own. Observers use one of the three options above.</p>
+      <Callout variant="region-note" icon="i" heading="Already reporting to another broker?">
+        <p>Keep your existing broker and radio settings. Use a MeshTexas-specific region override if another broker expects a different code. Current stable agessaman Observer firmware supports <code>mqttN.iata</code>; beta is not required. Older installed builds may need an update.</p>
+        <p>Standard MeshCore firmware does not publish directly to MQTT. Choose one of the three methods below. The two Python tools need a separate computer or server that stays powered on.</p>
       </Callout>
 
       <h3 class="setup-heading">Setup Instructions</h3>
-      <p class="setup-sub">Select the software your observer is running:</p>
+      <p class="setup-sub">Choose the method that matches your radio and host. Already installed? Go straight to its configuration steps below.</p>
 
       <div class="device-tabs">
         <div class="tab-buttons" role="tablist">
@@ -79,10 +100,10 @@ import Callout from '../components/Callout.astro';
         </div>
 
         <div class="tab-pane active" id="tab-firmware" role="tabpanel">
-          <p class="device-compat">For <strong>Heltec V3/V4, T-LoRa, Tracker, and any ESP32-based board</strong> running <a href="https://github.com/agessaman/MeshCore" target="_blank" rel="noopener">agessaman&#39;s MQTT Observer firmware</a>, a community build of MeshCore with MQTT broker support. Standard MeshCore firmware won't work here.</p>
+          <p class="device-compat">For <strong>a board listed in the Observer web flasher</strong> running <a href="https://github.com/agessaman/MeshCore" target="_blank" rel="noopener">agessaman&#39;s MQTT Observer firmware</a>, a community build of MeshCore with MQTT broker support. Standard MeshCore firmware won't work here.</p>
           <ol class="steps">
             <li>
-              <strong>New device, or reflashing?</strong> Already running the agessaman firmware? Skip to the next step.
+              <strong>New device, or reflashing?</strong> Already running the agessaman firmware? Skip to the next step. Before erasing an existing node, back up its private key and settings using its current firmware. Keep the key private; do not post it in chat or screenshots.
               <p>Flash it automatically using the <a href="https://observer.gessaman.com" target="_blank" rel="noopener">observer.gessaman.com</a> web flasher — pick your board and role (repeater/room server), then flash directly over USB in your browser (Chrome or Edge; uses the Web Serial API). No manual downloads or separate tools needed.</p>
             </li>
             <li>
@@ -95,9 +116,9 @@ import Callout from '../components/Callout.astro';
                   </div>
                 </details>
                 <details class="hint-collapsible">
-                  <summary>Via Bluetooth Companion App</summary>
+                  <summary>Via a companion radio and remote admin login</summary>
                   <div class="hint-body">
-                    <p>Open the MeshCore companion app, connect to your device over Bluetooth, then navigate to <strong>Remote Management → Command Line</strong> — all commands below are entered there, no USB cable needed.</p>
+                    <p>Connect the MeshCore app to your companion radio over Bluetooth. From that radio, log in to the observer repeater or room server using its admin password, then open its command line. This is remote administration over radio, not a direct Bluetooth connection to the observer. USB serial is the simplest route when the observer is beside you.</p>
                   </div>
                 </details>
               </div>
@@ -109,112 +130,74 @@ import Callout from '../components/Callout.astro';
               </Callout>
             </li>
             <li>
-              <strong>Fresh flash or full erase?</strong> Set your radio parameters, device name, and WiFi before continuing — skip this if you're just adding MQTT to an already-running node:
-              <pre><code>set radio 910.525,62.5,7,5
-set tx 22
-set name YourObserverName
+              <strong>Fresh flash or full erase?</strong> Match your local mesh’s frequency, bandwidth, spreading factor, coding rate, and transmit-power setting before continuing. Then set your device name and Wi-Fi — skip this if you're just adding MQTT to an already-running node:
+              <pre><code>set name YourObserverName
 set wifi.ssid YourWiFiNetwork
 set wifi.pwd YourWiFiPassword
 reboot</code></pre>
-              <p class="hint">The radio line (<code>freq,bw,sf,cr</code>) above is just an example — use the actual settings your local mesh runs, not this value. Ask other operators in your area if you're not sure.</p>
+              <p class="hint">Get the radio settings from your local community; there is no single statewide configuration. The CLI format is <code>set radio &lt;frequency_MHz&gt;,&lt;bandwidth_kHz&gt;,&lt;spreading_factor&gt;,&lt;coding_rate&gt;</code>. Replace the Wi-Fi/name examples with your own values; do not add quotes around Wi-Fi values.</p>
             </li>
             <li>
-              <strong>Set your region</strong> using the IATA code for the Texas city nearest to you:
-              <div class="iata-grid">
-                <span><code>SAT</code> San Antonio<small class="iata-covers">Covers: San Antonio, Pearsall, Jourdanton, Pleasanton, Floresville</small></span>
-                <span><code>AUS</code> Austin</span>
-                <span><code>HOU</code> Houston<small class="iata-covers">Covers: Houston, The Woodlands, Conroe, Montgomery</small></span>
-                <span><code>DFW</code> Dallas–Fort Worth</span>
-                <span><code>ELP</code> El Paso</span>
-                <span><code>ABI</code> Abilene</span>
-                <span><code>AMA</code> Amarillo</span>
-                <span><code>MFE</code> McAllen<small class="iata-covers">Covers: McAllen, Edinburg, Harlingen</small></span>
-                <span><code>SJT</code> San Angelo</span>
-                <span><code>TXK</code> Texarkana</span>
-                <span><code>TYR</code> Tyler–Longview</span>
-                <span><code>CRP</code> Corpus Christi</span>
-                <span><code>ACT</code> Waco</span>
-                <span><code>LBB</code> Lubbock</span>
-                <span><code>MAF</code> Midland–Odessa</span>
-                <span><code>DRT</code> Del Rio<small class="iata-covers">Covers: Del Rio, Brackettville</small></span>
-                <span><code>UVA</code> Uvalde / Winter Garden<small class="iata-covers">Covers: Uvalde, Sabinal, Eagle Pass, La Pryor, Crystal City, Carrizo Springs</small></span>
-                <span><code>LRD</code> Laredo<small class="iata-covers">Covers: Laredo, Cotulla</small></span>
-                <span><code>BPT</code> Beaumont–Port Arthur<small class="iata-covers">Covers: Beaumont, Port Arthur, Orange, Fannett, Winnie</small></span>
-              </div>
+              <strong>Set your region</strong> using your chosen reporting code. If you already report to another broker, leave this shared default unchanged and set the MeshTexas slot override instead:
+              <p class="hint">Use a code from <a href="#regions">Choose your reporting region</a> above. <code>AUS</code> is an example; replace it with your code.</p>
               <pre><code>set mqtt.iata AUS</code></pre>
             </li>
             <li>
-              <strong>Pick a free broker slot</strong> (mqtt1–mqtt6). Not sure which are free? Run <code>get mqtt.status</code> — it lists each slot already in use (e.g. <code>1: meshmapper (ok)</code>); pick any slot number not shown.
+              <strong>Check your existing slots and available memory.</strong> Run <code>get mqtt.status</code> and <code>get mqtt.presets</code>. Fresh installs usually use slots 1 and 2 for Let’s Mesh; choose an unused slot, or deliberately replace a broker you no longer need. The commands below use <code>mqtt3</code> as an example.
+              <p class="hint">Six slots can be configured, but boards without PSRAM normally support at most two active secure brokers; classic ESP32 boards without PSRAM may support only one. A saved slot marked <code>(inactive)</code> is not connected. Adding a third slot will not bypass this limit. See the firmware’s <a href="https://github.com/agessaman/MeshCore/blob/observer-firmware/MQTT_IMPLEMENTATION.md#slots-and-memory-limits" target="_blank" rel="noopener">slot and memory guidance</a> before disabling an existing broker.</p>
             </li>
             <li>
-              <strong>Configure the slot</strong> — replace <code>mqtt1</code> with your chosen slot:
-              <pre><code>set mqtt1.preset meshtexas
+              <strong>Configure the slot</strong> — replace <code>mqtt3</code> with your chosen slot:
+              <pre><code>set mqtt3.preset meshtexas
 reboot</code></pre>
               <details class="hint-collapsible">
                 <summary>Running an older build without the <code>meshtexas</code> preset?</summary>
                 <div class="hint-body">
-                  <p>If <code>set mqtt1.preset meshtexas</code> errors, or <code>get mqtt1.preset</code> doesn't show <code>meshtexas</code> after rebooting, your build predates this preset (added July 2026). Reflash from the latest <a href="https://github.com/agessaman/MeshCore/releases/tag/observer-mqtt-latest" target="_blank" rel="noopener">observer-mqtt-latest</a> release, or configure it manually:</p>
-                  <pre><code>set mqtt1.preset custom
-set mqtt1.server mqtt.meshtexas.org
-set mqtt1.port 443
-set mqtt1.audience mqtt.meshtexas.org
+                  <p>If <code>set mqtt3.preset meshtexas</code> errors, or <code>get mqtt3.preset</code> doesn't show <code>meshtexas</code> after rebooting, your build may not include this preset. Reflash from the latest <a href="https://github.com/agessaman/MeshCore/releases/tag/observer-mqtt-latest" target="_blank" rel="noopener">observer-mqtt-latest</a> release, or configure it manually:</p>
+                  <pre><code>set mqtt3.preset custom
+set mqtt3.server wss://mqtt.meshtexas.org:443/mqtt
+set mqtt3.port 443
+set mqtt3.audience mqtt.meshtexas.org
 reboot</code></pre>
                 </div>
               </details>
             </li>
             <li>
-              <strong>Optional: use a MeshTexas-only code on this slot.</strong> If your area's code isn't on MeshMapper (<code>CRP</code>, <code>ACT</code>, <code>DRT</code>, <code>UVA</code>, <code>LRD</code>, <code>BPT</code>) and you also feed MeshMapper, leave <code>mqtt.iata</code> on MeshMapper's nearest region and set this slot's code separately. Replace <code>mqtt1</code> with your slot:
-              <pre><code>set mqtt1.iata UVA
-get mqtt1.iata</code></pre>
-              The slot reconnects by itself. To go back to using <code>mqtt.iata</code>, run <code>set mqtt1.iata</code> with no code.
+              <strong>Optional: give MeshTexas its own region code.</strong> Use this when another broker expects a different region. Replace <code>mqtt3</code> with your selected slot and <code>UVA</code> with your MeshTexas reporting code:
+              <pre><code>set mqtt3.iata UVA
+get mqtt3.iata</code></pre>
+              <p>The slot reconnects automatically. A blank override follows the shared <code>mqtt.iata</code>. Clear an override with <code>set mqtt3.iata</code> and no code.</p>
               <details class="hint-collapsible">
-                <summary>Needs the beta channel of agessaman&#39;s MQTT Observer firmware</summary>
+                <summary>Older firmware rejects <code>mqtt3.iata</code>?</summary>
                 <div class="hint-body">
-                  <p>Per-slot codes are a feature of agessaman&#39;s MQTT Observer firmware, not standard MeshCore firmware. They're in its <a href="https://github.com/agessaman/MeshCore/releases/tag/observer-mqtt-beta-latest" target="_blank" rel="noopener">observer-mqtt-beta-latest</a> builds from October 21, 2026 on, and aren't in its stable release yet. A node flashed from the beta channel keeps getting beta updates over the air until you re-flash it by cable. On older builds, <code>set mqtt1.iata</code> returns an error and nothing changes.</p>
+                  <p>Current <a href="https://github.com/agessaman/MeshCore/releases/tag/observer-mqtt-latest" target="_blank" rel="noopener">stable Observer firmware</a> supports per-slot codes. Update using the Observer flasher or your firmware’s documented OTA process; switching to beta is not required for this feature. Back up your identity and settings before reflashing.</p>
+                  <p>Checked December 4, 2026 against the stable release notes and <a href="https://github.com/agessaman/MeshCore/blob/observer-firmware/MQTT_IMPLEMENTATION.md#per-slot-region-codes" target="_blank" rel="noopener">per-slot region documentation</a>. Check <code>get mqtt3.iata</code> on your installed build before relying on separate codes.</p>
                 </div>
               </details>
             </li>
             <li>
               <strong>Confirm the connection</strong> after reboot:
-              <pre><code>get mqtt.status</code></pre>
-              You should see <code>mqtt1: connected</code>.
+              <pre><code>get link.status
+get mqtt.status
+get mqtt3.diag</code></pre>
+              <p>Use your slot number in the diagnostic command. Confirm the internet link is up and the MeshTexas slot is marked <code>(ok)</code>. A slot marked <code>(inactive)</code>, <code>(disc)</code>, or <code>(fail)</code> needs attention; its diagnostic output can help identify the cause.</p>
             </li>
           </ol>
         </div>
 
         <div class="tab-pane" id="tab-mctomqtt" role="tabpanel">
-          <p class="device-compat">For <strong>RAK4631 and any serial-connected MeshCore device</strong> running <a href="https://github.com/Cisien/meshcoretomqtt" target="_blank" rel="noopener">meshcoretomqtt</a>.</p>
+          <p class="device-compat">For <strong>a MeshCore repeater or room-server radio connected by serial to a Linux host</strong> running <a href="https://github.com/Cisien/meshcoretomqtt" target="_blank" rel="noopener">meshcoretomqtt</a>.</p>
           <ol class="steps">
             <li>
-              <strong>Find your config directory</strong> — typically <code>/etc/mctomqtt/config.d/</code> on Linux.
+              <strong>Start with a working meshcoretomqtt installation.</strong> If you have not installed it or connected your serial radio yet, follow the <a href="https://github.com/Cisien/meshcoretomqtt#readme" target="_blank" rel="noopener">upstream installation guide</a> first. The examples below use its standard Linux configuration directory, <code>/etc/mctomqtt/config.d/</code>.
             </li>
             <li>
-              <strong>Set your IATA region</strong> — replace <code>AUS</code> with the Texas city nearest to you, then expand the option that matches your setup:
-              <div class="iata-grid">
-                <span><code>SAT</code> San Antonio<small class="iata-covers">Covers: San Antonio, Pearsall, Jourdanton, Pleasanton, Floresville</small></span>
-                <span><code>AUS</code> Austin</span>
-                <span><code>HOU</code> Houston<small class="iata-covers">Covers: Houston, The Woodlands, Conroe, Montgomery</small></span>
-                <span><code>DFW</code> Dallas–Fort Worth</span>
-                <span><code>ELP</code> El Paso</span>
-                <span><code>ABI</code> Abilene</span>
-                <span><code>AMA</code> Amarillo</span>
-                <span><code>MFE</code> McAllen<small class="iata-covers">Covers: McAllen, Edinburg, Harlingen</small></span>
-                <span><code>SJT</code> San Angelo</span>
-                <span><code>TXK</code> Texarkana</span>
-                <span><code>TYR</code> Tyler–Longview</span>
-                <span><code>CRP</code> Corpus Christi</span>
-                <span><code>ACT</code> Waco</span>
-                <span><code>LBB</code> Lubbock</span>
-                <span><code>MAF</code> Midland–Odessa</span>
-                <span><code>DRT</code> Del Rio<small class="iata-covers">Covers: Del Rio, Brackettville</small></span>
-                <span><code>UVA</code> Uvalde / Winter Garden<small class="iata-covers">Covers: Uvalde, Sabinal, Eagle Pass, La Pryor, Crystal City, Carrizo Springs</small></span>
-                <span><code>LRD</code> Laredo<small class="iata-covers">Covers: Laredo, Cotulla</small></span>
-                <span><code>BPT</code> Beaumont–Port Arthur<small class="iata-covers">Covers: Beaumont, Port Arthur, Orange, Fannett, Winnie</small></span>
-              </div>
+              <strong>Set your IATA region</strong> — replace <code>AUS</code> with your chosen reporting region, then expand the option that matches your setup:
+              <p class="hint">Use a code from <a href="#regions">Choose your reporting region</a> above. <code>AUS</code> is an example; replace it with your code.</p>
               <div class="iata-choice">
                 <div class="iata-choice-label">Choose your setup</div>
                 <details class="hint-collapsible">
-                  <summary>Connecting to Multiple Region Brokers</summary>
+                  <summary>Recommended: set the region only for MeshTexas</summary>
                   <div class="hint-body">
                     <p>Sets IATA only for the MeshTexas broker — safe when you're also connected to other regional meshes. Create <code>30-texasmesh.toml</code> in <code>config.d/</code>:</p>
                     <pre><code>[[broker]]
@@ -240,7 +223,7 @@ iata = "AUS"</code></pre>
                   </div>
                 </details>
                 <details class="hint-collapsible">
-                  <summary>Only Connecting to Texas Brokers</summary>
+                  <summary>Alternative: share one default region across your brokers</summary>
                   <div class="hint-body">
                     <p>Simpler option — sets IATA globally. Create or edit <code>/etc/mctomqtt/config.d/99-user.toml</code>:</p>
                     <pre><code>[general]
@@ -269,55 +252,36 @@ audience = "mqtt.meshtexas.org"</code></pre>
             </li>
             <li>
               <strong>Restart meshcoretomqtt</strong> and watch the logs for a connection confirmation:
-              <pre><code>sudo systemctl restart meshcoretomqtt
-journalctl -u meshcoretomqtt -f</code></pre>
+              <pre><code>sudo systemctl restart mctomqtt
+journalctl -u mctomqtt -f</code></pre>
             </li>
           </ol>
-          <p class="hint">Run <code>ls /etc/mctomqtt/config.d/</code> to see what files already exist before picking a number.</p>
+          <p class="hint">Check existing files with <code>ls /etc/mctomqtt/config.d/</code> first so you do not configure MeshTexas twice. The service above is the standard Linux installer’s <code>mctomqtt</code> unit; Docker, macOS, or custom installs use their own restart/log commands. Press Ctrl+C to stop following logs.</p>
         </div>
 
         <div class="tab-pane" id="tab-pktcapture" role="tabpanel">
-          <p class="device-compat">For any MeshCore observer running <a href="https://github.com/agessaman/meshcore-packet-capture" target="_blank" rel="noopener">meshcore-packet-capture</a>.</p>
+          <p class="device-compat">For a <strong>MeshCore companion radio</strong> connected to a computer by BLE, serial, or TCP, running <a href="https://github.com/agessaman/meshcore-packet-capture" target="_blank" rel="noopener">meshcore-packet-capture</a>.</p>
           <ol class="steps">
             <li>
-              <strong>Find your presets directory</strong> inside your meshcore-packet-capture installation.
+              <strong>Start with a working companion-radio connection.</strong> Follow the <a href="https://github.com/agessaman/meshcore-packet-capture#readme" target="_blank" rel="noopener">upstream installation guide</a> if needed. This tool is for companion radios, not repeater firmware. The managed Linux/macOS installation loads <code>/etc/meshcore-packet-capture/config.d/*.toml</code>; user services, Docker, and custom <code>--config</code> installs may use a different directory. Use the directory your running process actually loads.
             </li>
             <li>
-              <strong>Set your IATA region</strong> — replace <code>AUS</code> with the Texas city nearest to you, then expand the option that matches your setup:
-              <div class="iata-grid">
-                <span><code>SAT</code> San Antonio<small class="iata-covers">Covers: San Antonio, Pearsall, Jourdanton, Pleasanton, Floresville</small></span>
-                <span><code>AUS</code> Austin</span>
-                <span><code>HOU</code> Houston<small class="iata-covers">Covers: Houston, The Woodlands, Conroe, Montgomery</small></span>
-                <span><code>DFW</code> Dallas–Fort Worth</span>
-                <span><code>ELP</code> El Paso</span>
-                <span><code>ABI</code> Abilene</span>
-                <span><code>AMA</code> Amarillo</span>
-                <span><code>MFE</code> McAllen<small class="iata-covers">Covers: McAllen, Edinburg, Harlingen</small></span>
-                <span><code>SJT</code> San Angelo</span>
-                <span><code>TXK</code> Texarkana</span>
-                <span><code>TYR</code> Tyler–Longview</span>
-                <span><code>CRP</code> Corpus Christi</span>
-                <span><code>ACT</code> Waco</span>
-                <span><code>LBB</code> Lubbock</span>
-                <span><code>MAF</code> Midland–Odessa</span>
-                <span><code>DRT</code> Del Rio<small class="iata-covers">Covers: Del Rio, Brackettville</small></span>
-                <span><code>UVA</code> Uvalde / Winter Garden<small class="iata-covers">Covers: Uvalde, Sabinal, Eagle Pass, La Pryor, Crystal City, Carrizo Springs</small></span>
-                <span><code>LRD</code> Laredo<small class="iata-covers">Covers: Laredo, Cotulla</small></span>
-                <span><code>BPT</code> Beaumont–Port Arthur<small class="iata-covers">Covers: Beaumont, Port Arthur, Orange, Fannett, Winnie</small></span>
-              </div>
+              <strong>Set your IATA region</strong> — replace <code>AUS</code> with your chosen reporting region, then expand the option that matches your setup:
+              <p class="hint">Use a code from <a href="#regions">Choose your reporting region</a> above. <code>AUS</code> is an example; replace it with your code.</p>
               <div class="iata-choice">
                 <div class="iata-choice-label">Choose your setup</div>
                 <details class="hint-collapsible">
-                  <summary>Connecting to Multiple Region Brokers</summary>
+                  <summary>Recommended: set the region only for MeshTexas</summary>
                   <div class="hint-body">
-                    <p>Sets IATA only for the MeshTexas broker — safe when you're also connected to other regional meshes. Create <code>meshtexas.toml</code> in your presets directory:</p>
+                    <p>Sets IATA only for the MeshTexas broker — safe when you're also connected to other regional meshes. Create <code>30-meshtexas.toml</code> in your active <code>config.d/</code> directory. The upstream <code>presets/</code> directory contains templates; placing a file there alone does not activate it:</p>
                     <pre><code>[[broker]]
 name = "meshtexas"
 enabled = true
 server = "mqtt.meshtexas.org"
 port = 443
 transport = "websockets"
-keepalive = 60
+websocket_path = "/mqtt"
+keepalive = 55
 qos = 0
 retain = true
 iata = "AUS"
@@ -332,19 +296,20 @@ audience = "mqtt.meshtexas.org"</code></pre>
                   </div>
                 </details>
                 <details class="hint-collapsible">
-                  <summary>Only Connecting to Texas Brokers</summary>
+                  <summary>Alternative: share one default region across your brokers</summary>
                   <div class="hint-body">
                     <p>Simpler option — sets IATA globally. Create or edit <code>/etc/meshcore-packet-capture/config.d/99-user.toml</code>:</p>
                     <pre><code>[general]
 iata = "AUS"</code></pre>
-                    <p>Then create <code>meshtexas.toml</code> in your presets directory without an <code>iata</code> line:</p>
+                    <p>Then create <code>30-meshtexas.toml</code> in the same active <code>config.d/</code> directory without an <code>iata</code> line:</p>
                     <pre><code>[[broker]]
 name = "meshtexas"
 enabled = true
 server = "mqtt.meshtexas.org"
 port = 443
 transport = "websockets"
-keepalive = 60
+websocket_path = "/mqtt"
+keepalive = 55
 qos = 0
 retain = true
 
@@ -360,15 +325,15 @@ audience = "mqtt.meshtexas.org"</code></pre>
               </div>
             </li>
             <li>
-              <strong>Restart the service</strong> and check logs for a successful broker connection.
+              <strong>Restart using your installation’s service manager</strong> and check for a successful MeshTexas connection in its logs. Do not assume a system service and a user service use the same command. Check for an existing MeshTexas broker before adding a second entry. Process environment settings override TOML; check those if a changed value appears to be ignored.
             </li>
           </ol>
         </div>
       </div>
 
       <Callout variant="verify" icon="✓" heading="Verify your connection">
-        <p>After connecting, search for your node name on the MeshTexas Analyzer. It should appear within a few minutes of your device sending its first advert packet. A <a href="/node-check">Node Check</a> also shows which other observers hear your node.</p>
-        <a href="https://analyzer.meshtexas.org" target="_blank" rel="noopener" class="btn btn-secondary">Open Analyzer ↗</a>
+        <p>First confirm a successful broker connection in your observer’s status or logs. Then open the Analyzer and check the Observers view for your observer and recent reports. If it is connected but shows no traffic, confirm the radio settings and wait for packets from a nearby node. Node appearance alone does not prove your observer is reporting—it may have been heard by another observer. A <a href="/node-check">Node Check</a> is a separate check of which observers hear a node.</p>
+        <a href="https://analyzer.meshtexas.org/#/home" target="_blank" rel="noopener" class="btn btn-secondary">Open Analyzer ↗</a>
       </Callout>
     </div>
   </section>
