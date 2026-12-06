@@ -12,6 +12,12 @@ if (figure?.dataset.liveEnabled === "true") {
   const caption = figure.querySelector<HTMLElement>(
     "[data-recording-caption]",
   )!;
+  const liveCaption = figure.querySelector<HTMLElement>("[data-live-caption]")!;
+  const setLiveCaption = (live: boolean) => {
+    figure.dataset.liveReady = String(live);
+    caption.setAttribute("aria-hidden", String(live));
+    liveCaption.setAttribute("aria-hidden", String(!live));
+  };
   const root = document.documentElement;
   let frame: HTMLIFrameElement | null = null;
   let visible = false;
@@ -47,7 +53,7 @@ if (figure?.dataset.liveEnabled === "true") {
     frame = null;
     ready = connected = false;
     heading.textContent = "Recorded network activity";
-    caption.closest("figcaption")!.hidden = false;
+    setLiveCaption(false);
     button.textContent = "Watch live";
     button.setAttribute("aria-pressed", "false");
     status.textContent = message;
@@ -66,7 +72,7 @@ if (figure?.dataset.liveEnabled === "true") {
     stage.append(frame);
     button.textContent = "Stop live";
     button.setAttribute("aria-pressed", "true");
-    status.textContent = "Connecting… recorded preview shown while loading.";
+    status.textContent = "Connecting to live activity…";
     timeout = setTimeout(() => {
       stopped = true;
       stop("Live unavailable · recorded preview shown. Try Watch live.");
@@ -93,7 +99,7 @@ if (figure?.dataset.liveEnabled === "true") {
       ready = true;
       clearTimeout(timeout);
       frame.style.visibility = "visible";
-      caption.closest("figcaption")!.hidden = true;
+      setLiveCaption(true);
       active(true);
     } else connected = result === "connected";
     if (ready) {

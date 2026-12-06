@@ -1768,3 +1768,23 @@ main p a:not(.btn), main li a:not(.btn), .preview-notice a,
 .support-links article > a, .network-preview figcaption a {
   text-decoration: underline;
 }
+
+/* Recorded and live states reserve identical space, including their captions. */
+.network-preview [data-live-stage] {
+  position: relative;
+  aspect-ratio: 1380 / 860;
+  overflow: hidden;
+}
+.network-preview [data-live-stage] > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.network-preview-label p { min-height: 2.8em; }
+.network-caption-message { display: grid; }
+.network-caption-message > span { grid-area: 1 / 1; }
+.network-caption-message [data-live-caption] { visibility: hidden; }
+.network-preview[data-live-ready="true"] [data-recording-caption] { visibility: hidden; }
+.network-preview[data-live-ready="true"] [data-live-caption] { visibility: visible; }

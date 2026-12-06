@@ -88,8 +88,13 @@ const featured = regions.filter((region) =>
           </button>
         </div>
         <figcaption>
-          <span data-recording-caption>
-            Recorded December 2, 2026 · Open Live Map for current activity
+          <span class="network-caption-message">
+            <span data-recording-caption>
+              Recorded December 2, 2026 · Open Live Map for current activity
+            </span>
+            <span data-live-caption aria-hidden="true">
+              Live network activity · Updates as packets arrive
+            </span>
           </span>
           <span class="map-credit">
             Map ©{" "}
