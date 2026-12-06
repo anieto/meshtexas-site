@@ -78,6 +78,7 @@ test("automatic live activity respects visibility, preferences and explicit stop
   assert.equal(shouldAutoStart(state), true);
   for (const override of [
     { visible: false },
+    { pageReady: false },
     { hidden: true },
     { reducedMotion: true },
     { saveData: true },

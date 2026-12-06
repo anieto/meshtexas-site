@@ -70,7 +70,7 @@ const featured = regions.filter((region) =>
         <div class="network-image network-video" data-live-stage>
           <img
             id="packet-preview"
-            src="/images/network-preview-v2.jpg"
+            src="/images/network-preview-v3.webp"
             width="1380"
             height="860"
             alt="Recorded MeshCore packet activity across Texas"
@@ -363,7 +363,7 @@ const featured = regions.filter((region) =>
     document.addEventListener("live-preview-active", (event) => {
       const active = (event as CustomEvent<boolean>).detail;
       toggle.hidden = active;
-      setPlaying(!active && !reducedMotion.matches);
+      setPlaying(false);
     });
     reducedMotion.addEventListener("change", () => {
       if (reducedMotion.matches) setPlaying(false);
@@ -371,6 +371,6 @@ const featured = regions.filter((region) =>
     preview.addEventListener("error", () => {
       if (playing) setPlaying(false);
     });
-    if (!reducedMotion.matches) setPlaying(true);
+    // The recording plays on request; avoid downloading it while live starts.
   }
 </script>

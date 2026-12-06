@@ -19,9 +19,9 @@ interface Props {
 const {
   title,
   description,
-  image = "/images/meshtexas-logo-wide.png",
+  image = "/brand/meshtexas/meshtexas-header-star-light.webp",
 } = Astro.props;
-const ogImage = new URL(image, Astro.site);
+const ogImage = new URL(image, preview ? "https://new.meshtexas.org" : Astro.site);
 ---
 
 <!doctype html>
@@ -32,13 +32,6 @@ const ogImage = new URL(image, Astro.site);
     {(preview || Astro.url.pathname.startsWith("/admin")) && (
       <meta name="robots" content="noindex, nofollow" />
     )}
-    <link
-      rel="preload"
-      href="/fonts/MonaspaceNeon-Regular.otf"
-      as="font"
-      type="font/otf"
-      crossorigin
-    />
     <link rel="icon" type="image/x-icon" href="/brand/meshtexas/emblem/favicon.ico" sizes="16x16 32x32 48x48" />
     <link rel="icon" type="image/png" href="/brand/meshtexas/emblem/meshtexas-emblem-32.png" sizes="32x32" />
     <title>{title}</title>

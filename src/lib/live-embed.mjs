@@ -25,10 +25,13 @@ export function readEmbedMessage(event, frameWindow) {
 
 export function shouldAutoStart({
   visible,
+  pageReady = true,
   hidden,
   reducedMotion,
   saveData,
   stopped,
 }) {
-  return visible && !hidden && !reducedMotion && !saveData && !stopped;
+  return (
+    pageReady && visible && !hidden && !reducedMotion && !saveData && !stopped
+  );
 }

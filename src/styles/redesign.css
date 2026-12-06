@@ -1,13 +1,13 @@
 /* Shared redesign styles retain the existing tool and article class contracts. */
 @font-face {
   font-family: "Monaspace Neon";
-  src: url("/fonts/MonaspaceNeon-Regular.otf") format("opentype");
+  src: url("/fonts/MonaspaceNeon-Regular.woff2") format("woff2");
   font-weight: 400;
   font-display: swap;
 }
 @font-face {
   font-family: "Monaspace Neon";
-  src: url("/fonts/MonaspaceNeon-SemiBold.otf") format("opentype");
+  src: url("/fonts/MonaspaceNeon-SemiBold.woff2") format("woff2");
   font-weight: 600 900;
   font-display: swap;
 }
@@ -25,7 +25,7 @@
   --green: #176d4f;
   --green-dim: #deefe7;
   --amber: #99500a;
-  --orange: #be4f0a;
+  --orange: #a33f08;
   --orange-bright: #f77520;
   --radius: 12px;
   --field-radius: 10px;
@@ -138,7 +138,7 @@ section h3 {
 .preview-notice {
   background: var(--bg-2);
   border-bottom: 1px solid var(--border);
-  font: 0.75rem/1.6 var(--font-neon);
+  font: 0.75rem/1.6 var(--font-reading, system-ui);
 }
 .preview-notice .site-shell {
   display: flex;
@@ -377,7 +377,7 @@ nav.site-nav {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: url("/images/mesh-texture.svg") repeat center top / 520px 760px;
+  background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MjAiIGhlaWdodD0iNzYwIiB2aWV3Qm94PSIwIDAgNTIwIDc2MCI+CiAgPCEtLSBTdGF0aWMgbmV0d29yayBnZW9tZXRyeSBzaGFyZWQgd2l0aCB0aGUgTm9kZVNjb3BlIG1lc2ggYmFja2dyb3VuZC4gLS0+CiAgPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMjQ3ZGMwIiBzdHJva2Utb3BhY2l0eT0iLjMyIiBzdHJva2Utd2lkdGg9IjEiPgogICAgPHBhdGggZD0iTS00MS42IDkxLjJMOTMuNiA1My4yIi8+CiAgICA8cGF0aCBkPSJNLTQxLjYgOTEuMkw0MS42IDMyNi44Ii8+CiAgICA8cGF0aCBkPSJNOTMuNiA1My4yTDE3Ni44IDE5MC4wIi8+CiAgICA8cGF0aCBkPSJNMTc2LjggMTkwLjBMNDEuNiAzMjYuOCIvPgogICAgPHBhdGggZD0iTTQxLjYgMzI2LjhMMTMwLjAgNTE2LjgiLz4KICAgIDxwYXRoIGQ9Ik0xMzAuMCA1MTYuOEwtMzEuMiA2MzguNCIvPgogICAgPHBhdGggZD0iTTEzMC4wIDUxNi44TDI0OS42IDY5MS42Ii8+CiAgICA8cGF0aCBkPSJNLTMxLjIgNjM4LjRMMjQ5LjYgNjkxLjYiLz4KICAgIDxwYXRoIGQ9Ik0yNDkuNiA2OTEuNkwzNzkuNiA1NzcuNiIvPgogICAgPHBhdGggZD0iTTM3OS42IDU3Ny42TDQ4OC44IDcxNC40Ii8+CiAgICA8cGF0aCBkPSJNMzc5LjYgNTc3LjZMNTUxLjIgNDQwLjgiLz4KICAgIDxwYXRoIGQ9Ik00ODguOCA3MTQuNEw1NTEuMiA0NDAuOCIvPgogICAgPHBhdGggZD0iTTU1MS4yIDQ0MC44TDQwNS42IDMzNC40Ii8+CiAgICA8cGF0aCBkPSJNNDA1LjYgMzM0LjRMNDc4LjQgMTQ0LjQiLz4KICAgIDxwYXRoIGQ9Ik00NzguNCAxNDQuNEwzNTMuNiA0NS42Ii8+CiAgICA8cGF0aCBkPSJNNDA1LjYgMzM0LjRMMzUzLjYgNDUuNiIvPgogIDwvZz4KICA8ZyBmaWxsPSIjZjc3NTIwIiBmaWxsLW9wYWNpdHk9Ii41Ij4KICAgIDxjaXJjbGUgY3g9Ii00MS42IiBjeT0iOTEuMiIgcj0iMi41Ii8+CiAgICA8Y2lyY2xlIGN4PSI5My42IiBjeT0iNTMuMiIgcj0iMi41Ii8+CiAgICA8Y2lyY2xlIGN4PSIxNzYuOCIgY3k9IjE5MC4wIiByPSIyLjUiLz4KICAgIDxjaXJjbGUgY3g9IjQxLjYiIGN5PSIzMjYuOCIgcj0iMi41Ii8+CiAgICA8Y2lyY2xlIGN4PSIxMzAuMCIgY3k9IjUxNi44IiByPSIyLjUiLz4KICAgIDxjaXJjbGUgY3g9Ii0zMS4yIiBjeT0iNjM4LjQiIHI9IjIuNSIvPgogICAgPGNpcmNsZSBjeD0iMjQ5LjYiIGN5PSI2OTEuNiIgcj0iMi41Ii8+CiAgICA8Y2lyY2xlIGN4PSIzNzkuNiIgY3k9IjU3Ny42IiByPSIyLjUiLz4KICAgIDxjaXJjbGUgY3g9IjQ4OC44IiBjeT0iNzE0LjQiIHI9IjIuNSIvPgogICAgPGNpcmNsZSBjeD0iNTUxLjIiIGN5PSI0NDAuOCIgcj0iMi41Ii8+CiAgICA8Y2lyY2xlIGN4PSI0MDUuNiIgY3k9IjMzNC40IiByPSIyLjUiLz4KICAgIDxjaXJjbGUgY3g9IjQ3OC40IiBjeT0iMTQ0LjQiIHI9IjIuNSIvPgogICAgPGNpcmNsZSBjeD0iMzUzLjYiIGN5PSI0NS42IiByPSIyLjUiLz4KICA8L2c+Cjwvc3ZnPgo=") repeat center top / 520px 760px;
   opacity: 0.85;
   mask-image: linear-gradient(90deg, #000, #0003 24%, #0002 50%, #000 100%);
 }
@@ -1760,4 +1760,11 @@ a[href*="discord.gg/"]:not(.menu-page)::after,
   height: 100%;
   border: 0;
   z-index: 2;
+}
+
+/* Inline links remain identifiable without relying on their color. */
+main p a:not(.btn), main li a:not(.btn), .preview-notice a,
+.observer-checklist > a, .inline-notes a, .home-utility a,
+.support-links article > a, .network-preview figcaption a {
+  text-decoration: underline;
 }

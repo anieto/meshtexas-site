@@ -81,7 +81,7 @@ textarea {
   color: inherit;
 }
 .footer-preferences .font-sample-mono {
-  font-family: var(--font-neon);
+  font-family: ui-monospace, monospace;
   color: inherit;
 }
 .footer-preferences > span {
