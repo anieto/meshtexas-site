@@ -21,3 +21,7 @@ Repeat mobile PageSpeed after deployment to measure actual score/LCP improvement
 ## Live-preview startup adjustment
 
 Removed the website window-load/idle prerequisite after the Analyzer batching deployment. A visible map now starts connecting immediately through IntersectionObserver, while still respecting reduced motion, data saving, hidden tabs and explicit stops. The Analyzer continues to batch marker rendering. This prioritizes time to live activity rather than delaying the map to improve a loading score.
+
+## Analyzer connection hint
+
+The homepage includes a preconnect to https://analyzer.meshtexas.org, allowing the browser to establish the iframe origin connection while parsing the document. Other pages do not request an unused preconnection. No crossorigin attribute is added because the destination is an iframe navigation, rather than an anonymous font/CORS resource. This is a browser hint, not a guarantee of a particular startup time saving; the visible-map startup/readiness behavior is unchanged.

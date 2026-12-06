@@ -29,6 +29,9 @@ const ogImage = new URL(image, preview ? "https://new.meshtexas.org" : Astro.sit
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    {Astro.url.pathname === "/" && (
+      <link rel="preconnect" href="https://analyzer.meshtexas.org" />
+    )}
     {(preview || Astro.url.pathname.startsWith("/admin")) && (
       <meta name="robots" content="noindex, nofollow" />
     )}
