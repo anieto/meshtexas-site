@@ -17,3 +17,7 @@ Baseline: mobile PageSpeed report 8rsmxqyejb9t75zu9tcfjm (55 performance; FCP 8.
 Preview build and 18 unit tests passed, including the new pre-load auto-start guard. Browser checks covered desktop/mobile, both themes, font preference, and manual recording playback. Localhost cannot receive authenticated embed messages because it is outside the analyzer parent-origin allowlist; verify real live readiness on the deployed preview.
 
 Repeat mobile PageSpeed after deployment to measure actual score/LCP improvement. File savings are measured on disk and are not equivalent to transferred-byte savings under compression. Analyzer iframe scripts/styles/API responses (and its legacy logo request) remain separate optimization work. No analyzer deployment/config changes were made in this pass. Do not remove preview noindex restrictions to improve the SEO score.
+
+## Live-preview startup adjustment
+
+Removed the website window-load/idle prerequisite after the Analyzer batching deployment. A visible map now starts connecting immediately through IntersectionObserver, while still respecting reduced motion, data saving, hidden tabs and explicit stops. The Analyzer continues to batch marker rendering. This prioritizes time to live activity rather than delaying the map to improve a loading score.

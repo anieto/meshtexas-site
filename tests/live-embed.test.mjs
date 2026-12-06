@@ -78,11 +78,16 @@ test("automatic live activity respects visibility, preferences and explicit stop
   assert.equal(shouldAutoStart(state), true);
   for (const override of [
     { visible: false },
-    { pageReady: false },
     { hidden: true },
     { reducedMotion: true },
     { saveData: true },
     { stopped: true },
   ])
     assert.equal(shouldAutoStart({ ...state, ...override }), false);
+});
+
+// The visible preview must not wait for a page-load or idle callback gate.
+test("visible map starts without a page-load readiness prerequisite", async () => {
+  const { shouldAutoStart } = await import("../src/lib/live-embed.mjs");
+  assert.equal(shouldAutoStart({ visible: true, hidden: false, reducedMotion: false, saveData: false, stopped: false }), true);
 });

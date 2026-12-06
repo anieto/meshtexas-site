@@ -16,7 +16,6 @@ if (figure?.dataset.liveEnabled === "true") {
   let frame: HTMLIFrameElement | null = null;
   let visible = false;
   let stopped = false;
-  let pageReady = false;
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const saveData =
     (navigator as Navigator & { connection?: { saveData?: boolean } })
@@ -26,7 +25,6 @@ if (figure?.dataset.liveEnabled === "true") {
       !frame &&
       shouldAutoStart({
         visible,
-        pageReady,
         hidden: document.hidden,
         reducedMotion: reducedMotion.matches,
         saveData,
@@ -35,18 +33,7 @@ if (figure?.dataset.liveEnabled === "true") {
     )
       start();
   };
-  // Let the document and its first paint finish before loading the analyzer.
-  const enableAutoStart = () => {
-    const enable = () => {
-      pageReady = true;
-      maybeStart();
-    };
-    if ("requestIdleCallback" in window)
-      window.requestIdleCallback(enable, { timeout: 2000 });
-    else setTimeout(enable, 0);
-  };
-  if (document.readyState === "complete") enableAutoStart();
-  else window.addEventListener("load", enableAutoStart, { once: true });
+  // Start when visible; Analyzer batches its rendering to keep the page responsive.
   let ready = false;
   let connected = false;
   let timeout: ReturnType<typeof setTimeout>;
