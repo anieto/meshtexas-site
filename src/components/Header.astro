@@ -1,7 +1,7 @@
 ---
 import SearchOverlay from "./SearchOverlay.astro";
 import { site } from "../data/site";
-import HeaderLogoPreview from "./HeaderLogoPreview.astro";
+import HeaderLogo from "./HeaderLogo.astro";
 const pathname = Astro.url.pathname;
 const links = [
   { href: "/get-started", label: "Get started" },
@@ -15,13 +15,7 @@ const links = [
 <header class="site-header" data-pagefind-ignore="all">
   <div class="site-shell header-row">
     <a class="site-brand" href="/" aria-label="MeshTexas home">
-      <img
-        src="/brand/meshtexas/meshtexas-primary-star-light.png"
-        width="2172"
-        height="724"
-        alt="MeshTexas"
-      />
-      <HeaderLogoPreview />
+      <HeaderLogo />
     </a>
     <div class="header-navigation">
       <nav class="site-nav" aria-label="Main navigation">

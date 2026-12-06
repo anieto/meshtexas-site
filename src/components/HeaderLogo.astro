@@ -1,0 +1,72 @@
+---
+const paths = [
+  [
+    [165, 330],
+    [238, 367],
+    [330, 354],
+    [325, 400],
+    [386, 450],
+    [451, 468],
+    [449, 520],
+    [485, 583],
+  ],
+  [
+    [303, 130],
+    [345, 172],
+    [384, 230],
+    [374, 270],
+    [352, 294],
+  ],
+  [
+    [592, 318],
+    [513, 358],
+    [538, 398],
+    [507, 432],
+  ],
+];
+---
+<svg class="header-logo" data-paths={JSON.stringify(paths)} viewBox="75 55 2040 620" preserveAspectRatio="xMidYMid meet" width="2172" height="724" aria-hidden="true" focusable="false">
+  <image class="logo-light" href="/brand/meshtexas/meshtexas-primary-star-light.png" width="2172" height="724" />
+  <image class="logo-dark" data-src="/brand/meshtexas/meshtexas-primary-star-dark.png" width="2172" height="724" />
+  <g>
+    <path class="logo-motion-route" fill="none" />
+    <path class="logo-motion-trail" />
+    <g class="logo-motion-packet"><rect x="-9" y="-9" width="18" height="18" rx="5" /></g>
+  </g>
+</svg>
+<script>
+  import { createPacketRenderer } from "../../public/brand/meshtexas/packet-motion.mjs";
+  const svg = document.querySelector(".header-logo");
+  if (svg) {
+    const render = createPacketRenderer(svg, {
+      route: svg.querySelector(".logo-motion-route"),
+      trail: svg.querySelector(".logo-motion-trail"),
+      packet: svg.querySelector(".logo-motion-packet"),
+    });
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    let elapsed = 0, last = 0, raf = 0;
+    function frame(now) {
+      if (last) elapsed += Math.min(now - last, 100);
+      last = now;
+      render(elapsed);
+      raf = requestAnimationFrame(frame);
+    }
+    function sync() {
+      cancelAnimationFrame(raf);
+      last = 0;
+      render(elapsed, false);
+      if (!reduced.matches && !document.hidden) raf = requestAnimationFrame(frame);
+    }
+    function loadTheme() {
+      if (document.documentElement.dataset.theme === "dark") {
+        const image = svg.querySelector(".logo-dark");
+        if (!image.hasAttribute("href")) image.setAttribute("href", image.getAttribute("data-src"));
+      }
+    }
+    new MutationObserver(loadTheme).observe(document.documentElement, {attributes:true, attributeFilter:["data-theme"]});
+    document.addEventListener("visibilitychange", sync);
+    reduced.addEventListener("change", sync);
+    loadTheme();
+    sync();
+  }
+</script>
