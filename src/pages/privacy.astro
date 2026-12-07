@@ -9,7 +9,7 @@ import Layout from '../components/Layout.astro';
   <div class="page-intro">
     <div class="container-narrow">
       <h1>Privacy &amp; Data Retention</h1>
-      <p class="hero-sub">What we collect, how long we keep it, who can see it, and how to get it deleted. Last updated October 18, 2026.</p>
+      <p class="hero-sub">What we collect, how long we keep it, who can see it, and how to get it deleted. Last updated December 7, 2026.</p>
     </div>
   </div>
 
@@ -23,6 +23,7 @@ import Layout from '../components/Layout.astro';
         <li>Direct messages and private channels are stored encrypted, and we don't have the keys.</li>
         <li>Accounts, article comments, and repeater host details stay until you ask us to delete them.</li>
         <li>No ads, no cookie tracking, no selling data. We count page views anonymously.</li>
+        <li>Other sites may reuse our public data if they follow the same limits. See <a href="/data">Using MeshTexas Data</a>.</li>
       </ul>
 
       <h2>Mesh data</h2>
@@ -58,6 +59,17 @@ import Layout from '../components/Layout.astro';
 
       <h2>Who can see it</h2>
       <p>The mesh data shown on the analyzer and live map is public by design. Everything else (account details, emails, host addresses, logs, and backups) is only accessible to MeshTexas administrators. We don't sell or share it.</p>
+
+      <h2>Other sites that use our data</h2>
+      <p>The analyzer's API is public, and other maps and apps sometimes build on it. We welcome that, but we ask them to keep the same promises we make here:</p>
+      <ul>
+        <li><strong>Retention:</strong> keep nothing from us longer than our 7 days, unless they've asked us first.</li>
+        <li><strong>Hidden nodes:</strong> honor nodes hidden with 🚫 and removal requests, so a node removed here doesn't live on elsewhere.</li>
+        <li><strong>Message text:</strong> don't republish channel messages.</li>
+        <li><strong>Attribution:</strong> credit MeshTexas and its observer operators.</li>
+        <li><strong>Contact:</strong> identify themselves and let us know they're pulling data.</li>
+      </ul>
+      <p>We can't enforce this on every copy, and anyone with a radio can collect the same traffic themselves. The full policy is on <a href="/data">Using MeshTexas Data</a>. If you find a site that isn't following it, let us know.</p>
 
       <h2>Requests for data</h2>
       <p>We can only provide what we still have, and our retention limits run automatically every day. This page describes everything we keep.</p>
