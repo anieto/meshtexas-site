@@ -158,8 +158,9 @@ import Layout from '../../components/Layout.astro';
     <div class="host-asset-lightbox-overlay" id="host-asset-lightbox" role="dialog" aria-modal="true" aria-label="Asset photo viewer" aria-describedby="photo-viewer-help" hidden>
       <div class="photo-viewer-toolbar">
         <button type="button" class="btn btn-secondary" data-photo-out aria-label="Zoom out">−</button>
-        <span data-photo-zoom aria-live="polite">1.0×</span>
+        <span data-photo-zoom aria-live="polite">100%</span>
         <button type="button" class="btn btn-secondary" data-photo-in aria-label="Zoom in">+</button>
+        <button type="button" class="btn btn-secondary" data-photo-actual title="Original pixel size">100%</button>
         <button type="button" class="btn btn-secondary" data-photo-fit>Fit</button>
         <a class="btn btn-secondary" data-photo-original target="_blank" rel="noopener">Open original ↗</a>
         <button type="button" class="btn btn-secondary" data-photo-close>Close</button>
@@ -169,7 +170,7 @@ import Layout from '../../components/Layout.astro';
       </div>
       <div class="photo-viewer-description">
         <p data-photo-caption></p>
-        <p id="photo-viewer-help">Scroll or pinch to zoom. Drag to move. Double-click to zoom or fit. Esc closes.</p>
+        <p id="photo-viewer-help">Zoom is relative to original image size. Scroll or pinch to zoom; drag to move. 100% restores original size. Esc closes.</p>
       </div>
     </div>
   </div>

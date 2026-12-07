@@ -5,12 +5,12 @@ export function fittedPhotoSize(width, height, availableWidth, availableHeight) 
   return { width: width * ratio, height: height * ratio };
 }
 export function zoomPhoto(state, scale) {
-  const next = Math.min(8, Math.max(1, scale));
+  const next = Math.min(8, Math.max(0.1, scale));
   return next === 1 ? { scale: 1, x: 0, y: 0 } : { ...state, scale: next };
 }
-export function panPhoto(state, dx, dy, width, height) {
-  const maxX = Math.max(0, width * (state.scale - 1) / 2);
-  const maxY = Math.max(0, height * (state.scale - 1) / 2);
+export function panPhoto(state, dx, dy, width, height, viewportWidth = width, viewportHeight = height) {
+  const maxX = Math.max(0, (width * state.scale - viewportWidth) / 2);
+  const maxY = Math.max(0, (height * state.scale - viewportHeight) / 2);
   return { ...state, x: Math.max(-maxX, Math.min(maxX, state.x + dx)), y: Math.max(-maxY, Math.min(maxY, state.y + dy)) };
 }
 export function createPhotoViewer(overlay) {
@@ -23,25 +23,29 @@ export function createPhotoViewer(overlay) {
   const minus = overlay.querySelector('[data-photo-out]');
   const plus = overlay.querySelector('[data-photo-in]');
   const fit = overlay.querySelector('[data-photo-fit]');
+  const actualSize = overlay.querySelector('[data-photo-actual]');
+  let fittedScale = 1;
   let state = { scale: 1, x: 0, y: 0 };
   let previousFocus, oldOverflow;
   const pointers = new Map();
   let previousGesture;
   function render() {
-    image.style.transform = `translate(${state.x}px, ${state.y}px) scale(${state.scale})`;
-    stage.style.cursor = state.scale > 1 ? 'grab' : 'zoom-in';
-    status.textContent = `${state.scale.toFixed(1)}×`;
-    minus.disabled = state.scale <= 1; plus.disabled = state.scale >= 8;
+    image.style.transform = `translate(${state.x}px, ${state.y}px) scale(${state.scale / fittedScale})`;
+    stage.style.cursor = image.naturalWidth * state.scale > stage.clientWidth || image.naturalHeight * state.scale > stage.clientHeight ? 'grab' : 'zoom-in';
+    status.textContent = `${Math.round(state.scale * 100)}%`;
+    status.setAttribute('aria-label', `Zoom: ${Math.round(state.scale * 100)}% of original image size`);
+    minus.disabled = state.scale <= 0.1; plus.disabled = state.scale >= 8;
   }
-  function zoom(scale) { state = panPhoto(zoomPhoto(state, scale), 0, 0, image.clientWidth, image.clientHeight); render(); }
+  function zoom(scale) { state = panPhoto(zoomPhoto(state, scale), 0, 0, image.naturalWidth, image.naturalHeight, stage.clientWidth, stage.clientHeight); render(); }
   function sizePhoto() {
     if (overlay.hidden) return;
     const size = fittedPhotoSize(image.naturalWidth, image.naturalHeight, stage.clientWidth, stage.clientHeight);
     if (!size) return;
+    fittedScale = size.width / image.naturalWidth;
     image.style.width = `${size.width}px`;
     image.style.height = `${size.height}px`;
   }
-  function reset() { pointers.clear(); previousGesture = null; sizePhoto(); zoom(1); }
+  function reset() { pointers.clear(); previousGesture = null; sizePhoto(); state = {scale: fittedScale, x: 0, y: 0}; render(); }
   image.addEventListener('load', () => { if (!overlay.hidden) reset(); });
   function hide() {
     if (overlay.hidden) return;
@@ -54,14 +58,15 @@ export function createPhotoViewer(overlay) {
     image.style.width = ''; image.style.height = '';
     reset(); image.src = src; image.alt = text; caption.textContent = text; original.href = src;
     overlay.hidden = false; document.body.style.overflow = 'hidden';
-    if (image.complete) sizePhoto();
+    if (image.complete) reset();
     close.focus();
   }
   plus.addEventListener('click', () => zoom(state.scale * 1.5));
   minus.addEventListener('click', () => zoom(state.scale / 1.5));
-  fit.addEventListener('click', reset); close.addEventListener('click', hide);
+  fit.addEventListener('click', reset);
+  actualSize.addEventListener('click', () => zoom(1)); close.addEventListener('click', hide);
   image.draggable = false;
-  stage.addEventListener('dblclick', () => zoom(state.scale === 1 ? 2 : 1));
+  stage.addEventListener('dblclick', () => { if (Math.abs(state.scale - fittedScale) < 0.001) zoom(Math.max(1, fittedScale * 2)); else reset(); });
   stage.addEventListener('wheel', e => {
     e.preventDefault(); zoom(state.scale * (e.deltaY < 0 ? 1.12 : 1 / 1.12));
   }, { passive: false });
@@ -82,7 +87,7 @@ export function createPhotoViewer(overlay) {
     const current = gesture();
     if (previousGesture && current) {
       if (current.distance && previousGesture.distance) state = zoomPhoto(state, state.scale * current.distance / previousGesture.distance);
-      state = panPhoto(state, current.x - previousGesture.x, current.y - previousGesture.y, image.clientWidth, image.clientHeight);
+      state = panPhoto(state, current.x - previousGesture.x, current.y - previousGesture.y, image.naturalWidth, image.naturalHeight, stage.clientWidth, stage.clientHeight);
       render();
     }
     previousGesture = current;
@@ -95,7 +100,7 @@ export function createPhotoViewer(overlay) {
     if (e.key === 'Escape') { e.preventDefault(); hide(); }
     else if (e.key === '+' || e.key === '=') { e.preventDefault(); zoom(state.scale * 1.5); }
     else if (e.key === '-') { e.preventDefault(); zoom(state.scale / 1.5); }
-    else if (e.key === '0') { e.preventDefault(); reset(); }
+    else if (e.key === '0') { e.preventDefault(); zoom(1); }
     else if (e.key === 'Tab') {
       const items = [...overlay.querySelectorAll('button:not(:disabled),a[href]')];
       const index = items.indexOf(document.activeElement);
