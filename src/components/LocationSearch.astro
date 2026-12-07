@@ -1,0 +1,18 @@
+---
+interface Props { target: string }
+const {target} = Astro.props;
+---
+<aside class="location-search-results" data-location-search data-search-target={target} aria-label="Texas location results" data-pagefind-ignore="all" hidden>
+  <h3>Find a Texas community</h3>
+  <p class="small-note">Find nearby listed groups by town or county. Suggestions do not confirm radio coverage.</p>
+  <p data-location-status role="status" class="small-note"></p>
+  <div class="action-row" data-location-links></div>
+</aside>
+<script>
+  import '../scripts/location-search';
+</script>
+<style>
+  .location-search-results { margin-block: 20px; padding: 20px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-2); }
+  .location-search-results[hidden] { display: none; }
+  .location-search-results .action-row { gap: 8px; margin-top: 12px; }
+</style>

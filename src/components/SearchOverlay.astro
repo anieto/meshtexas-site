@@ -1,3 +1,6 @@
+---
+import LocationSearch from "./LocationSearch.astro";
+---
 <dialog
   id="site-search-dialog"
   class="search-dialog"
@@ -14,11 +17,12 @@
     </button>
   </div>
   <div id="overlay-search"></div>
+  <LocationSearch target="#overlay-search" />
   <p class="search-load-status" role="status">
     Loading search…
   </p>
   <p class="search-dialog-help">
-    Search uses complete words. Use Tab to browse results.{" "}
+    Page results use complete words; towns and counties accept partial names. Use Tab to browse results.{" "}
     <a href="/search/">Open the full search page</a>
   </p>
 </dialog>

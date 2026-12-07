@@ -124,3 +124,15 @@ export function matchesListing(text, query) {
   const q = normalizeSearch(query);
   return !q || ` ${normalizeSearch(text)}`.includes(` ${q}`);
 }
+
+// A unique prefix can show nearby groups immediately; ambiguous names still
+// require a choice, especially counties and towns that share the same name.
+export function selectLocation(found, index, chosenId) {
+  if (chosenId && index.byId.has(chosenId)) return index.byId.get(chosenId);
+  const matches = found.exact.length ? found.exact : found.suggestions;
+  return matches.length === 1 ? matches[0] : undefined;
+}
+export function communityLocationHref(location) {
+  const params = new URLSearchParams({ q: location[1], place: location[0] });
+  return `/communities/?${params}#regional`;
+}

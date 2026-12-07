@@ -10,6 +10,8 @@ import {
   groupLocations,
   listingAliases,
   matchesListing,
+  selectLocation,
+  communityLocationHref,
 } from "../src/lib/community-search.mjs";
 const data = JSON.parse(
   fs.readFileSync(new URL("../src/data/texas-geography.json", import.meta.url)),
@@ -110,4 +112,20 @@ test("listing matches start at words, preserving useful partial group names", ()
     matchesListing("Henderson and Rusk County", "Henderson County"),
     false,
   );
+});
+
+test("unique county prefixes show nearby suggestions without completing the name", () => {
+  for (const query of ["ups", "upsh", "upshu", "upshur"]) {
+    const location = selectLocation(findLocations(query, index), index);
+    assert.equal(location[1], "Upshur County");
+    assert.ok(nearbyGroups(location, listings, index).length > 0);
+  }
+});
+test("ambiguous names require a choice and location links preserve the selected ID", () => {
+  assert.equal(selectLocation(findLocations("Hend", index), index), undefined);
+  const county = findLocations("Upshur", index).exact[0];
+  const url = new URL(communityLocationHref(county), "https://meshtexas.org");
+  assert.equal(url.searchParams.get("q"), "Upshur County");
+  assert.equal(url.searchParams.get("place"), county[0]);
+  assert.equal(selectLocation({exact:[], suggestions:[]}, index, county[0]), county);
 });

@@ -5,6 +5,7 @@ import {
   normalizeSearch,
   matchesListing,
   locationLabel,
+  selectLocation,
 } from "../lib/community-search.mjs";
 
 const search = document.querySelector<HTMLInputElement>("#community-search");
@@ -41,7 +42,9 @@ const listings = groups.map((element) => ({
 }));
 let geographyPromise: Promise<ReturnType<typeof createGeography>> | undefined;
 let revision = 0;
-let chosenLocationId: string | undefined;
+const initialParams = new URLSearchParams(window.location.search);
+let chosenLocationId: string | undefined = initialParams.get("place") || undefined;
+if (search) search.value = initialParams.get("q") || "";
 let timer: ReturnType<typeof setTimeout>;
 
 function loadGeography() {
@@ -66,11 +69,7 @@ async function showGeography(
     const index = await loadGeography();
     if (request !== revision) return;
     const found = findLocations(query, index);
-    const selected = chosenLocationId
-      ? index.byId.get(chosenLocationId)
-      : found.exact.length === 1
-        ? found.exact[0]
-        : undefined;
+    const selected = selectLocation(found, index, chosenLocationId);
     const options = selected
       ? []
       : found.exact.length
