@@ -78,7 +78,7 @@ export const regions = [
         area: "San Angelo area",
         links: [
           { label: "Website", href: "https://angelomesh.com/" },
-          { label: "Discord", href: "https://discord.gg/Kw53pzwyuQ" },
+          { label: "Discord", href: "https://discord.gg/gz8jZjwHh3" },
         ],
       },
     ],
