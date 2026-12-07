@@ -1,3 +1,9 @@
+// Keep smaller originals readable without enlarging them beyond 1.5×.
+export function fittedPhotoSize(width, height, availableWidth, availableHeight) {
+  if (![width, height, availableWidth, availableHeight].every(value => Number.isFinite(value) && value > 0)) return null;
+  const ratio = Math.min(1.5, availableWidth / width, availableHeight / height);
+  return { width: width * ratio, height: height * ratio };
+}
 export function zoomPhoto(state, scale) {
   const next = Math.min(8, Math.max(1, scale));
   return next === 1 ? { scale: 1, x: 0, y: 0 } : { ...state, scale: next };
@@ -28,7 +34,15 @@ export function createPhotoViewer(overlay) {
     minus.disabled = state.scale <= 1; plus.disabled = state.scale >= 8;
   }
   function zoom(scale) { state = panPhoto(zoomPhoto(state, scale), 0, 0, image.clientWidth, image.clientHeight); render(); }
-  function reset() { pointers.clear(); previousGesture = null; zoom(1); }
+  function sizePhoto() {
+    if (overlay.hidden) return;
+    const size = fittedPhotoSize(image.naturalWidth, image.naturalHeight, stage.clientWidth, stage.clientHeight);
+    if (!size) return;
+    image.style.width = `${size.width}px`;
+    image.style.height = `${size.height}px`;
+  }
+  function reset() { pointers.clear(); previousGesture = null; sizePhoto(); zoom(1); }
+  image.addEventListener('load', () => { if (!overlay.hidden) reset(); });
   function hide() {
     if (overlay.hidden) return;
     overlay.hidden = true; image.removeAttribute('src'); original.removeAttribute('href');
@@ -37,8 +51,11 @@ export function createPhotoViewer(overlay) {
   }
   function show(src, text) {
     previousFocus = document.activeElement; oldOverflow = document.body.style.overflow;
+    image.style.width = ''; image.style.height = '';
     reset(); image.src = src; image.alt = text; caption.textContent = text; original.href = src;
-    overlay.hidden = false; document.body.style.overflow = 'hidden'; close.focus();
+    overlay.hidden = false; document.body.style.overflow = 'hidden';
+    if (image.complete) sizePhoto();
+    close.focus();
   }
   plus.addEventListener('click', () => zoom(state.scale * 1.5));
   minus.addEventListener('click', () => zoom(state.scale / 1.5));
