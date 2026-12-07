@@ -163,6 +163,7 @@ import Layout from '../../components/Layout.astro';
   </div>
 
   <script>
+    import { placeHostDetail } from "../../lib/host-detail.mjs";
     type HostAsset = {
       id: number;
       assetNumber: number;
@@ -492,6 +493,7 @@ import Layout from '../../components/Layout.astro';
 
       function renderDetail(asset: HostAsset) {
         detailPanel!.innerHTML = '';
+        placeHostDetail(tbody!, detailPanel!, asset.id);
         var card = document.createElement('div');
         card.className = 'admin-request-card';
 
@@ -557,6 +559,7 @@ import Layout from '../../components/Layout.astro';
       function closeDetail() {
         expandedId = null;
         detailPanel!.innerHTML = '';
+        placeHostDetail(tbody!, detailPanel!, null);
       }
 
       function toggleDetail(asset: HostAsset) {
@@ -621,6 +624,7 @@ import Layout from '../../components/Layout.astro';
           return haystack.includes(query);
         });
 
+        detailPanel!.remove();
         tbody!.innerHTML = '';
         countEl!.textContent = filtered.length + (filtered.length === 1 ? ' asset' : ' assets');
         emptyEl!.style.display = filtered.length === 0 ? '' : 'none';
@@ -628,6 +632,7 @@ import Layout from '../../components/Layout.astro';
         filtered.forEach(function (asset) {
           var tr = document.createElement('tr');
           tr.style.cursor = 'pointer';
+          tr.dataset.hostId = String(asset.id);
 
           function td(label: string, value: string) {
             var cell = document.createElement('td');
@@ -650,6 +655,7 @@ import Layout from '../../components/Layout.astro';
           detailsBtn.type = 'button';
           detailsBtn.className = 'btn btn-secondary';
           detailsBtn.textContent = 'Details';
+          detailsBtn.dataset.hostDetails = '';
           detailsBtn.addEventListener('click', function (e) {
             e.stopPropagation();
             toggleDetail(asset);
@@ -663,6 +669,7 @@ import Layout from '../../components/Layout.astro';
 
           tbody!.appendChild(tr);
         });
+        if (!placeHostDetail(tbody!, detailPanel!, expandedId)) expandedId = null;
       }
 
       filterInput.addEventListener('input', renderFiltered);
@@ -785,5 +792,24 @@ import Layout from '../../components/Layout.astro';
 <style>
   #host-form-details {
     margin-bottom: 24px;
+  }
+</style>
+
+<style is:global>
+  #hosts-table tr.host-asset-selected > td {
+    background: var(--bg-3);
+    box-shadow: inset 0 2px 0 var(--border);
+  }
+  #hosts-table tr[data-host-detail-row] > td {
+    position: static;
+    display: table-cell;
+    white-space: normal;
+    padding: 20px;
+    background: var(--bg);
+  }
+  #hosts-table tr[data-host-detail-row] > td::before { display: none; }
+  #hosts-detail-panel .admin-request-card { margin: 0; }
+  @media (max-width: 700px) {
+    #hosts-table tr[data-host-detail-row] > td { display: block; padding: 12px; }
   }
 </style>
