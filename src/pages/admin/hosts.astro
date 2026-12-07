@@ -155,14 +155,27 @@ import Layout from '../../components/Layout.astro';
       </div>
     </section>
 
-    <div class="host-asset-lightbox-overlay" id="host-asset-lightbox" hidden>
-      <button type="button" class="host-asset-lightbox-close" id="host-asset-lightbox-close" aria-label="Close">&times;</button>
-      <img class="host-asset-lightbox-img" id="host-asset-lightbox-img" src="" alt="">
-      <div class="host-asset-lightbox-caption" id="host-asset-lightbox-caption"></div>
+    <div class="host-asset-lightbox-overlay" id="host-asset-lightbox" role="dialog" aria-modal="true" aria-label="Asset photo viewer" aria-describedby="photo-viewer-help" hidden>
+      <div class="photo-viewer-toolbar">
+        <button type="button" class="btn btn-secondary" data-photo-out aria-label="Zoom out">−</button>
+        <span data-photo-zoom aria-live="polite">1.0×</span>
+        <button type="button" class="btn btn-secondary" data-photo-in aria-label="Zoom in">+</button>
+        <button type="button" class="btn btn-secondary" data-photo-fit>Fit</button>
+        <a class="btn btn-secondary" data-photo-original target="_blank" rel="noopener">Open original ↗</a>
+        <button type="button" class="btn btn-secondary" data-photo-close>Close</button>
+      </div>
+      <div class="photo-viewer-stage" data-photo-stage>
+        <img class="host-asset-lightbox-img" id="host-asset-lightbox-img" alt="">
+      </div>
+      <div class="photo-viewer-description">
+        <p data-photo-caption></p>
+        <p id="photo-viewer-help">Scroll or pinch to zoom. Drag to move. Double-click to zoom or fit. Esc closes.</p>
+      </div>
     </div>
   </div>
 
   <script>
+    import { createPhotoViewer } from "../../lib/photo-viewer.mjs";
     import { placeHostDetail } from "../../lib/host-detail.mjs";
     type HostAsset = {
       id: number;
@@ -223,31 +236,10 @@ import Layout from '../../components/Layout.astro';
       var photoPickerList = document.getElementById('photo-picker-list');
 
       var lightbox = document.getElementById('host-asset-lightbox');
-      var lightboxImg = document.getElementById('host-asset-lightbox-img') as HTMLImageElement | null;
-      var lightboxCaption = document.getElementById('host-asset-lightbox-caption');
-      var lightboxCloseBtn = document.getElementById('host-asset-lightbox-close');
-
+      var photoViewer = lightbox ? createPhotoViewer(lightbox) : null;
       function openLightbox(src: string, caption: string) {
-        if (!lightbox || !lightboxImg || !lightboxCaption) return;
-        lightboxImg.src = src;
-        lightboxImg.alt = caption;
-        lightboxCaption.textContent = caption;
-        lightbox.hidden = false;
+        photoViewer?.show(src, caption);
       }
-
-      function closeLightbox() {
-        if (!lightbox || !lightboxImg) return;
-        lightbox.hidden = true;
-        lightboxImg.src = '';
-      }
-
-      lightboxCloseBtn?.addEventListener('click', closeLightbox);
-      lightbox?.addEventListener('click', function (e) {
-        if (e.target === lightbox) closeLightbox();
-      });
-      document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' && lightbox && !lightbox.hidden) closeLightbox();
-      });
 
       if (!tbody || !countEl || !emptyEl || !filterInput || !form || !fieldId) return;
 
@@ -399,6 +391,11 @@ import Layout from '../../components/Layout.astro';
             img.className = 'host-asset-thumb';
             img.src = '/api/admin/hosts/image/' + photo.imageKey;
             img.alt = photo.label || 'Photo for asset #' + asset.assetNumber;
+            img.tabIndex = 0;
+            img.setAttribute('role', 'button');
+            img.addEventListener('keydown', function (e) {
+              if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLightbox(img.src, img.alt); }
+            });
             img.addEventListener('click', function () {
               openLightbox(img.src, photo.label || 'Photo for asset #' + asset.assetNumber);
             });
@@ -812,4 +809,22 @@ import Layout from '../../components/Layout.astro';
   @media (max-width: 700px) {
     #hosts-table tr[data-host-detail-row] > td { display: block; padding: 12px; }
   }
+</style>
+
+<style is:global>
+  #host-asset-lightbox {
+    padding: 12px;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 12px;
+    background: var(--bg);
+    color: var(--text);
+  }
+  #host-asset-lightbox[hidden] { display: none; }
+  .photo-viewer-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
+  .photo-viewer-toolbar .btn { min-height: 44px; padding: 8px 14px; font-size: 0.875rem; }
+  .photo-viewer-stage { display: flex; align-items: center; justify-content: center; overflow: hidden; touch-action: none; min-height: 0; }
+  #host-asset-lightbox-img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; user-select: none; flex-shrink: 0; }
+  .photo-viewer-description { text-align: center; font-size: 0.875rem; }
+  #photo-viewer-help { color: var(--text-muted); font-size: 0.75rem; margin-top: 4px; }
 </style>
