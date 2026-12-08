@@ -1,0 +1,495 @@
+---
+const brand = '/brand/meshtexas';
+const fabricOptions = [
+  {
+    name: 'Solid',
+    shirts: [
+      { id: 'charcoal', label: 'Charcoal', color: '#303238', theme: 'dark' },
+      { id: 'black', label: 'Black', color: '#242529', theme: 'dark' },
+      { id: 'navy', label: 'Navy', color: '#233652', theme: 'dark' },
+      { id: 'slate', label: 'Slate blue', color: '#435c78', theme: 'dark' },
+      { id: 'pine', label: 'Pine', color: '#344f47', theme: 'dark' },
+      { id: 'olive', label: 'Olive', color: '#5b6144', theme: 'dark' },
+      { id: 'burgundy', label: 'Burgundy', color: '#683448', theme: 'dark' },
+      { id: 'ash', label: 'Ash', color: '#b6b9bd', theme: 'light' },
+      { id: 'cream', label: 'Cream', color: '#eee1c9', theme: 'light' },
+      { id: 'white', label: 'White', color: '#ffffff', theme: 'light' },
+    ],
+  },
+  {
+    name: 'Heather',
+    shirts: [
+      { id: 'heather-gray', label: 'Gray', color: '#aaadb1', theme: 'light' },
+      { id: 'heather-oatmeal', label: 'Oatmeal', color: '#ded0ba', theme: 'light' },
+      { id: 'heather-charcoal', label: 'Charcoal', color: '#52535a', theme: 'dark' },
+      { id: 'heather-navy', label: 'Navy', color: '#455670', theme: 'dark' },
+      { id: 'heather-pine', label: 'Pine', color: '#4a6861', theme: 'dark' },
+    ],
+  },
+];
+const heatherTexture = `${brand}/merch/heather-grain.webp`;
+const chestPrint = {
+  side: 'chest',
+  label: 'Front chest logo',
+  outlineBlue: true,
+  options: [
+    { label: 'Orange .org', path: `${brand}/meshtexas-inline-star-large-org-orange`, format: 'png', alt: 'Inline Lone Star logo with orange .org on the left chest' },
+    { label: 'Matching .org', path: `${brand}/meshtexas-inline-star-large-org-matching`, format: 'png', alt: 'Inline Lone Star logo with matching .org on the left chest' },
+    { label: 'No chest print' },
+  ],
+};
+const designs = [
+  {
+    id: 'we-mesh',
+    label: 'We Mesh',
+    prints: [
+      chestPrint,
+      {
+        side: 'back',
+        label: 'Back subtitle placement',
+        outlineBlue: true,
+        options: [
+          { label: 'Below TEXAS', path: `${brand}/merch/t-stem`, format: 'webp', alt: 'We Mesh With Texas with LoRa Off-Grid Comms below TEXAS' },
+          { label: 'Below the slogan · centered', path: `${brand}/merch/centered`, format: 'webp', alt: 'We Mesh With Texas with LoRa Off-Grid Comms centered below the slogan' },
+          { label: 'Above WE MESH', path: `${brand}/merch/above`, format: 'webp', alt: 'We Mesh With Texas with LoRa Off-Grid Comms above WE MESH' },
+          { label: 'No back print' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'mesh-around',
+    label: 'Mesh Around',
+    prints: [
+      chestPrint,
+      {
+        side: 'back',
+        label: 'Back artwork',
+        outlineBlue: false,
+        options: [
+          { label: 'Without subtitle', path: `${brand}/merch/mesh-around`, format: 'webp', alt: 'Mesh Around and Find Out with and inside a packet traveling from the antenna to the handheld' },
+          { label: 'With LoRa Off-Grid Comms', path: `${brand}/merch/mesh-around-lora`, format: 'webp', alt: 'Mesh Around and Find Out with a packet route and LoRa Off-Grid Comms below OUT' },
+          { label: 'No back print' },
+        ],
+      },
+    ],
+  },
+];
+const [initialDesign] = designs;
+const [initialChest, initialBack] = initialDesign.prints.map((print) => print.options[0]);
+const [initial] = fabricOptions[0].shirts;
+const steps = [
+  { id: 'shirt', label: 'Shirt', nextLabel: 'Next: Front' },
+  { id: 'chest', label: 'Front', nextLabel: 'Next: Back' },
+  { id: 'back', label: 'Back', nextLabel: 'Next: Preview' },
+  { id: 'preview', label: 'Preview', nextLabel: '' },
+];
+const colorways = [
+  { id: 'auto', label: 'Auto · Match shirt' },
+  { id: 'light', label: 'Light background' },
+  { id: 'dark', label: 'Dark background' },
+  { id: 'blue', label: 'Outline blue' },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="description" content="Compare MeshTexas T-shirt colors, chest logos, and back artwork." />
+    <title>T-shirt preview · MeshTexas</title>
+  </head>
+  <body>
+    <main style={`--heather-texture: url("${heatherTexture}")`}>
+      <header class="masthead">
+        <div>
+          <img src={`${brand}/meshtexas-inline-star-large-dark.png`} width="190" height="45" alt="MeshTexas" />
+          <h1>T-shirt preview</h1>
+        </div>
+        <fieldset class="design-picker">
+          <legend>Choose a shirt design</legend>
+          <div class="design-choices">
+            {designs.map((design) => (
+              <label>
+                <input type="radio" name="design" value={design.id} checked={design === initialDesign} />
+                <span class="design-button">{design.label}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      </header>
+
+      <div class="studio">
+        <form aria-label="T-shirt options">
+          <fieldset class="setup-steps">
+            <legend>Customize</legend>
+            <div class="step-choices">
+              {steps.map((step, index) => (
+                <label>
+                  <input type="radio" name="setup-step" value={step.id} checked={index === 0}
+                    data-next={steps[index + 1]?.id} data-next-label={step.nextLabel} />
+                  <span>{step.label}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset class="fabric-picker" data-step-panel="shirt">
+            <legend>Shirt color</legend>
+            {fabricOptions.map((fabric) => (
+              <div class="fabric-group" role="group" aria-label={`${fabric.name} shirt colors`}>
+                <p>{fabric.name}</p>
+                <div class="colors">
+                  {fabric.shirts.map((shirt) => (
+                    <label class:list={['color-option', { heather: fabric.name === 'Heather' }]} style={`--swatch: ${shirt.color}`}>
+                      <input type="radio" name="shirt" value={shirt.id} checked={shirt === initial}
+                        aria-label={fabric.name === 'Heather' ? `Heather ${shirt.label}` : shirt.label}
+                        data-color={shirt.color} data-theme={shirt.theme} data-label={shirt.label} data-fabric={fabric.name} />
+                      <span class="swatch" aria-hidden="true"></span>
+                      <span>{shirt.label}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </fieldset>
+
+          {designs.flatMap((design) => design.prints.map((print) => (
+            <fieldset data-design={design.id} data-step-panel={print.side} hidden disabled={design !== initialDesign}>
+              <legend>{print.label}</legend>
+              {print.options.map((option, index) => (
+                <label class="choice">
+                  <input type="radio" name={`${design.id}-${print.side}`} value={index} checked={index === 0}
+                    data-path={option.path} data-format={option.format} data-alt={option.alt} />
+                  <span>{option.label}</span>
+                </label>
+              ))}
+              <details class="logo-version">
+                <summary>Artwork colorway</summary>
+                <fieldset class="colorway-choices" aria-label={print.side === 'chest' ? 'Chest logo version' : 'Back artwork version'}>
+                  {colorways.filter((colorway) => colorway.id !== 'blue' || print.outlineBlue).map((colorway) => (
+                    <label class="choice">
+                      <input type="radio" name={`${design.id}-${print.side}-version`} value={colorway.id}
+                        checked={colorway.id === 'auto'} />
+                      <span>{colorway.label}</span>
+                    </label>
+                  ))}
+                </fieldset>
+              </details>
+            </fieldset>
+          )))}
+          <button class="next-step" type="button">Next: Front</button>
+        </form>
+
+        <section class="preview" aria-label="T-shirt preview" data-fabric="Solid" style={`--shirt-color: ${initial.color}`}>
+          <div class="preview-heading">
+            <h2 tabindex="-1">{initialDesign.label}</h2>
+            <div class="selection" aria-live="polite">
+              <span id="selected-color">{initial.label}</span>
+              <span id="selected-fabric">Solid</span>
+            </div>
+          </div>
+          <div class="preview-tools">
+            <fieldset class="view-choice">
+              <legend>View</legend>
+              <div class="segments">
+                {['Both', 'Front', 'Back'].map((side) => (
+                  <label>
+                    <input type="radio" name="view" value={side.toLowerCase()} checked={side === 'Both'} />
+                    <span>{side}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <div class="zoom-control">
+              <label for="zoom">Zoom</label>
+              <input id="zoom" type="range" min="100" max="200" step="10" value="100" />
+              <output for="zoom" id="zoom-value">100%</output>
+              <button id="reset-zoom" type="button" disabled>Reset</button>
+            </div>
+          </div>
+          <div class="views" data-view="both">
+            <figure data-side="front">
+              <div class="garment-frame">
+                <div class="garment front" style={`--garment: url('${brand}/merch/shirt-front.webp')`}>
+                  <img class="blank" src={`${brand}/merch/shirt-front.webp`} alt="" width="800" height="800" />
+                  <div class="tint" aria-hidden="true"></div>
+                  <div class="fabric-texture" aria-hidden="true"></div>
+                  <img id="chest-art" class="art chest-art"
+                    src={`${initialChest.path}-dark.${initialChest.format}`} alt={initialChest.alt} />
+                </div>
+              </div>
+              <figcaption>Front</figcaption>
+            </figure>
+            <figure data-side="back">
+              <div class="garment-frame">
+                <div class="garment back" style={`--garment: url('${brand}/merch/shirt-back.webp')`}>
+                  <img class="blank" src={`${brand}/merch/shirt-back.webp`} alt="" width="800" height="800" />
+                  <div class="tint" aria-hidden="true"></div>
+                  <div class="fabric-texture" aria-hidden="true"></div>
+                  <img id="back-art" class="art back-art"
+                    src={`${initialBack.path}-dark.${initialBack.format}`} alt={initialBack.alt} />
+                </div>
+              </div>
+              <figcaption>Back</figcaption>
+            </figure>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <script>
+      const controls = document.querySelector<HTMLFormElement>('form');
+      const preview = document.querySelector<HTMLElement>('.preview');
+      const colorLabel = document.querySelector('#selected-color');
+      const fabricLabel = document.querySelector('#selected-fabric');
+      const chestArt = document.querySelector<HTMLImageElement>('#chest-art');
+      const backArt = document.querySelector<HTMLImageElement>('#back-art');
+
+      const heading = preview?.querySelector('h2');
+      const designPicker = document.querySelector('.design-picker');
+      const views = preview?.querySelector<HTMLElement>('.views');
+      const viewChoice = preview?.querySelector<HTMLFieldSetElement>('.view-choice');
+      const zoom = preview?.querySelector<HTMLInputElement>('#zoom');
+      const zoomValue = preview?.querySelector('#zoom-value');
+      const reset = preview?.querySelector<HTMLButtonElement>('#reset-zoom');
+      const nextStep = controls?.querySelector<HTMLButtonElement>('.next-step');
+
+      if (controls && preview && colorLabel && fabricLabel && chestArt && backArt && heading && designPicker && nextStep) {
+        const panels = controls.querySelectorAll<HTMLFieldSetElement>('[data-step-panel]');
+
+        function updateArtwork(image: HTMLImageElement, option: HTMLInputElement | null, theme: string) {
+          const path = option?.dataset.path;
+          image.hidden = !path;
+          if (path) {
+            image.src = `${path}-${theme}.${option.dataset.format}`;
+            image.alt = option.dataset.alt ?? '';
+          }
+        }
+
+        const render = () => {
+          const shirt = controls.querySelector<HTMLInputElement>('[name="shirt"]:checked');
+          const { color, theme, label, fabric } = shirt?.dataset ?? {};
+          const design = designPicker.querySelector<HTMLInputElement>('[name="design"]:checked');
+          const step = controls.querySelector<HTMLInputElement>('[name="setup-step"]:checked');
+          if (!color || !theme || !fabric || !design || !step) return;
+
+          for (const panel of panels) {
+            panel.disabled = !!panel.dataset.design && panel.dataset.design !== design.value;
+            panel.hidden = panel.disabled || panel.dataset.stepPanel !== step.value;
+          }
+          nextStep.hidden = !step.dataset.next;
+          nextStep.dataset.next = step.dataset.next ?? '';
+          nextStep.textContent = step.dataset.nextLabel ?? '';
+          if (preview.dataset.step !== step.value) {
+            preview.dataset.step = step.value;
+            if (step.value === 'preview') {
+              const both = preview.querySelector<HTMLInputElement>('[name="view"][value="both"]');
+              if (both) both.checked = true;
+              if (zoom) {
+                zoom.value = '100';
+                zoom.dispatchEvent(new Event('input'));
+              }
+            }
+            preview.dispatchEvent(new Event('setup-view-change'));
+          }
+          const chest = controls.querySelector<HTMLInputElement>(`[name="${design.value}-chest"]:checked`);
+          const back = controls.querySelector<HTMLInputElement>(`[name="${design.value}-back"]:checked`);
+          const values = new FormData(controls);
+          const artworkTheme = (side: string) => {
+            const version = values.get(`${design.value}-${side}-version`);
+            return version === 'light' || version === 'dark' || version === 'blue' ? version : theme;
+          };
+          heading.textContent = design.labels?.[0]?.textContent?.trim() ?? '';
+          preview.style.setProperty('--shirt-color', color);
+          colorLabel.textContent = label ?? '';
+          fabricLabel.textContent = fabric;
+          preview.dataset.fabric = fabric;
+          updateArtwork(chestArt, chest, artworkTheme('chest'));
+          updateArtwork(backArt, back, artworkTheme('back'));
+        };
+
+        controls.addEventListener('change', render);
+        designPicker.addEventListener('change', render);
+        nextStep.addEventListener('click', () => {
+          const step = controls.querySelector<HTMLInputElement>(`[name="setup-step"][value="${nextStep.dataset.next}"]`);
+          step?.click();
+          if (step?.value === 'preview') {
+            heading.focus({ preventScroll: true });
+            preview.scrollIntoView({ block: 'start' });
+          } else {
+            step?.focus();
+          }
+        });
+        render();
+      }
+
+      if (preview && views && viewChoice && zoom && zoomValue && reset) {
+        const figures = views.querySelectorAll<HTMLElement>('figure');
+        const renderView = () => {
+          const stage = preview.dataset.step;
+          const fixedView = stage === 'chest' ? 'front' : stage === 'back' ? 'back' : '';
+          const view = fixedView || viewChoice.querySelector<HTMLInputElement>(':checked')?.value || 'both';
+          viewChoice.hidden = !!fixedView;
+          views.dataset.view = view;
+          for (const figure of figures) {
+            figure.hidden = view !== 'both' && figure.dataset.side !== view;
+          }
+        };
+
+        const renderZoom = () => {
+          const scale = Number(zoom.value) / 100;
+          views.style.setProperty('--zoom', String(scale));
+          zoomValue.textContent = `${zoom.value}%`;
+          zoom.setAttribute('aria-valuetext', `${zoom.value}%`);
+          reset.disabled = scale === 1;
+        };
+
+        viewChoice.addEventListener('change', renderView);
+        preview.addEventListener('setup-view-change', renderView);
+        zoom.addEventListener('input', renderZoom);
+        reset.addEventListener('click', () => {
+          zoom.value = '100';
+          renderZoom();
+          zoom.focus();
+        });
+        renderView();
+        renderZoom();
+      }
+    </script>
+  </body>
+</html>
+
+<style>
+  :global(*) { box-sizing: border-box; }
+  :global([hidden]) { display: none !important; }
+  :global(body) {
+    margin: 0;
+    background: #121923;
+    color: #f4f5f7;
+    font: 16px/1.5 system-ui, sans-serif;
+  }
+  main { max-width: 1480px; margin: auto; padding: clamp(1rem, 3.6vw, 3rem); }
+  h1, h2, p, figure, fieldset { margin: 0; }
+  h2, legend { font-weight: 700; }
+  fieldset { border: 0; padding: 0; min-width: 0; }
+  legend { padding: 0 0 .55rem; }
+  .masthead { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 1rem 2rem; margin-bottom: 1.35rem; }
+  .masthead > div > img { display: block; object-fit: contain; object-position: left; margin-left: -.55rem; }
+  h1 { font-size: clamp(2rem, 4.8vw, 3.4rem); line-height: 1.08; letter-spacing: -.05em; }
+  .design-picker legend { font-size: .95rem; color: #f4f5f7; }
+  .design-choices { display: flex; gap: .45rem; }
+  .design-choices label, .step-choices label, .segments label, .color-option { position: relative; cursor: pointer; }
+  .design-choices input, .step-choices input, .segments input, .color-option input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .design-button {
+    display: grid; place-items: center; min-height: 2.8rem; padding: .4rem 1rem;
+    border: 1px solid #435165; border-radius: .65rem; background: #1d2835;
+    font-size: .9rem; font-weight: 700; white-space: nowrap;
+  }
+  .design-button:hover { border-color: #99a5b2; background: #303d4d; }
+  .design-choices input:checked + .design-button { border-color: #f9864d; background: #f9864d; color: #17202a; }
+  .studio { display: grid; grid-template-columns: minmax(0, 1fr) minmax(20rem, 23rem); align-items: start; gap: 1.15rem; }
+  form, .preview { border: 1px solid #354250; border-radius: 1rem; }
+  form { grid-column: 2; grid-row: 1; display: grid; gap: 1.1rem; background: #1a2531; padding: 1.15rem; }
+  .step-choices { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .25rem; padding: .25rem; border: 1px solid #435165; border-radius: .65rem; background: #111923; }
+  .step-choices span { display: grid; place-items: center; min-height: 2.6rem; padding: .2rem .5rem; border-radius: .4rem; font-size: .9rem; font-weight: 650; }
+  .step-choices span:hover { background: #2c3a4a; }
+  .step-choices input:checked + span { background: #3d4f62; color: #fff; }
+  .next-step {
+    justify-self: end; min-height: 2.75rem; padding: .35rem .9rem; border: 1px solid #f9864d;
+    border-radius: .55rem; background: #f9864d; color: #17202a;
+    font: inherit; font-size: .9rem; font-weight: 700; cursor: pointer;
+  }
+  .next-step:hover { background: #ffa477; }
+  .fabric-group + .fabric-group { margin-top: .85rem; }
+  .fabric-group p { margin: 0 0 .4rem; color: #c8d0dc; font-size: .875rem; font-weight: 650; }
+  .colors { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .35rem; }
+  .color-option {
+    display: grid; justify-items: center; align-content: start; gap: .32rem;
+    min-height: 4.2rem; padding: .45rem .12rem;
+    border: 1px solid #415063; border-radius: .55rem;
+    background: #202c3a; font-size: .8rem; font-weight: 600; text-align: center; line-height: 1.18;
+  }
+  .swatch { position: relative; isolation: isolate; width: 1.7rem; height: 1.7rem; border-radius: 50%; background: var(--swatch); border: 1px solid #9aa4b1; overflow: hidden; }
+  .heather .swatch::after { content: ''; position: absolute; inset: 0; background: var(--heather-texture) center / 45px; mix-blend-mode: soft-light; opacity: .9; }
+  .choice {
+    display: flex; align-items: center; gap: .6rem; min-height: 2.75rem; padding: .45rem .65rem;
+    border: 1px solid #435165; border-radius: .55rem; background: #202c3a;
+    font-size: .9rem; cursor: pointer;
+  }
+  .choice + .choice { margin-top: .35rem; }
+  .choice input { flex: none; width: 1rem; height: 1rem; margin: 0; accent-color: #f9864d; }
+  :is(.color-option, .choice):hover { border-color: #99a5b2; background: #293748; }
+  :is(.color-option, .choice):has(input:checked) { border-color: #f9864d; background: #382d2b; }
+  label:has(input:focus-visible), button:focus-visible, summary:focus-visible { outline: 2px solid #70abec; outline-offset: 2px; }
+  .logo-version { margin-top: .75rem; font-size: .875rem; color: #e1e7ef; }
+  .logo-version summary { display: list-item; cursor: pointer; padding: .42rem 0; font-weight: 650; }
+  .colorway-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem; margin-top: .25rem; }
+  .colorway-choices .choice { margin-top: 0; padding-inline: .5rem; font-size: .825rem; }
+  .preview { position: sticky; top: 1rem; grid-column: 1; grid-row: 1; background: #f1eee9; color: #182530; overflow: hidden; scroll-margin-top: 1rem; }
+  .preview-heading {
+    display: flex; justify-content: space-between; align-items: center; gap: .75rem;
+    min-height: 4.15rem; padding: .8rem 1.15rem;
+    background: #faf8f4; border-bottom: 1px solid #dad4cd;
+  }
+  .preview-heading h2 { font-size: 1.25rem; line-height: 1.2; letter-spacing: -.025em; }
+  .selection { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem .55rem; font-size: .875rem; font-weight: 650; }
+  #selected-fabric { border: 1px solid #c5bfb7; border-radius: 2rem; padding: .12rem .55rem; font-size: .8rem; }
+  .preview-tools {
+    display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between;
+    gap: .6rem 1rem; padding: .65rem 1.15rem .85rem; border-bottom: 1px solid #dad4cd; font-size: .875rem;
+  }
+  .view-choice legend { padding-bottom: .25rem; font-size: .8rem; }
+  .preview:is([data-step="chest"], [data-step="back"]) .preview-tools { justify-content: flex-end; }
+  .segments { display: flex; gap: .25rem; }
+  .segments span, .zoom-control button {
+    display: grid; place-items: center; min-height: 2.5rem;
+    padding: .3rem .7rem; border: 1px solid #b5b2ad; border-radius: .4rem;
+    background: #faf8f4; font-weight: 650; white-space: nowrap;
+  }
+  .segments input:checked + span { color: #fff; background: #203343; border-color: #203343; }
+  .zoom-control { display: flex; align-items: center; gap: .45rem; }
+  .zoom-control label { font-weight: 650; }
+  .zoom-control input { width: clamp(4.25rem, 16vw, 8rem); accent-color: #203343; }
+  .zoom-control output { min-width: 2.65rem; font-variant-numeric: tabular-nums; text-align: right; }
+  .zoom-control button { cursor: pointer; color: inherit; font: inherit; }
+  .zoom-control button:disabled { cursor: default; opacity: .55; }
+  .views { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: clamp(.5rem, 2.1vw, 1.5rem); gap: clamp(.2rem, 1vw, .8rem); }
+  .views:not([data-view="both"]) { grid-template-columns: minmax(0, 1fr); }
+  .views:not([data-view="both"]) figure { width: min(100%, 37rem); justify-self: center; }
+  figure { min-width: 0; }
+  figcaption { text-align: center; font-size: .875rem; font-weight: 700; margin-top: .45rem; }
+  .garment-frame { overflow: hidden; }
+  .garment { width: 100%; position: relative; isolation: isolate; transform: scale(var(--zoom, 1)); }
+  .garment.front { transform-origin: 62% 29%; }
+  .garment.back { transform-origin: 50% 37%; }
+  .blank { display: block; width: 100%; height: auto; }
+  .tint, .fabric-texture { position: absolute; inset: 0; mask: var(--garment) center / 100% 100% no-repeat; pointer-events: none; }
+  .tint { background: var(--shirt-color); mix-blend-mode: multiply; }
+  .fabric-texture { display: none; }
+  .preview[data-fabric="Heather"] .fabric-texture {
+    display: block;
+    background: var(--heather-texture) center / clamp(85px, 15vw, 175px);
+    mix-blend-mode: soft-light; opacity: .62;
+  }
+  .art { position: absolute; height: auto; }
+  .chest-art { width: 21%; top: 26%; left: 52.5%; }
+  .back-art { width: 43%; top: 19%; left: 28.5%; }
+  @media (max-width: 900px) {
+    .studio { grid-template-columns: 1fr; }
+    .preview { position: static; grid-column: 1; }
+    form { grid-column: 1; grid-row: 2; }
+  }
+  @media (max-width: 510px) {
+    .masthead { display: grid; gap: .8rem; }
+    .design-choices label { flex: 1; }
+    form { padding: .85rem; gap: .85rem; }
+    .preview-heading, .preview-tools { padding-inline: .8rem; }
+  }
+  @media (max-width: 365px) {
+    .colors { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .step-choices span { padding-inline: .25rem; }
+  }
+</style>
