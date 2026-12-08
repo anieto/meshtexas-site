@@ -403,7 +403,7 @@ nav.site-nav {
   mask-composite: intersect;
 }
 .mesh-offset-how {
-  background: linear-gradient(180deg, var(--bg), var(--bg-2));
+  background: var(--bg-2);
 }
 .mesh-offset-how::before {
   background-position: left -180px top -210px;
@@ -618,7 +618,7 @@ nav.site-nav {
   text-decoration: underline;
 }
 .observer-feature {
-  background: var(--bg-2);
+  background: var(--bg);
 }
 .observer-grid {
   display: grid;
