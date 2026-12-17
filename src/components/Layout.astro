@@ -16,14 +16,14 @@ interface Props {
   image?: string;
 }
 
-const socialPreview = "/images/social/meshtexas-preview-v1.png";
+const socialPreview = "/images/social/meshtexas-preview-v2.png";
 const {
   title,
   description,
   image = socialPreview,
 } = Astro.props;
 const ogImage = new URL(image, preview ? "https://new.meshtexas.org" : Astro.site);
-const squareOgImage = new URL("/images/social/meshtexas-preview-square-v1.png", preview ? "https://new.meshtexas.org" : Astro.site);
+const squareOgImage = new URL("/images/social/meshtexas-preview-square-v2.png", preview ? "https://new.meshtexas.org" : Astro.site);
 ---
 
 <!doctype html>
@@ -49,13 +49,13 @@ const squareOgImage = new URL("/images/social/meshtexas-preview-square-v1.png", 
       <meta property="og:image:type" content="image/png" />
       <meta property="og:image:width" content="1200" />
       <meta property="og:image:height" content="630" />
-      <meta property="og:image:alt" content="MeshTexas Lone Star logo on a light background" />
-      <meta name="twitter:image:alt" content="MeshTexas Lone Star logo on a light background" />
+      <meta property="og:image:alt" content="MeshTexas Lone Star logo on a navy background" />
+      <meta name="twitter:image:alt" content="MeshTexas Lone Star logo on a navy background" />
       <meta property="og:image" content={squareOgImage} />
       <meta property="og:image:type" content="image/png" />
       <meta property="og:image:width" content="1200" />
       <meta property="og:image:height" content="1200" />
-      <meta property="og:image:alt" content="MeshTexas stacked logo on a light background" />
+      <meta property="og:image:alt" content="MeshTexas stacked logo on a navy background" />
     </>}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content={ogImage} />
