@@ -9,7 +9,7 @@ import Layout from '../components/Layout.astro';
   <div class="page-intro">
     <div class="container-narrow">
       <h1>Privacy &amp; Data Retention</h1>
-      <p class="hero-sub">What we collect, how long we keep it, who can see it, and how to get it deleted. Last updated December 7, 2026.</p>
+      <p class="hero-sub">What we collect, how long we keep it, who can see it, and how to get it deleted. Last updated December 20, 2026.</p>
     </div>
   </div>
 
@@ -64,7 +64,7 @@ import Layout from '../components/Layout.astro';
       <p>The analyzer's API is public, and other maps and apps sometimes build on it. We welcome that, but we ask them to keep the same promises we make here:</p>
       <ul>
         <li><strong>Retention:</strong> keep nothing from us longer than our 7 days, unless they've asked us first.</li>
-        <li><strong>Hidden nodes:</strong> honor nodes hidden with 🚫 and removal requests, so a node removed here doesn't live on elsewhere.</li>
+        <li><strong>Hidden nodes:</strong> honor nodes hidden with 🚫 and listings we've removed, so a node hidden or removed here doesn't live on elsewhere.</li>
         <li><strong>Message text:</strong> don't republish channel messages.</li>
         <li><strong>Attribution:</strong> credit MeshTexas and its observer operators.</li>
         <li><strong>Contact:</strong> identify themselves and let us know they're pulling data.</li>
@@ -76,13 +76,13 @@ import Layout from '../components/Layout.astro';
 
       <h2>Deleting your data</h2>
       <p>Email <a href="mailto:info@meshtexas.org">info@meshtexas.org</a> and we'll delete your analyzer account, article comments, or host details.</p>
-      <p>Nodes are different. We can't delete a node in any lasting way, because it reappears the next time it's heard. What you can do:</p>
+      <p>Nodes are different. We can't delete or block a node in any lasting way, because it reappears the next time it's heard. What you can do:</p>
       <ul>
         <li><strong>Stop sharing your location.</strong> Turn off location in your node's advert settings. This protects you on every map, not just ours.</li>
-        <li><strong>Hide your node yourself.</strong> Start its name with 🚫 and send an advert. Our analyzer and live map, and many other MeshCore maps, will stop showing it.</li>
-        <li><strong>Ask us to hide it.</strong> Email us its name or public key and we'll hide it from the analyzer. This stays in place even when it's heard again.</li>
+        <li><strong>Hide your node.</strong> Start its name with 🚫 and send an advert. Our analyzer and live map hide it automatically, and so do many other MeshCore maps. It stays hidden as long as its name starts with 🚫. This is the only way to hide a node from our maps, and only the node's owner can do it.</li>
+        <li><strong>Remove an old listing.</strong> If a node is off the air for good, email us its name or public key and we'll remove its inactive listing.</li>
       </ul>
-      <p>Hiding a node only removes it from our displays. Its packets are still received, stored, and deleted after 7 days like everything else, and other people's maps and observers can still hear it.</p>
+      <p>Hiding a node only removes it from our analyzer and live map. Its packets are still received, stored, and deleted after 7 days like everything else, and other people's maps and observers can still hear it.</p>
 
       <h2>Changes</h2>
       <p>If we change what we collect or how long we keep it, we'll update this page and post about it in <a href="https://meshtexas.org/articles/">Articles</a>.</p>
