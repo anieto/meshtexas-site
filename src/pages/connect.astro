@@ -2,6 +2,8 @@
 import Layout from '../components/Layout.astro';
 import Callout from '../components/Callout.astro';
 import {observerRegions} from '../data/observer-regions.mjs';
+import { recommendedSettings as rs } from "../data/recommended-settings.mjs";
+const radioCommand = `set radio ${rs.radio.frequencyMHz},${rs.radio.bandwidthKHz},${rs.radio.spreadingFactor},${rs.radio.codingRate}`;
 ---
 <Layout
   title="Connect — MeshTexas"
@@ -131,7 +133,7 @@ import {observerRegions} from '../data/observer-regions.mjs';
 set wifi.ssid YourWiFiNetwork
 set wifi.pwd YourWiFiPassword
 reboot</code></pre>
-              <p class="hint">Get the radio settings from your local community; there is no single statewide configuration. The CLI format is <code>set radio &lt;frequency_MHz&gt;,&lt;bandwidth_kHz&gt;,&lt;spreading_factor&gt;,&lt;coding_rate&gt;</code>. Replace the Wi-Fi/name examples with your own values; do not add quotes around Wi-Fi values.</p>
+              <p class="hint">Most Texas radios use the <a href="/settings">recommended Texas settings</a> (<code>{radioCommand}</code>); check with your local community if yours differs. The CLI format is <code>set radio &lt;frequency_MHz&gt;,&lt;bandwidth_kHz&gt;,&lt;spreading_factor&gt;,&lt;coding_rate&gt;</code>. Replace the Wi-Fi/name examples with your own values; do not add quotes around Wi-Fi values.</p>
             </li>
             <li>
               <strong>Set your region</strong> using your chosen reporting code. If you already report to another broker, leave this shared default unchanged and set the MeshTexas slot override instead:

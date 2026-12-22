@@ -1,0 +1,189 @@
+---
+import Layout from "../components/Layout.astro";
+import Callout from "../components/Callout.astro";
+import { site } from "../data/site";
+import { recommendedSettings as rs, pathHashMode } from "../data/recommended-settings.mjs";
+
+// Everything numeric on this page comes from recommended-settings.mjs, the same
+// file Lasso reads, so the page and the tool can't disagree.
+const { radio, pathHash, repeaterAdverts: adverts } = rs;
+const values = {
+  ...radio,
+  pathHashMode: pathHashMode(pathHash.bytes),
+  zeroHopMinutes: adverts.zeroHopMinutes,
+  floodHours: adverts.floodHours,
+};
+const commands = rs.repeaterCommands.map((line) =>
+  line.replace(/\{(\w+)\}/g, (_, key) => String(values[key as keyof typeof values])),
+);
+const zeroHopHours = adverts.zeroHopMinutes / 60;
+const updated = new Date(`${rs.updated}T12:00:00Z`).toLocaleDateString("en-US", {
+  month: "long", day: "numeric", year: "numeric", timeZone: "UTC",
+});
+---
+
+<Layout
+  title="Recommended MeshCore settings for Texas — MeshTexas"
+  description={`The radio settings most Texas MeshCore nodes use (${radio.frequencyMHz} MHz, ${radio.bandwidthKHz} kHz, SF${radio.spreadingFactor}, CR 4/${radio.codingRate}), a minimum setup checklist, and repeater settings.`}
+>
+  <div class="page-intro">
+    <div class="site-shell">
+      <p class="eyebrow">Recommended for Texas</p>
+      <h1>Texas MeshCore settings.</h1>
+      <p class="hero-sub">
+        The settings most radios in Texas already use, so a new node can talk to
+        its neighbors from day one, wherever you are in the state.
+      </p>
+    </div>
+  </div>
+  <section class="site-shell guide-layout">
+    <aside class="guide-nav" aria-label="On this page">
+      <h2>Settings</h2>
+      <a href="#minimum">Minimum setup</a>
+      <a href="#radio">Radio settings</a>
+      <a href="#channels">Channels and rooms</a>
+      <a href="#repeaters">Running a repeater</a>
+      <a href="#data">Use this data</a>
+    </aside>
+    <div class="guide-content">
+      <article id="minimum">
+        <h2>Minimum setup</h2>
+        <p>For a companion radio you pair with your phone:</p>
+        <ol>
+          <li>
+            Install MeshCore companion firmware with the
+            <a href="https://flasher.meshcore.io/" target="_blank" rel="noopener">official flasher</a>.
+            Attach the antenna before the radio powers on.
+          </li>
+          <li>
+            In the MeshCore app, enter the <a href="#radio">radio settings below</a> exactly.
+          </li>
+          <li>Give your node a name people will recognize.</li>
+          <li>
+            Add <code>#meshtexas</code> and your region's channels. The
+            <a href="/channels">channel list</a> has them all.
+          </li>
+          <li>
+            Say hello on Public or <code>#meshtexas</code>, then use
+            <a href="/node-check">Node Check</a> to see which observers heard you.
+          </li>
+        </ol>
+        <p>
+          New to MeshCore? <a href="/get-started">Get started</a> covers choosing a
+          radio and pairing it first.
+        </p>
+      </article>
+
+      <article id="radio">
+        <h2>Radio settings</h2>
+        <div class="table-scroll">
+          <table class="settings-table">
+            <tbody>
+              <tr><th scope="row">Frequency</th><td><code>{radio.frequencyMHz} MHz</code></td></tr>
+              <tr><th scope="row">Bandwidth</th><td><code>{radio.bandwidthKHz} kHz</code></td></tr>
+              <tr><th scope="row">Spreading factor</th><td><code>{radio.spreadingFactor}</code></td></tr>
+              <tr><th scope="row">Coding rate</th><td><code>4/{radio.codingRate}</code> (shown as CR{radio.codingRate} in some apps)</td></tr>
+              <tr><th scope="row">Transmit power</th><td><code>{radio.txPowerDbm} dBm</code>, or your radio's maximum if that's lower</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>{radio.why}</p>
+        <p>
+          A radio on a different frequency, bandwidth or spreading factor can't hear
+          the rest of the mesh at all, so check those three first if nothing shows up.
+        </p>
+      </article>
+
+      <article id="channels">
+        <h2>Channels and rooms</h2>
+        <p>
+          Public is built into every MeshCore radio. Hashtag channels like
+          <code>#meshtexas</code> are open channels anyone can join by name: the
+          name is the key, so it has to be typed exactly, in lowercase.
+          <code>#MeshTexas</code> would be a different, empty channel.
+        </p>
+        <p>
+          Room servers are shared message boards that keep posts for people who
+          were offline. You add one as a contact, then log in, with its guest
+          password if it has one.
+        </p>
+        <div class="action-row">
+          <a class="btn btn-primary" href="/channels">Browse channels and rooms</a>
+          <a href="/channels/suggest/">Suggest one</a>
+        </div>
+      </article>
+
+      <article id="repeaters">
+        <h2>Running a repeater</h2>
+        <p>
+          Use the same radio settings, plus {pathHash.bytes}-byte path hashes and
+          adverts every {zeroHopHours} hours to neighbors (zero-hop) and every
+          {adverts.floodHours} hours across the mesh (flood).
+        </p>
+        <ul>
+          <li>{pathHash.why}</li>
+          <li>{adverts.why}</li>
+        </ul>
+        <p>Over the USB command line, that's:</p>
+        <pre><code>{commands.join("\n")}{"\n"}reboot</code></pre>
+        <p class="hint">
+          The radio change takes effect after the reboot. The firmware accepts
+          zero-hop intervals of {rs.limits.zeroHopMinutes[0]}–{rs.limits.zeroHopMinutes[1]}
+          minutes and flood intervals of {rs.limits.floodHours[0]}–{rs.limits.floodHours[1]} hours.
+        </p>
+        <Callout variant="region-note" icon="!" heading="Back up the key first">
+          <p>
+            Before changing anything, run <code>get prv.key</code> and save the key
+            somewhere safe. It's your repeater's identity, and it lets you restore
+            it if a setting goes wrong.
+          </p>
+        </Callout>
+        <p>
+          Height matters most. Put repeaters outdoors and up high, keep coax runs
+          short, and avoid placing two repeaters close together: they relay the same
+          packet at the same moment and collide.
+        </p>
+        <div class="inline-notes">
+          <a href="/host-a-node">Host a node</a>
+          <a href="/observers">Add an observer</a>
+          <a href={site.discord} target="_blank" rel="noopener">Ask in Discord</a>
+        </div>
+      </article>
+
+      <article id="data">
+        <h2>Use this data</h2>
+        <p>
+          These settings are published as
+          <a href="/data/recommended-settings.json">recommended-settings.json</a>
+          for apps and other community sites. Last updated {updated}. See
+          <a href="/data">data use</a> for how to credit it.
+        </p>
+      </article>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .table-scroll { overflow-x: auto; }
+  .settings-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-block: 8px 20px;
+    font-size: 0.9375rem;
+  }
+  .settings-table th,
+  .settings-table td {
+    text-align: left;
+    vertical-align: top;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .settings-table th {
+    width: 38%;
+    background: var(--bg-2);
+    font-weight: 600;
+  }
+  .guide-content ol { padding-left: 1.4rem; }
+  .guide-content ol li { margin-bottom: 0.5rem; color: var(--text-muted); }
+  .guide-content ol li code { color: var(--text); }
+</style>

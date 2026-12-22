@@ -1,0 +1,274 @@
+---
+import Layout from "../../components/Layout.astro";
+import { observerRegions } from "../../data/observer-regions.mjs";
+
+// The list itself comes from /api/directory (D1), rendered in the browser, so
+// an approved suggestion shows up without a site rebuild.
+const regions = [...observerRegions].sort((a, b) => a.name.localeCompare(b.name));
+---
+
+<Layout
+  title="Texas MeshCore channels and rooms — MeshTexas"
+  description="Statewide and regional hashtag channels and room servers for MeshCore in Texas, with the exact names to type and how to join."
+>
+  <div class="page-intro">
+    <div class="site-shell">
+      <p class="eyebrow">Channels and rooms</p>
+      <h1>Find people to talk to.</h1>
+      <p class="hero-sub">
+        Hashtag channels and room servers in use around Texas. Add the statewide
+        ones and your region's, or browse the rest of the state.
+      </p>
+      <div class="action-row">
+        <a class="btn btn-primary" href="/channels/suggest/" id="ch-suggest">Suggest a channel or room</a>
+        <a href="#how">How channels and rooms work</a>
+      </div>
+    </div>
+  </div>
+
+  <section class="site-shell directory-section">
+    <div class="directory-toolbar" id="ch-toolbar">
+      <div>
+        <label for="ch-region">Your region</label>
+        <select id="ch-region">
+          <option value="">Choose your region</option>
+          {regions.map((r) => <option value={r.code}>{r.name} ({r.code})</option>)}
+        </select>
+      </div>
+      <div>
+        <label for="ch-search">Search</label>
+        <input type="search" id="ch-search" placeholder="Try weather, bot, or Austin" aria-controls="ch-results" />
+      </div>
+      <p class="small-note">
+        Type channel names exactly as shown, in lowercase.
+        <code>#MeshTexas</code> and <code>#meshtexas</code> are different channels.
+      </p>
+    </div>
+    <p id="ch-count" role="status" class="small-note"></p>
+    <div id="ch-results"><p class="small-note">Loading channels and rooms…</p></div>
+    <noscript>
+      <p>
+        This list needs JavaScript. The same data is available as
+        <a href="/api/directory">JSON</a>.
+      </p>
+    </noscript>
+
+    <div class="directory-region ch-how" id="how">
+      <div class="directory-region-title"><h2>How channels and rooms work</h2></div>
+      <article class="directory-group">
+        <div>
+          <h3>Hashtag channels</h3>
+          <p>
+            In the MeshCore app, add a channel and choose a hashtag (public)
+            channel, then type its name. The name is the key, so everyone who types
+            the same name ends up in the same channel. They're readable by anyone
+            who knows the name, so don't share anything private there.
+          </p>
+        </div>
+      </article>
+      <article class="directory-group">
+        <div>
+          <h3>Room servers</h3>
+          <p>
+            A room is a shared message board that keeps posts for people who were
+            offline. Use "Add in the MeshCore app" on a phone, or add the room as a
+            contact by its key, then log in with the guest password shown, if any.
+          </p>
+        </div>
+      </article>
+      <article class="directory-group">
+        <div>
+          <h3>Something missing or out of date?</h3>
+          <p>
+            <a href="/channels/suggest/">Suggest a channel or room</a>, or use
+            "Suggest a correction" on any entry. An admin reviews every suggestion.
+            See also the <a href="/settings">recommended radio settings</a>.
+          </p>
+        </div>
+      </article>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  type Channel = { id: number; name: string; description: string };
+  type Room = { id: number; name: string; description: string; publicKey: string;
+    guestPassword: string | null; addLink: string };
+  type Region = { code: string; name: string; channels: Channel[]; rooms: Room[] };
+
+  const STORAGE_KEY = 'meshtexas.region';
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const results = $('ch-results');
+  const search = $<HTMLInputElement>('ch-search');
+  const regionSelect = $<HTMLSelectElement>('ch-region');
+  const countEl = $('ch-count');
+  let regions: Region[] = [];
+
+  function el(tag: string, attrs: Record<string, string> = {}, ...kids: (Node | string)[]) {
+    const node = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+    node.append(...kids);
+    return node;
+  }
+
+  function copyButton(text: string, label: string) {
+    const b = el('button', { type: 'button', class: 'btn btn-secondary btn-small' }, label);
+    b.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(text);
+        b.textContent = 'Copied';
+      } catch {
+        b.textContent = 'Copy failed';
+      }
+      setTimeout(() => (b.textContent = label), 1500);
+    });
+    return b;
+  }
+
+  const fix = (id: number) =>
+    el('a', { class: 'small-note', href: `/channels/suggest/?action=edit&entry=${id}` }, 'Suggest a correction');
+
+  function channelCard(c: Channel) {
+    return el('article', { class: 'directory-group', 'data-search': `${c.name} ${c.description}`.toLowerCase() },
+      el('div', {}, el('h3', {}, el('code', {}, c.name)), el('p', {}, c.description), fix(c.id)),
+      el('div', { class: 'group-links' }, copyButton(c.name, 'Copy name')));
+  }
+
+  function roomCard(r: Room) {
+    const info = el('div', {}, el('h3', {}, r.name), el('p', {}, r.description));
+    info.append(el('p', { class: 'group-area' }, 'Room server · ',
+      r.guestPassword ? el('span', {}, 'guest password ', el('code', {}, r.guestPassword)) : 'open, no password'));
+    info.append(el('p', { class: 'small-note ch-key' }, 'Key ', el('code', {}, r.publicKey)), fix(r.id));
+    const links = el('div', { class: 'group-links' },
+      el('a', { class: 'btn btn-secondary btn-small', href: r.addLink }, 'Add in the MeshCore app'),
+      copyButton(r.publicKey, 'Copy key'));
+    if (r.guestPassword) links.append(copyButton(r.guestPassword, 'Copy password'));
+    return el('article', { class: 'directory-group', 'data-search': `${r.name} ${r.description} room`.toLowerCase() },
+      info, links);
+  }
+
+  function regionBlock(region: Region, open: boolean, mine: boolean) {
+    const count = region.channels.length + region.rooms.length;
+    const title = el('div', { class: 'directory-region-title' },
+      el('span', { class: 'region-abbr' }, region.code === 'TX' ? 'TX' : region.code),
+      el('h2', {}, region.code === 'TX' ? 'Statewide' : region.name + (mine ? ' (your region)' : '')),
+      el('span', { class: 'small-note' }, `${count} listed`));
+    const body = [...region.channels.map(channelCard), ...region.rooms.map(roomCard)];
+    if (open) {
+      return el('div', { class: 'directory-region', id: region.code.toLowerCase(),
+        'data-region': region.code, 'data-search': `${region.name} ${region.code}`.toLowerCase() }, title, ...body);
+    }
+    const summary = el('summary', {}, title);
+    return el('details', { class: 'directory-region ch-collapsed', id: region.code.toLowerCase(),
+      'data-region': region.code, 'data-search': `${region.name} ${region.code}`.toLowerCase() }, summary, ...body);
+  }
+
+  function render() {
+    const mine = regionSelect.value;
+    const statewide = regions.find((r) => r.code === 'TX');
+    const own = regions.find((r) => r.code === mine);
+    const others = regions.filter((r) => r.code !== 'TX' && r.code !== mine);
+    const blocks: Node[] = [];
+    if (statewide) blocks.push(regionBlock(statewide, true, false));
+    if (mine && own) blocks.push(regionBlock(own, true, true));
+    if (mine && !own) {
+      const name = regionSelect.selectedOptions[0].textContent;
+      blocks.push(el('div', { class: 'directory-region' },
+        el('div', { class: 'directory-region-title' }, el('h2', {}, `${name} (your region)`)),
+        el('article', { class: 'directory-group' }, el('div', {},
+          el('p', {}, 'Nothing is listed for your region yet. Know a channel or room people use there? ',
+            el('a', { href: `/channels/suggest/?region=${mine}` }, 'Suggest it'), '.')))));
+    }
+    if (others.length) {
+      blocks.push(el('h2', { class: 'ch-others' }, mine ? 'Other regions' : 'Regions'));
+      blocks.push(...others.map((r) => regionBlock(r, false, false)));
+    }
+    results.replaceChildren(...blocks);
+    $<HTMLAnchorElement>('ch-suggest').href = mine ? `/channels/suggest/?region=${mine}` : '/channels/suggest/';
+    applySearch();
+  }
+
+  function applySearch() {
+    const q = search.value.trim().toLowerCase();
+    let shown = 0;
+    results.querySelectorAll<HTMLElement>('[data-region]').forEach((block) => {
+      const regionHit = !q || block.dataset.search!.includes(q);
+      let any = false;
+      block.querySelectorAll<HTMLElement>('article.directory-group').forEach((card) => {
+        const hit = regionHit || card.dataset.search!.includes(q);
+        card.hidden = !hit;
+        if (hit) { any = true; shown++; }
+      });
+      block.hidden = !any;
+      if (block instanceof HTMLDetailsElement) block.open = !!q && any;
+    });
+    const others = results.querySelector<HTMLElement>('.ch-others');
+    if (others) others.hidden = ![...results.querySelectorAll<HTMLElement>('details[data-region]')].some((d) => !d.hidden);
+    const total = regions.reduce((n, r) => n + r.channels.length + r.rooms.length, 0);
+    countEl.textContent = q ? `${shown} of ${total} match` : `${total} channels and rooms listed`;
+  }
+
+  function initialRegion() {
+    const fromUrl = new URLSearchParams(location.search).get('region')?.toUpperCase();
+    let saved = '';
+    try { saved = localStorage.getItem(STORAGE_KEY) || ''; } catch {}
+    for (const code of [fromUrl, saved]) {
+      if (code && regionSelect.querySelector(`option[value="${CSS.escape(code)}"]`)) return code;
+    }
+    return '';
+  }
+
+  regionSelect.value = initialRegion();
+  regionSelect.addEventListener('change', () => {
+    try {
+      if (regionSelect.value) localStorage.setItem(STORAGE_KEY, regionSelect.value);
+      else localStorage.removeItem(STORAGE_KEY);
+    } catch {}
+    render();
+  });
+  search.addEventListener('input', applySearch);
+
+  fetch('/api/directory')
+    .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
+    .then((data) => { regions = data.regions; render(); })
+    .catch(() => {
+      results.replaceChildren(el('p', {}, 'Couldn\u2019t load the list. Try reloading the page.'));
+    });
+</script>
+
+<style is:global>
+  /* Rendered by the script above, so these can't be scoped. */
+  #ch-results .directory-group h3 code { font-size: 1em; }
+  #ch-results .ch-key code { word-break: break-all; }
+  #ch-results .ch-others { margin: 36px 0 12px; font-size: 1.2rem; }
+  #ch-results details.ch-collapsed > summary { list-style: none; cursor: pointer; }
+  #ch-results details.ch-collapsed > summary::-webkit-details-marker { display: none; }
+  #ch-results details.ch-collapsed > summary .directory-region-title h2::after {
+    content: ' \25B8'; color: var(--text-muted);
+  }
+  #ch-results details.ch-collapsed[open] > summary .directory-region-title h2::after { content: ' \25BE'; }
+  #ch-results .directory-region-title .small-note { margin: 0 0 0 auto; }
+  .ch-how { margin-top: 48px; }
+  #ch-toolbar { flex-wrap: wrap; gap: 16px 24px; }
+  #ch-toolbar > div { width: auto; flex: 1 1 260px; }
+  #ch-toolbar > p { flex: 1 1 100%; margin: 0; }
+  #ch-region {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    padding: 13px 40px 13px 16px;
+    font-size: 1rem;
+    font-family: inherit;
+    appearance: none;
+    -webkit-appearance: none;
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(45deg, transparent 50%, var(--text-muted) 50%),
+      linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
+    background-position: calc(100% - 20px) 50%, calc(100% - 15px) 50%;
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
+  }
+  #ch-region:focus { outline: none; border-color: var(--accent); }
+</style>
