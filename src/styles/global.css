@@ -1396,6 +1396,24 @@ footer a:hover { color: var(--text); }
 
 .host-inquiry-form textarea { resize: vertical; }
 
+/* Our own select arrow: the native one sits against the edge with this padding.
+   Two gradients draw a chevron in the theme's muted text colour. */
+.registry-submit select,
+.delete-request-panel select,
+.host-asset-form select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 40px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--text-muted) 50%),
+    linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
+  background-position:
+    calc(100% - 20px) 50%,
+    calc(100% - 15px) 50%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+}
+
 .registry-search input { flex: 1; }
 
 .registry-search input:focus,
