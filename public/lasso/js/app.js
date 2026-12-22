@@ -184,9 +184,10 @@ function applyBoardFilter() {
     if (hit) shown += 1;
   }
   const count = $('#board-filter-count');
-  if (!q) count.textContent = `${total} boards. Type to narrow the list.`;
+  if (!q) count.textContent = `${total} boards. Type to search, or pick from the list below.`;
   else if (shown === 0) count.textContent = `Nothing matches "${$('#board-filter').value.trim()}".`;
-  else count.textContent = shown === 1 ? '1 board matches.' : `${shown} boards match.`;
+  else count.textContent = shown === 1 ? '1 board matches. Click it or press Enter.' : `${shown} boards match. Click one, or press Enter for the first.`;
+  renderBoardMatches(q);
 
   // If the selection was filtered away, fall to the first visible one.
   const current = [...select.options].find((o) => o.value === chosen);
@@ -194,6 +195,43 @@ function applyBoardFilter() {
     const first = [...select.options].find((o) => o.value && !o.hidden);
     if (first) { select.value = first.value; onRadioChoiceChanged(); }
   }
+}
+
+const MAX_MATCHES = 8;
+
+/** The clickable matches under the search box; the select stays the source of truth. */
+function renderBoardMatches(q) {
+  const list = $('#board-matches');
+  if (!list) return;
+  const select = $('#board');
+  const hits = q ? [...select.options].filter((o) => o.value && !o.hidden) : [];
+  list.replaceChildren(...hits.slice(0, MAX_MATCHES).map((opt) => {
+    const li = document.createElement('li');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.board = opt.value;
+    const maker = opt.parentElement?.label;
+    button.append(Object.assign(document.createElement('strong'), { textContent: opt.textContent }));
+    if (maker) button.append(' ', Object.assign(document.createElement('span'), { className: 'muted', textContent: maker }));
+    if (opt.value === select.value) button.setAttribute('aria-current', 'true');
+    li.append(button);
+    return li;
+  }));
+  if (hits.length > MAX_MATCHES) {
+    const li = document.createElement('li');
+    li.className = 'muted';
+    li.textContent = `${hits.length - MAX_MATCHES} more in the list below.`;
+    list.append(li);
+  }
+  list.hidden = hits.length === 0;
+}
+
+function pickBoard(id) {
+  const select = $('#board');
+  if (!id || select.value === id) { renderBoardMatches($('#board-filter').value.trim().toLowerCase()); return; }
+  select.value = id;
+  onRadioChoiceChanged();
+  renderBoardMatches($('#board-filter').value.trim().toLowerCase());
 }
 
 function renderBoards() {
@@ -1140,6 +1178,17 @@ renderOfficialCard();
 
 $('#board').addEventListener('change', onRadioChoiceChanged);
 $('#board-filter').addEventListener('input', applyBoardFilter);
+$('#board-filter').addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  const first = $('#board-matches')?.querySelector('button[data-board]');
+  if (first) pickBoard(first.dataset.board);
+});
+$('#board-matches')?.addEventListener('click', (e) => {
+  const button = e.target.closest('button[data-board]');
+  if (button) pickBoard(button.dataset.board);
+});
+$('#board').addEventListener('change', () => renderBoardMatches($('#board-filter').value.trim().toLowerCase()));
 $$('input[name="role"], input[name="install"]').forEach((el) => el.addEventListener('change', onRadioChoiceChanged));
 $('#version').addEventListener('change', () => {
   state.release = state.releases.find((r) => r.tag === $('#version').value) ?? null;
