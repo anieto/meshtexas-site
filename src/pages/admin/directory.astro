@@ -30,6 +30,7 @@ const regions = [...observerRegions].sort((a, b) => a.name.localeCompare(b.name)
         <details class="hint-collapsible" id="dir-form-details">
           <summary id="dir-form-summary">Add an entry</summary>
           <div class="hint-body">
+            <div class="host-asset-form">
             <form id="dir-form" class="dir-form">
               <input type="hidden" name="id">
               <div class="form-grid">
@@ -86,6 +87,7 @@ const regions = [...observerRegions].sort((a, b) => a.name.localeCompare(b.name)
                 <button type="button" class="btn btn-secondary" id="dir-form-cancel" hidden>Cancel edit</button>
               </div>
             </form>
+            </div>
           </div>
         </details>
 
@@ -359,7 +361,9 @@ const regions = [...observerRegions].sort((a, b) => a.name.localeCompare(b.name)
 <style>
   .dir-heading { margin: 2rem 0 0.75rem; font-size: 1.15rem; }
   .dir-heading:first-of-type { margin-top: 0.5rem; }
+  #dir-form-details { margin-bottom: 24px; }
   .dir-form .form-grid { margin-bottom: 0.75rem; }
+  .dir-form > .form-row { margin-bottom: 0.75rem; }
   .dir-sub { color: var(--text-muted); font-size: 0.8rem; white-space: normal; max-width: 42ch; }
   .dir-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
   .dir-flag {
