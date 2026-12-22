@@ -1398,6 +1398,7 @@ footer a:hover { color: var(--text); }
 
 /* Our own select arrow: the native one sits against the edge with this padding.
    Two gradients draw a chevron in the theme's muted text colour. */
+.registry-toolbar select,
 .registry-submit select,
 .delete-request-panel select,
 .host-asset-form select {
