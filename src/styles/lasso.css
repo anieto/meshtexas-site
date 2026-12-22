@@ -229,10 +229,17 @@
 #lasso .start-eyebrow { font-size: 0.75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
 #lasso .start-choice strong { font-size: 1.25rem; line-height: 1.25; }
 #lasso .start-choice small { color: var(--text-muted); font-size: 0.9375rem; line-height: 1.45; }
-#lasso .start-steps { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+#lasso .start-steps { display: flex; flex-wrap: wrap; align-items: center; row-gap: 6px; margin-top: 8px; }
 #lasso .start-steps span {
-  font-size: 0.75rem; font-weight: 600; padding: 3px 8px; border-radius: 999px;
+  display: inline-flex; align-items: center; white-space: nowrap;
+  font-size: 0.6875rem; font-weight: 600; padding: 2px 7px; border-radius: 999px;
   background: var(--bg-2); border: 1px solid var(--border); color: var(--text-muted);
+}
+/* An arrow after every tag but the last, attached to the tag so a wrapped
+   row ends on an arrow and the next row reads as the continuation. */
+#lasso .start-steps span:not(:last-child) { margin-right: 18px; position: relative; }
+#lasso .start-steps span:not(:last-child)::after {
+  content: "\2192"; position: absolute; right: -14px; color: var(--text-muted); font-weight: 400;
 }
 #lasso .start-go { margin-top: auto; padding-top: 12px; font-weight: 700; font-size: 0.875rem; color: var(--button-blue); }
 #lasso .start-tip {
