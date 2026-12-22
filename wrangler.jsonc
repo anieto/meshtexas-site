@@ -20,6 +20,11 @@
       "bucket_name": "meshtexas-host-assets"
     }
   ],
+  // Lasso's board and release lists, written hourly by workers/lasso-refresh.
+  // Public data, so production and previews share one namespace.
+  "kv_namespaces": [
+    { "binding": "LASSO_STORE", "id": "be10bb0bebd4422a9df1c6f4a035d306" }
+  ],
   "env": {
     // Branch previews (new.meshtexas.org and *.meshtexas-site.pages.dev) never
     // touch production records: they get their own empty database and bucket.
@@ -40,6 +45,9 @@
           "binding": "HOST_ASSETS_BUCKET",
           "bucket_name": "meshtexas-host-assets-preview"
         }
+      ],
+      "kv_namespaces": [
+        { "binding": "LASSO_STORE", "id": "be10bb0bebd4422a9df1c6f4a035d306" }
       ]
     }
   }

@@ -7,7 +7,6 @@
   "workers_dev": false,
   "triggers": { "crons": ["17 * * * *"] },
   "kv_namespaces": [
-    // TODO: id of the "meshtexas-lasso" namespace once it exists.
-    { "binding": "LASSO_STORE", "id": "REPLACE_WITH_NAMESPACE_ID" }
+    { "binding": "LASSO_STORE", "id": "be10bb0bebd4422a9df1c6f4a035d306" }
   ]
 }
