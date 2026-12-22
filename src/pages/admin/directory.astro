@@ -1,0 +1,373 @@
+---
+import Layout from '../../components/Layout.astro';
+import { observerRegions } from '../../data/observer-regions.mjs';
+
+const regions = [...observerRegions].sort((a, b) => a.name.localeCompare(b.name));
+---
+<Layout
+  title="Channel & Room Directory — Admin — MeshTexas"
+  description="Admin review of the channels and room servers listed on meshtexas.org and used by Lasso."
+>
+  <div data-pagefind-ignore="all">
+    <div class="page-intro">
+      <div class="container-narrow admin-intro-row">
+        <div>
+          <h1>Channel &amp; Room Directory</h1>
+          <p class="hero-sub">The channels and room servers listed on /channels and offered by Lasso. Hidden entries stay here but aren't published.</p>
+        </div>
+        <a class="btn btn-secondary" href="/cdn-cgi/access/logout">Sign out</a>
+      </div>
+    </div>
+
+    <section class="about-section">
+      <div class="container">
+        <p class="registry-form-status" id="dir-load-status" role="status"></p>
+
+        <h2 class="dir-heading">Suggestions waiting for review</h2>
+        <div id="dir-suggestions"><p class="hint">Loading…</p></div>
+
+        <h2 class="dir-heading">Directory</h2>
+        <details class="hint-collapsible" id="dir-form-details">
+          <summary id="dir-form-summary">Add an entry</summary>
+          <div class="hint-body">
+            <form id="dir-form" class="dir-form">
+              <input type="hidden" name="id">
+              <div class="form-grid">
+                <div class="form-row">
+                  <label for="dir-kind">Type</label>
+                  <select id="dir-kind" name="kind">
+                    <option value="channel">Hashtag channel</option>
+                    <option value="room">Room server</option>
+                  </select>
+                </div>
+                <div class="form-row">
+                  <label for="dir-region">Region</label>
+                  <select id="dir-region" name="region" required>
+                    <option value="TX">Statewide</option>
+                    {regions.map((r) => <option value={r.code}>{r.name} ({r.code})</option>)}
+                  </select>
+                </div>
+                <div class="form-row">
+                  <label for="dir-name">Name</label>
+                  <input type="text" id="dir-name" name="name" required maxlength="31" autocomplete="off" placeholder="#satmesh">
+                </div>
+                <div class="form-row">
+                  <label for="dir-status">Status</label>
+                  <select id="dir-status" name="status">
+                    <option value="listed">Listed</option>
+                    <option value="hidden">Hidden</option>
+                  </select>
+                </div>
+                <div class="form-row" data-room-only hidden>
+                  <label for="dir-key">Public key</label>
+                  <input type="text" id="dir-key" name="publicKey" maxlength="64" autocomplete="off" spellcheck="false" placeholder="64 hex characters">
+                </div>
+                <div class="form-row" data-room-only hidden>
+                  <label for="dir-password">Guest password (only if the owner agreed to publish it)</label>
+                  <input type="text" id="dir-password" name="guestPassword" maxlength="15" autocomplete="off" placeholder="Leave empty for an open room">
+                </div>
+                <div class="form-row">
+                  <label for="dir-order">Order within its region</label>
+                  <input type="number" id="dir-order" name="sortOrder" value="0" step="10">
+                </div>
+              </div>
+              <div class="form-row">
+                <label for="dir-description">Description</label>
+                <input type="text" id="dir-description" name="description" maxlength="200" placeholder="What the channel or room is for">
+              </div>
+              <div class="dir-lookup" data-room-only hidden>
+                <button type="button" class="btn btn-secondary btn-small" id="dir-lookup-btn">Find this room on the analyzer</button>
+                <div id="dir-lookup-results"></div>
+              </div>
+              <p class="hint" data-channel-only>Channel names are saved in lowercase. The key comes from the exact name, so #MeshTexas and #meshtexas would be different channels.</p>
+              <p class="registry-form-status" id="dir-form-status" role="status"></p>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="dir-form-submit">Add entry</button>
+                <button type="button" class="btn btn-secondary" id="dir-form-cancel" hidden>Cancel edit</button>
+              </div>
+            </form>
+          </div>
+        </details>
+
+        <div class="registry-toolbar">
+          <div class="registry-search">
+            <input type="text" id="dir-filter" placeholder="Search by name, region or description…" aria-label="Search the directory">
+            <span class="registry-count" id="dir-count"></span>
+          </div>
+          <button type="button" class="btn btn-secondary btn-small" id="dir-check-btn">Check activity</button>
+          <button type="button" class="btn btn-secondary btn-small" id="dir-unlisted-btn">Channels heard but not listed</button>
+        </div>
+        <p class="registry-form-status" id="dir-tools-status" role="status"></p>
+        <div id="dir-unlisted"></div>
+
+        <div class="registry-table-wrap">
+          <table class="registry-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Type</th>
+                <th>Region</th>
+                <th>Status</th>
+                <th>Last active</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="dir-tbody">
+              <tr><td colspan="6" class="registry-loading">Loading the directory…</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="hint">An entry is flagged as <strong>quiet</strong> when the analyzer hasn't seen it in 30 days. Nothing is removed automatically.</p>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    type Entry = {
+      id: number; kind: 'channel' | 'room'; name: string; region: string; regionName: string;
+      description: string; publicKey: string | null; guestPassword: string | null;
+      status: 'listed' | 'hidden'; sortOrder: number; lastActiveAt: string | null; lastCheckedAt: string | null;
+    };
+
+    const API = '/api/admin/directory';
+    const QUIET_DAYS = 30;
+    const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+
+    const tbody = $('dir-tbody');
+    const loadStatus = $('dir-load-status');
+    const toolsStatus = $('dir-tools-status');
+    const filter = $<HTMLInputElement>('dir-filter');
+    const count = $('dir-count');
+    const form = $<HTMLFormElement>('dir-form');
+    const formDetails = $<HTMLDetailsElement>('dir-form-details');
+    const formSummary = $('dir-form-summary');
+    const formStatus = $('dir-form-status');
+    const submitBtn = $('dir-form-submit');
+    const cancelBtn = $('dir-form-cancel');
+    let entries: Entry[] = [];
+
+    function el(tag: string, attrs: Record<string, string> = {}, ...kids: (Node | string)[]) {
+      const node = document.createElement(tag);
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+      for (const kid of kids) node.append(kid);
+      return node;
+    }
+
+    function setStatus(node: HTMLElement, text: string, kind = '') {
+      node.textContent = text;
+      node.className = 'registry-form-status' + (kind ? ' ' + kind : '');
+    }
+
+    async function api(path: string, init: RequestInit = {}) {
+      const res = await fetch(path, { credentials: 'same-origin', ...init,
+        headers: { 'content-type': 'application/json', ...(init.headers || {}) } });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.error || `Request failed (${res.status})`);
+      return body;
+    }
+
+    function ago(iso: string | null) {
+      if (!iso) return 'never seen';
+      const days = Math.floor((Date.now() - Date.parse(iso)) / 86400000);
+      return days <= 0 ? 'today' : days === 1 ? 'yesterday' : `${days} days ago`;
+    }
+    const isQuiet = (e: Entry) => !!e.lastCheckedAt &&
+      (!e.lastActiveAt || Date.now() - Date.parse(e.lastActiveAt) > QUIET_DAYS * 86400000);
+
+    function render() {
+      const q = filter.value.trim().toLowerCase();
+      const shown = entries.filter((e) =>
+        !q || [e.name, e.region, e.regionName, e.description].join(' ').toLowerCase().includes(q));
+      count.textContent = `${shown.length} of ${entries.length}`;
+      tbody.replaceChildren();
+      if (!shown.length) {
+        tbody.append(el('tr', {}, el('td', { colspan: '6', class: 'registry-loading' },
+          entries.length ? 'Nothing matches your search.' : 'The directory is empty.')));
+        return;
+      }
+      for (const e of shown) {
+        const nameCell = el('td', {}, el('strong', {}, e.name));
+        if (e.description) nameCell.append(el('div', { class: 'dir-sub' }, e.description));
+        if (e.kind === 'room') {
+          nameCell.append(el('div', { class: 'dir-sub dir-mono' }, (e.publicKey || '').slice(0, 16) + '…'),
+            el('div', { class: 'dir-sub' }, e.guestPassword ? 'Guest password published' : 'Open room'));
+        }
+        const active = el('td', {}, e.lastCheckedAt ? ago(e.lastActiveAt) : 'not checked yet');
+        if (isQuiet(e)) active.append(' ', el('span', { class: 'dir-flag' }, 'quiet'));
+        const edit = el('button', { type: 'button', class: 'btn btn-secondary btn-small' }, 'Edit');
+        edit.addEventListener('click', () => startEdit(e));
+        const toggle = el('button', { type: 'button', class: 'btn btn-secondary btn-small' },
+          e.status === 'listed' ? 'Hide' : 'List');
+        toggle.addEventListener('click', () => save({ ...e, status: e.status === 'listed' ? 'hidden' : 'listed' }, e.id));
+        const del = el('button', { type: 'button', class: 'btn btn-danger btn-small' }, 'Delete');
+        del.addEventListener('click', () => remove(e));
+        tbody.append(el('tr', {},
+          nameCell,
+          el('td', {}, e.kind === 'room' ? 'Room' : 'Channel'),
+          el('td', {}, e.region === 'TX' ? 'Statewide' : `${e.regionName} (${e.region})`),
+          el('td', {}, e.status === 'listed' ? 'Listed' : 'Hidden'),
+          active,
+          el('td', { class: 'dir-actions' }, edit, toggle, del)));
+      }
+    }
+
+    function renderSuggestions(list: any[]) {
+      const box = $('dir-suggestions');
+      box.replaceChildren(list.length
+        ? el('p', { class: 'hint' }, `${list.length} pending. Reviewing suggestions arrives with the public form.`)
+        : el('p', { class: 'hint' }, 'No suggestions waiting.'));
+    }
+
+    async function load() {
+      try {
+        const body = await api(API);
+        entries = body.entries;
+        renderSuggestions(body.suggestions || []);
+        setStatus(loadStatus, '');
+        render();
+      } catch (err) {
+        setStatus(loadStatus, (err as Error).message, 'error');
+      }
+    }
+
+    function syncKind() {
+      const room = (form.elements.namedItem('kind') as HTMLSelectElement).value === 'room';
+      form.querySelectorAll<HTMLElement>('[data-room-only]').forEach((n) => (n.hidden = !room));
+      form.querySelectorAll<HTMLElement>('[data-channel-only]').forEach((n) => (n.hidden = room));
+      ($('dir-name') as HTMLInputElement).placeholder = room ? 'SA Mesh RS' : '#satmesh';
+    }
+
+    function resetForm() {
+      form.reset();
+      (form.elements.namedItem('id') as HTMLInputElement).value = '';
+      submitBtn.textContent = 'Add entry';
+      formSummary.textContent = 'Add an entry';
+      cancelBtn.hidden = true;
+      $('dir-lookup-results').replaceChildren();
+      syncKind();
+    }
+
+    function startEdit(e: Entry) {
+      const f = form.elements;
+      (f.namedItem('id') as HTMLInputElement).value = String(e.id);
+      (f.namedItem('kind') as HTMLSelectElement).value = e.kind;
+      (f.namedItem('region') as HTMLSelectElement).value = e.region;
+      (f.namedItem('name') as HTMLInputElement).value = e.name;
+      (f.namedItem('status') as HTMLSelectElement).value = e.status;
+      (f.namedItem('publicKey') as HTMLInputElement).value = e.publicKey || '';
+      (f.namedItem('guestPassword') as HTMLInputElement).value = e.guestPassword || '';
+      (f.namedItem('sortOrder') as HTMLInputElement).value = String(e.sortOrder);
+      (f.namedItem('description') as HTMLInputElement).value = e.description;
+      submitBtn.textContent = 'Save changes';
+      formSummary.textContent = `Editing ${e.name}`;
+      cancelBtn.hidden = false;
+      syncKind();
+      formDetails.open = true;
+      formDetails.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    async function save(data: Record<string, unknown>, id?: number) {
+      try {
+        await api(id ? `${API}/${id}` : API, { method: id ? 'PUT' : 'POST', body: JSON.stringify(data) });
+        await load();
+        return true;
+      } catch (err) {
+        setStatus(id && !formDetails.open ? loadStatus : formStatus, (err as Error).message, 'error');
+        return false;
+      }
+    }
+
+    async function remove(e: Entry) {
+      if (!confirm(`Delete ${e.name}? Hiding keeps it here without publishing it.`)) return;
+      try {
+        await api(`${API}/${e.id}`, { method: 'DELETE' });
+        await load();
+      } catch (err) {
+        setStatus(loadStatus, (err as Error).message, 'error');
+      }
+    }
+
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
+      const id = data.id ? Number(data.id) : undefined;
+      setStatus(formStatus, 'Saving…');
+      if (await save(data, id)) {
+        setStatus(formStatus, id ? 'Saved.' : 'Added.', 'success');
+        resetForm();
+      }
+    });
+    cancelBtn.addEventListener('click', resetForm);
+    form.elements.namedItem('kind')!.addEventListener('change', syncKind);
+    filter.addEventListener('input', render);
+
+    $('dir-lookup-btn').addEventListener('click', async () => {
+      const name = ($('dir-name') as HTMLInputElement).value.trim();
+      const out = $('dir-lookup-results');
+      if (!name) { out.replaceChildren(el('p', { class: 'hint' }, 'Type part of the room name first.')); return; }
+      out.replaceChildren(el('p', { class: 'hint' }, 'Searching…'));
+      try {
+        const { rooms } = await api(`${API}/analyzer?room=${encodeURIComponent(name)}`);
+        if (!rooms.length) { out.replaceChildren(el('p', { class: 'hint' }, 'No room server by that name has been heard.')); return; }
+        out.replaceChildren(...rooms.map((r: any) => {
+          const use = el('button', { type: 'button', class: 'btn btn-secondary btn-small' }, 'Use');
+          use.addEventListener('click', () => {
+            ($('dir-key') as HTMLInputElement).value = r.publicKey;
+            ($('dir-name') as HTMLInputElement).value = r.name.slice(0, 31);
+            out.replaceChildren(el('p', { class: 'hint' }, `Using ${r.name}.`));
+          });
+          return el('div', { class: 'dir-lookup-row' }, use,
+            el('span', {}, `${r.name} · heard ${ago(r.lastSeen)}` + (r.regions.length ? ` · ${r.regions.join(', ')}` : '')),
+            el('span', { class: 'dir-sub dir-mono' }, r.publicKey.slice(0, 16) + '…'));
+        }));
+      } catch (err) {
+        out.replaceChildren(el('p', { class: 'hint' }, (err as Error).message));
+      }
+    });
+
+    $('dir-check-btn').addEventListener('click', async () => {
+      setStatus(toolsStatus, 'Checking every entry against the analyzer…');
+      try {
+        const r = await api(`${API}/analyzer`, { method: 'POST', body: '{}' });
+        setStatus(toolsStatus, `Checked ${r.checked} entries.`, 'success');
+        await load();
+      } catch (err) {
+        setStatus(toolsStatus, (err as Error).message, 'error');
+      }
+    });
+
+    $('dir-unlisted-btn').addEventListener('click', async () => {
+      const box = $('dir-unlisted');
+      setStatus(toolsStatus, 'Asking the analyzer…');
+      try {
+        const { channels } = await api(`${API}/analyzer?unlisted=1`);
+        setStatus(toolsStatus, '');
+        box.replaceChildren(el('p', { class: 'hint' },
+          'Channels the analyzer can read that aren\'t listed. Some groups keep their channel quiet on purpose, so add one only when it makes sense.'),
+          el('ul', { class: 'dir-unlisted' }, ...channels.map((c: any) =>
+            el('li', {}, el('strong', {}, c.name), ` · ${c.messageCount} messages · last ${ago(c.lastActivity)}`))));
+      } catch (err) {
+        setStatus(toolsStatus, (err as Error).message, 'error');
+      }
+    });
+
+    syncKind();
+    load();
+  </script>
+</Layout>
+
+<style>
+  .dir-heading { margin: 2rem 0 0.75rem; font-size: 1.15rem; }
+  .dir-heading:first-of-type { margin-top: 0.5rem; }
+  .dir-form .form-grid { margin-bottom: 0.75rem; }
+  .dir-sub { color: var(--text-muted); font-size: 0.8rem; white-space: normal; max-width: 42ch; }
+  .dir-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .dir-flag {
+    display: inline-block; padding: 0 0.4rem; border: 1px solid var(--amber);
+    border-radius: 999px; color: var(--amber); font-size: 0.75rem;
+  }
+  .dir-actions { display: flex; gap: 0.4rem; }
+  .dir-lookup { margin: 0.5rem 0 1rem; }
+  .dir-lookup-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-top: 0.5rem; }
+  .dir-unlisted { margin: 0 0 1rem; padding-left: 1.2rem; font-size: 0.9rem; }
+</style>

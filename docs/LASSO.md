@@ -32,11 +32,26 @@ and 375px wide, light and dark theme.
   `set radio f,bw,sf,cr` (reboot to apply), `set tx`, `set path.hash.mode`
   (0/1/2 = 1/2/3-byte), `set advert.interval` (minutes, 60–240 or 0),
   `set flood.advert.interval` (hours, 3–168 or 0). Node names are at most 31 bytes.
-- `public/data/known-channels.json` is read by the MeshTexas CoreScope build;
-  once the directory exists it will be generated from D1 in the same format.
+- `/data/known-channels.json` is read by the MeshTexas CoreScope build
+  (`knownChannelsUrl`). It is generated from D1 by
+  `functions/data/known-channels.json.js`, in the same format as the old static file.
 
 ## Database
 
 - Migration 0014 removed the retired public registry's data: `edit_requests`
   and `deletion_requests` are dropped and `repeaters` is emptied but kept,
   because `host_assets.repeater_id` still references it.
+- Migrations 0015 (directory tables) and 0016 (seed) must be applied to the
+  production D1 **before** the Phase 1 code deploys: `/data/known-channels.json`
+  is generated from `directory_entries` now, and the analyzer reads it.
+- Region codes are validated in `functions/_shared/directory.js` against
+  `src/data/observer-regions.mjs` (+ `TX` for statewide), with no CHECK
+  constraint, so a new region needs no migration here.
+
+## Admin
+
+- `/admin/directory` (Access): add, edit, hide or delete entries; find a room on
+  the analyzer to fill in its key; "Check activity" stores the last message or
+  advert the analyzer saw; "Channels heard but not listed" is a hint only.
+- On preview hosts, writes are allowed only under `/api/admin/directory`
+  (preview D1). Every other preview write still returns 409.

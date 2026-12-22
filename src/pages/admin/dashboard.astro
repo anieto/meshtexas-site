@@ -23,6 +23,10 @@ import Layout from '../../components/Layout.astro';
             <h3>Commercial Host Assets</h3>
             <p>Contact info, roof/mounting details, and equipment on file for each commercial repeater install.</p>
           </a>
+          <a class="admin-dashboard-card" href="/admin/directory">
+            <h3>Channel &amp; Room Directory</h3>
+            <p>Channels and room servers listed on the site and in Lasso. <span id="directory-pending"></span></p>
+          </a>
           <a class="admin-dashboard-card" href="https://write.meshtexas.org/articles/ghost/">
             <h3>Article publishing</h3>
             <p>Write and review community articles in Ghost.</p>
@@ -31,6 +35,16 @@ import Layout from '../../components/Layout.astro';
       </div>
     </section>
   </div>
+  <script>
+    fetch('/api/admin/directory', { credentials: 'same-origin' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((body) => {
+        const n = body?.suggestions?.length || 0;
+        const out = document.getElementById('directory-pending');
+        if (out && n) out.textContent = `${n} suggestion${n === 1 ? '' : 's'} waiting.`;
+      })
+      .catch(() => {});
+  </script>
 </Layout>
 
 <style>
