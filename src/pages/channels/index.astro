@@ -173,7 +173,7 @@ const regions = [...observerRegions].sort((a, b) => a.name.localeCompare(b.name)
     if (mine && own) blocks.push(regionBlock(own, true, true));
     if (mine && !own) {
       const name = regionSelect.selectedOptions[0].textContent;
-      blocks.push(el('div', { class: 'directory-region' },
+      blocks.push(el('div', { class: 'directory-region', 'data-empty-region': '' },
         el('div', { class: 'directory-region-title' }, el('h2', {}, `${name} (your region)`)),
         el('article', { class: 'directory-group' }, el('div', {},
           el('p', {}, 'Nothing is listed for your region yet. Know a channel or room people use there? ',
@@ -202,6 +202,7 @@ const regions = [...observerRegions].sort((a, b) => a.name.localeCompare(b.name)
       block.hidden = !any;
       if (block instanceof HTMLDetailsElement) block.open = !!q && any;
     });
+    results.querySelectorAll<HTMLElement>('[data-empty-region]').forEach((n) => (n.hidden = !!q));
     const others = results.querySelector<HTMLElement>('.ch-others');
     if (others) others.hidden = ![...results.querySelectorAll<HTMLElement>('details[data-region]')].some((d) => !d.hidden);
     const total = regions.reduce((n, r) => n + r.channels.length + r.rooms.length, 0);
@@ -252,6 +253,9 @@ const regions = [...observerRegions].sort((a, b) => a.name.localeCompare(b.name)
   #ch-toolbar { flex-wrap: wrap; gap: 16px 24px; }
   #ch-toolbar > div { width: auto; flex: 1 1 260px; }
   #ch-toolbar > p { flex: 1 1 100%; margin: 0; }
+  @media (max-width: 800px) {
+    #ch-toolbar > div, #ch-toolbar > p { flex: none; }
+  }
   #ch-region {
     width: 100%;
     border: 1px solid var(--border);
