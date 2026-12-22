@@ -4,7 +4,7 @@ const productionHosts = new Set([
   "www.meshtexas.org",
   "meshtexas.net",
 ]);
-const previewWritable = /^\/api\/admin\/directory(?:\/|$)/;
+const previewWritable = /^\/api\/(?:admin\/directory|directory-suggestions)(?:\/|$)/;
 const retiredApi =
   /^\/api\/(?:repeaters|edit-requests|deletion-requests|auth|callback)(?:\/|$)|^\/api\/admin\/(?:edit-requests|deletion-requests)(?:\/|$)/;
 
@@ -18,7 +18,8 @@ export async function onRequest(context) {
     );
   }
   // Preview writes must never send production email or modify shared host records.
-  // The directory admin is allowed: on preview it writes only to the preview D1.
+  // The directory admin and suggestions are allowed: on preview they write only
+  // to the preview D1, use Turnstile test keys and send no email.
   if (
     preview &&
     url.pathname.startsWith("/api/") &&

@@ -1382,6 +1382,7 @@ footer a:hover { color: var(--text); }
 .delete-request-panel input,
 .delete-request-panel select,
 .host-inquiry-form input,
+.host-inquiry-form select,
 .host-inquiry-form textarea,
 .host-asset-form input,
 .host-asset-form select {
@@ -1400,6 +1401,7 @@ footer a:hover { color: var(--text); }
    Two gradients draw a chevron in the theme's muted text colour. */
 .registry-toolbar select,
 .registry-submit select,
+.host-inquiry-form select,
 .delete-request-panel select,
 .host-asset-form select {
   appearance: none;
@@ -1424,6 +1426,7 @@ footer a:hover { color: var(--text); }
 .delete-request-panel input:focus,
 .delete-request-panel select:focus,
 .host-inquiry-form input:focus,
+.host-inquiry-form select:focus,
 .host-inquiry-form textarea:focus,
 .host-asset-form input:focus,
 .host-asset-form select:focus {

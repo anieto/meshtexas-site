@@ -1,0 +1,259 @@
+---
+import Layout from '../../components/Layout.astro';
+import { isPreview } from '../../data/site';
+import { observerRegions } from '../../data/observer-regions.mjs';
+
+// Public form for suggesting directory channels and rooms, or edits and
+// removals. Posts to /api/directory-suggestions (functions/api/directory-suggestions.js).
+// Preview builds use Cloudflare's always-pass Turnstile test key; the preview
+// Function pairs it with the test secret and never sends email.
+const turnstileSiteKey = isPreview ? '1x00000000000000000000AA' : '0x4AAAAAAEHiLjg3Bw-BaBIi';
+const regions = [...observerRegions].sort((a, b) => a.name.localeCompare(b.name));
+---
+<Layout
+  title="Suggest a channel or room — MeshTexas"
+  description="Suggest a hashtag channel or room server for the MeshTexas directory, or tell us about one that has changed or gone quiet."
+>
+  <div class="page-intro">
+    <div class="container-narrow">
+      <h1>Suggest a channel or room</h1>
+      <p class="hero-sub">
+        Know a hashtag channel or room server people in Texas should find? Tell us about it, or about one
+        that has changed or gone quiet. An admin checks every suggestion before anything is listed.
+      </p>
+    </div>
+  </div>
+
+  <section class="about-section">
+    <div class="container-narrow">
+      <div class="host-inquiry-form">
+        {isPreview && (
+          <p class="hint">
+            This is a design preview. Suggestions here go to a test copy of the directory and don't email anyone.
+          </p>
+        )}
+        <form id="sg-form" novalidate>
+          <div class="form-row">
+            <label for="sg-action">What would you like to do?</label>
+            <select id="sg-action" name="action">
+              <option value="add">Suggest a new channel or room</option>
+              <option value="edit">Correct one that's listed</option>
+              <option value="remove">Ask for one to be removed</option>
+            </select>
+          </div>
+
+          <div class="form-row" data-show="add">
+            <label for="sg-kind">Type</label>
+            <select id="sg-kind" name="kind">
+              <option value="channel">Hashtag channel</option>
+              <option value="room">Room server</option>
+            </select>
+          </div>
+
+          <div class="form-row" data-show="edit remove" hidden>
+            <label for="sg-entry">Which one?</label>
+            <select id="sg-entry" name="entryId">
+              <option value="">Loading the directory…</option>
+            </select>
+          </div>
+
+          <div class="form-row" data-show="add edit">
+            <label for="sg-name" id="sg-name-label">Channel name</label>
+            <input type="text" id="sg-name" name="name" maxlength="31" autocomplete="off" spellcheck="false" placeholder="#austin" />
+            <p class="hint" id="sg-name-hint">
+              Lowercase, exactly as people type it. #Austin and #austin are different channels.
+            </p>
+          </div>
+
+          <div class="form-row" data-show="add edit">
+            <label for="sg-region">Region</label>
+            <select id="sg-region" name="region">
+              <option value="TX">Statewide</option>
+              {regions.map((r) => <option value={r.code}>{r.name} ({r.code})</option>)}
+            </select>
+            <p class="hint">Pick statewide for channels meant for all of Texas.</p>
+          </div>
+
+          <div class="form-row" data-show="add edit">
+            <label for="sg-description">What is it for?</label>
+            <input type="text" id="sg-description" name="description" maxlength="200" placeholder="Austin area chat and meetups" />
+          </div>
+
+          <div class="form-row" data-show="add edit" data-room hidden>
+            <label for="sg-password">Guest password (optional)</label>
+            <input type="text" id="sg-password" name="guestPassword" maxlength="15" autocomplete="off" spellcheck="false" placeholder="Leave empty for an open room" />
+            <p class="hint">It will be shown publicly so people can join.</p>
+          </div>
+
+          <div class="form-row sg-check" data-show="add edit" data-room hidden>
+            <label>
+              <input type="checkbox" id="sg-consent" name="passwordConsent" />
+              <span>I run this room, or its owner agreed to publish the guest password.</span>
+            </label>
+          </div>
+
+          <div class="form-row">
+            <label for="sg-note" id="sg-note-label">Anything else? (optional)</label>
+            <textarea id="sg-note" name="note" maxlength="500" rows="3"></textarea>
+          </div>
+
+          <div class="form-row">
+            <label for="sg-email">Your email (optional)</label>
+            <input type="email" id="sg-email" name="email" maxlength="200" autocomplete="email" />
+            <p class="hint">
+              Only so we can ask a question if we need to. It's deleted once we've handled your suggestion.
+              See our <a href="/privacy/">privacy page</a>.
+            </p>
+          </div>
+
+          <div class="sg-trap" aria-hidden="true">
+            <label for="sg-website">Leave this empty</label>
+            <input type="text" id="sg-website" name="website" tabindex="-1" autocomplete="off" />
+          </div>
+
+          <div class="cf-turnstile" data-sitekey={turnstileSiteKey}></div>
+          <p class="registry-form-status" id="sg-status" role="status"></p>
+          <div>
+            <button type="submit" class="btn btn-primary" id="sg-submit">Send suggestion</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+
+<script>
+  type Item = { id: number; kind: 'channel' | 'room'; name: string; description: string;
+    region: string; regionName: string; guestPassword?: string | null };
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const form = $<HTMLFormElement>('sg-form');
+  const action = $<HTMLSelectElement>('sg-action');
+  const kind = $<HTMLSelectElement>('sg-kind');
+  const entry = $<HTMLSelectElement>('sg-entry');
+  const statusEl = $('sg-status');
+  const submit = $<HTMLButtonElement>('sg-submit');
+  const params = new URLSearchParams(location.search);
+  let items: Item[] = [];
+
+  function setStatus(text: string, cls = '') {
+    statusEl.textContent = text;
+    statusEl.className = 'registry-form-status' + (cls ? ' ' + cls : '');
+  }
+
+  const currentKind = () => action.value === 'add'
+    ? kind.value : (items.find((i) => i.id === Number(entry.value))?.kind || 'channel');
+
+  function sync() {
+    const a = action.value;
+    form.querySelectorAll<HTMLElement>('[data-show]').forEach((n) => {
+      n.hidden = !n.dataset.show!.split(' ').includes(a) || (n.hasAttribute('data-room') && currentKind() !== 'room');
+    });
+    const room = currentKind() === 'room';
+    $('sg-name-label').textContent = room ? 'Room name' : 'Channel name';
+    $<HTMLInputElement>('sg-name').placeholder = room ? 'Exactly as the room shows it' : '#austin';
+    $('sg-name-hint').hidden = room;
+    $('sg-note-label').textContent = a === 'remove' ? 'Why should it come off the list?'
+      : a === 'edit' ? 'What changed? (optional)' : 'Anything else? (optional)';
+    submit.textContent = a === 'remove' ? 'Send removal request' : 'Send suggestion';
+  }
+
+  function fillFromEntry() {
+    const item = items.find((i) => i.id === Number(entry.value));
+    if (!item || action.value !== 'edit') { sync(); return; }
+    $<HTMLInputElement>('sg-name').value = item.name;
+    $<HTMLSelectElement>('sg-region').value = item.region;
+    $<HTMLInputElement>('sg-description').value = item.description;
+    $<HTMLInputElement>('sg-password').value = item.guestPassword || '';
+    sync();
+  }
+
+  async function loadEntries() {
+    try {
+      const res = await fetch('/api/directory');
+      const { regions } = await res.json();
+      items = regions.flatMap((r: any) => [
+        ...r.channels.map((c: any) => ({ ...c, kind: 'channel', region: r.code, regionName: r.name })),
+        ...r.rooms.map((c: any) => ({ ...c, kind: 'room', region: r.code, regionName: r.name })),
+      ]);
+      entry.replaceChildren(new Option('Choose one…', ''));
+      for (const r of regions) {
+        const group = document.createElement('optgroup');
+        group.label = r.name;
+        for (const i of items.filter((x) => x.region === r.code)) {
+          group.append(new Option(i.kind === 'room' ? `${i.name} (room)` : i.name, String(i.id)));
+        }
+        if (group.children.length) entry.append(group);
+      }
+      const wanted = params.get('entry');
+      if (wanted && items.some((i) => String(i.id) === wanted)) { entry.value = wanted; fillFromEntry(); }
+    } catch {
+      entry.replaceChildren(new Option('Couldn\u2019t load the directory. Try reloading.', ''));
+    }
+  }
+
+  // ?action=edit&entry=5 or ?region=AUS or ?kind=room, from links on /channels.
+  if (['add', 'edit', 'remove'].includes(params.get('action') || '')) action.value = params.get('action')!;
+  if (params.get('kind') === 'room') kind.value = 'room';
+  const presetRegion = params.get('region')?.toUpperCase();
+  if (presetRegion && $<HTMLSelectElement>('sg-region').querySelector(`option[value="${CSS.escape(presetRegion)}"]`)) {
+    $<HTMLSelectElement>('sg-region').value = presetRegion;
+  }
+  action.addEventListener('change', () => { setStatus(''); fillFromEntry(); });
+  kind.addEventListener('change', sync);
+  entry.addEventListener('change', fillFromEntry);
+  sync();
+  loadEntries();
+
+  form.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const data = new FormData(form);
+    const str = (k: string) => String(data.get(k) || '').trim();
+    const a = action.value;
+    const k = currentKind();
+    const token = str('cf-turnstile-response');
+
+    if (a !== 'add' && !str('entryId')) return setStatus('Choose which entry this is about.', 'error');
+    if (a !== 'remove' && !str('name')) return setStatus(k === 'room' ? 'Enter the room\u2019s name.' : 'Enter the channel name.', 'error');
+    if (a !== 'remove' && !str('description')) return setStatus('Say what it\u2019s for.', 'error');
+    if (a === 'remove' && !str('note')) return setStatus('Tell us why it should come off the list.', 'error');
+    if (k === 'room' && a !== 'remove' && str('guestPassword') && !$<HTMLInputElement>('sg-consent').checked) {
+      return setStatus('Tick the box to confirm you run the room or its owner agreed to publish the password.', 'error');
+    }
+    if (!token) return setStatus('Please complete the verification.', 'error');
+
+    const body = {
+      action: a, kind: k, entryId: str('entryId') || null,
+      name: str('name'), region: str('region'), description: str('description'),
+      guestPassword: k === 'room' ? str('guestPassword') : '',
+      passwordConsent: $<HTMLInputElement>('sg-consent').checked,
+      note: str('note'), email: str('email'), website: str('website'), turnstileToken: token,
+    };
+    submit.disabled = true;
+    setStatus('Sending…');
+    try {
+      const res = await fetch('/api/directory-suggestions', {
+        method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
+      });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(out.error || `Something went wrong (${res.status}).`);
+      form.reset();
+      sync();
+      setStatus('Thanks, we got it. An admin will review it soon.', 'success');
+    } catch (err) {
+      setStatus((err as Error).message, 'error');
+    } finally {
+      submit.disabled = false;
+      (window as any).turnstile?.reset();
+    }
+  });
+</script>
+
+<style>
+  .sg-check label { flex-direction: row; display: flex; align-items: flex-start; gap: 0.6rem; }
+  .sg-check input { margin-top: 0.25rem; width: auto; }
+  .sg-check span { text-transform: none; letter-spacing: 0; font-weight: 400; font-size: 0.95rem; color: var(--text); }
+  .sg-trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+</style>

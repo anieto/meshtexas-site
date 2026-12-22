@@ -148,6 +148,8 @@ const regions = [...observerRegions].sort((a, b) => a.name.localeCompare(b.name)
     const submitBtn = $('dir-form-submit');
     const cancelBtn = $('dir-form-cancel');
     let entries: Entry[] = [];
+    // The suggestion being approved through the entry form, if any.
+    let reviewing: number | null = null;
 
     function el(tag: string, attrs: Record<string, string> = {}, ...kids: (Node | string)[]) {
       const node = document.createElement(tag);
@@ -214,11 +216,111 @@ const regions = [...observerRegions].sort((a, b) => a.name.localeCompare(b.name)
       }
     }
 
-    function renderSuggestions(list: any[]) {
+    type Suggestion = {
+      id: number; action: 'add' | 'edit' | 'remove'; kind: 'channel' | 'room'; entry_id: number | null;
+      name: string; region: string; description: string; guest_password: string | null;
+      password_consent: number; note: string; submitter_email: string | null; created_at: string;
+    };
+    const regionLabel = (code: string) => {
+      const opt = form.querySelector<HTMLOptionElement>(`select[name=region] option[value="${CSS.escape(code)}"]`);
+      return opt ? opt.textContent!.trim() : code;
+    };
+    let heard: Map<string, any> | null = null;
+
+    async function resolve(id: number, decision: 'approve' | 'reject') {
+      await api(`${API}/suggestions/${id}`, { method: 'POST', body: JSON.stringify({ decision }) });
+    }
+
+    function reviewInForm(sg: Suggestion) {
+      const target = sg.entry_id ? entries.find((e) => e.id === sg.entry_id) : undefined;
+      resetForm();
+      if (target) startEdit(target);
+      const f = form.elements;
+      (f.namedItem('kind') as HTMLSelectElement).value = sg.kind;
+      (f.namedItem('region') as HTMLSelectElement).value = sg.region;
+      (f.namedItem('name') as HTMLInputElement).value = sg.name;
+      (f.namedItem('description') as HTMLInputElement).value = sg.description;
+      if (sg.kind === 'room') (f.namedItem('guestPassword') as HTMLInputElement).value = sg.guest_password || '';
+      syncKind();
+      reviewing = sg.id;
+      submitBtn.textContent = target ? 'Save and approve' : 'Add and approve';
+      formSummary.textContent = target ? `Reviewing an edit to ${target.name}` : `Reviewing ${sg.name}`;
+      cancelBtn.hidden = false;
+      formDetails.open = true;
+      setStatus(formStatus, sg.kind === 'room' && !target
+        ? 'Check the room on the analyzer below to fill in its key, then save.' : 'Check the details, then save.');
+      formDetails.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (sg.kind === 'room' && !target) $('dir-lookup-btn').click();
+    }
+
+    function suggestionCard(sg: Suggestion) {
+      const target = sg.entry_id ? entries.find((e) => e.id === sg.entry_id) : undefined;
+      const what = sg.kind === 'room' ? 'room' : 'channel';
+      const title = sg.action === 'add' ? `New ${what}: ${sg.name}`
+        : sg.action === 'edit' ? `Edit to ${target?.name || 'a removed entry'}`
+        : `Remove ${target?.name || sg.name}`;
+      const card = el('div', { class: 'admin-request-card' }, el('strong', {}, title));
+      const line = (label: string, value: string) =>
+        card.append(el('div', { class: 'dir-sub' }, el('strong', {}, label + ': '), value));
+      if (sg.action !== 'remove') {
+        if (sg.action === 'edit' && target && target.name !== sg.name) line('New name', sg.name);
+        line('Region', regionLabel(sg.region));
+        line('Description', sg.description);
+        if (sg.kind === 'room') {
+          line('Guest password', sg.guest_password
+            ? `${sg.guest_password} (suggester confirmed they run it or the owner agreed)` : 'none, open room');
+        }
+        if (sg.kind === 'channel' && heard) {
+          const h = heard.get(sg.name);
+          line('Analyzer', h ? `${h.messageCount} messages, last ${ago(h.lastActivity)}`
+            : 'not heard (it may be new, quiet, or a channel the analyzer can\u2019t read)');
+        }
+      }
+      if (sg.note) line('Note', sg.note);
+      const contact = el('div', { class: 'dir-sub' }, el('strong', {}, 'Contact: '));
+      if (sg.submitter_email) contact.append(el('a', { href: `mailto:${sg.submitter_email}` }, sg.submitter_email));
+      else contact.append('none given');
+      contact.append(` · sent ${ago(sg.created_at)}`);
+      card.append(contact);
+
+      const status = el('p', { class: 'registry-form-status', role: 'status' });
+      const buttons = el('div', { class: 'dir-actions' });
+      const button = (text: string, cls: string, fn: () => Promise<void> | void) => {
+        const b = el('button', { type: 'button', class: `btn ${cls} btn-small` }, text);
+        b.addEventListener('click', async () => {
+          try { await fn(); } catch (err) { setStatus(status, (err as Error).message, 'error'); }
+        });
+        buttons.append(b);
+      };
+      if (sg.action === 'remove') {
+        if (target) {
+          button(target.status === 'listed' ? 'Hide it and approve' : 'Approve (already hidden)', 'btn-primary', async () => {
+            if (target.status === 'listed') {
+              await api(`${API}/${target.id}`, { method: 'PUT', body: JSON.stringify({ ...target, status: 'hidden' }) });
+            }
+            await resolve(sg.id, 'approve');
+            await load();
+          });
+        }
+      } else if (sg.action === 'add' || target) {
+        button('Review in the form', 'btn-primary', () => reviewInForm(sg));
+      }
+      button('Reject', 'btn-secondary', async () => { await resolve(sg.id, 'reject'); await load(); });
+      card.append(buttons, status);
+      return card;
+    }
+
+    async function renderSuggestions(list: Suggestion[]) {
       const box = $('dir-suggestions');
-      box.replaceChildren(list.length
-        ? el('p', { class: 'hint' }, `${list.length} pending. Reviewing suggestions arrives with the public form.`)
-        : el('p', { class: 'hint' }, 'No suggestions waiting.'));
+      if (!list.length) { box.replaceChildren(el('p', { class: 'hint' }, 'No suggestions waiting.')); return; }
+      box.replaceChildren(...list.map(suggestionCard));
+      if (!heard && list.some((sg) => sg.kind === 'channel' && sg.action !== 'remove')) {
+        try {
+          const { channels } = await api(`${API}/analyzer?unlisted=1`);
+          heard = new Map(channels.map((c: any) => [String(c.name).toLowerCase(), c]));
+          box.replaceChildren(...list.map(suggestionCard));
+        } catch { /* the hint is optional */ }
+      }
     }
 
     async function load() {
@@ -246,6 +348,7 @@ const regions = [...observerRegions].sort((a, b) => a.name.localeCompare(b.name)
       submitBtn.textContent = 'Add entry';
       formSummary.textContent = 'Add an entry';
       cancelBtn.hidden = true;
+      reviewing = null;
       $('dir-lookup-results').replaceChildren();
       syncKind();
     }
@@ -295,9 +398,19 @@ const regions = [...observerRegions].sort((a, b) => a.name.localeCompare(b.name)
       const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
       const id = data.id ? Number(data.id) : undefined;
       setStatus(formStatus, 'Saving…');
+      const approving = reviewing;
       if (await save(data, id)) {
-        setStatus(formStatus, id ? 'Saved.' : 'Added.', 'success');
+        if (approving) {
+          try {
+            await resolve(approving, 'approve');
+            await load();
+          } catch (err) {
+            setStatus(formStatus, `Saved, but marking the suggestion approved failed: ${(err as Error).message}`, 'error');
+            return;
+          }
+        }
         resetForm();
+        setStatus(formStatus, approving ? 'Saved and approved.' : id ? 'Saved.' : 'Added.', 'success');
       }
     });
     cancelBtn.addEventListener('click', resetForm);

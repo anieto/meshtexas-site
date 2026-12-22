@@ -5,6 +5,11 @@
 import { observerRegions } from '../../src/data/observer-regions.mjs';
 
 export const STATEWIDE = 'TX';
+
+// Production hostnames. Anything else is a preview: preview D1, Turnstile test
+// keys, no email.
+const PRODUCTION_HOSTS = new Set(['meshtexas.org', 'www.meshtexas.org', 'meshtexas.net']);
+export const isProductionHost = (hostname) => PRODUCTION_HOSTS.has(hostname);
 export const REGION_NAMES = Object.fromEntries([
   [STATEWIDE, 'Statewide'],
   ...observerRegions.map((r) => [r.code, r.name]),
@@ -122,9 +127,10 @@ export function publicDirectory(rows) {
       rooms: [],
     });
     if (row.kind === 'channel') {
-      r.channels.push({ name: row.name, description: row.description });
+      r.channels.push({ id: row.id, name: row.name, description: row.description });
     } else {
       r.rooms.push({
+        id: row.id,
         name: row.name,
         description: row.description,
         publicKey: row.public_key,
