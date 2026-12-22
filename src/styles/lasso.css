@@ -180,3 +180,17 @@
 
 #lasso #done-rooms code { font-size: 1em; }
 #lasso .lasso-credit { margin-top: 28px; }
+
+/* County scope picker (repeaters) */
+#lasso .field.scopes > label { display: block; font-weight: 600; margin-bottom: 6px; }
+#lasso .field.scopes select { max-width: 22rem; }
+#lasso .field.scopes .hint { display: block; margin-top: 6px; }
+#lasso .scope-result {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-2);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}

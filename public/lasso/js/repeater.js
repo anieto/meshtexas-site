@@ -21,6 +21,17 @@ export function regionPutLine({ name, parent = '' }) {
   return parent ? `region put ${name} ${parent}` : `region put ${name}`;
 }
 
+/**
+ * Every line the region step sends, in order. Firmware 1.14.x and older only
+ * floods a region after `region allowf`, so `legacy` adds one after each put.
+ */
+export function regionLines(regions, { legacy = false } = {}) {
+  return [
+    ...regions.flatMap((r) => [regionPutLine(r), ...(legacy ? [`region allowf ${r.name}`] : [])]),
+    'region save',
+  ];
+}
+
 export class RepeaterClient {
   constructor(port) {
     this.port = port;
@@ -127,6 +138,11 @@ export class RepeaterClient {
   /** Adds one region, optionally naming the parent it nests under. */
   putRegion(name, parent = '') {
     return this.command(regionPutLine({ name, parent }), `Add region ${name}`);
+  }
+
+  /** Lets one region flood; only needed on firmware 1.14.x and older. */
+  allowRegionFlood(name) {
+    return this.command(`region allowf ${name}`, `Allow flood on ${name}`);
   }
 
   /** Regions live in RAM until this writes them to flash. */

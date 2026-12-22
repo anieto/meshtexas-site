@@ -12,7 +12,8 @@ import { loadProfile } from './profile.js';
 import { MeshPort } from './port.js';
 import { BleTransport } from './ble.js';
 import { CompanionClient } from './companion.js';
-import { RepeaterClient, regionPutLine } from './repeater.js';
+import { RepeaterClient, regionLines } from './repeater.js';
+import { loadScopeData, scopesForCounty, needsAllowFlood } from './scopes.js';
 import { planCompanion, planRepeater, runPlan, validateNodeName, pathHashBytes } from './configure.js';
 import { explainNoAnswer } from './diagnose.js';
 import { createDirectoryPicker } from './directory-ui.js';
@@ -805,10 +806,22 @@ function renderSettingsInto(dl, kind) {
  * cannot disagree. Repeaters take CLI lines; companions take binary frames,
  * which are described rather than quoted because there is no text to paste.
  */
-/** The region lines the plan will send, or nothing when it is not switched on. */
-function regionCommands(enabled) {
-  if (!enabled || !PROFILE.regions.length) return [];
-  return [...PROFILE.regions.map(regionPutLine), 'region save'];
+/**
+ * The regions the plan will set: the county's chain when the scope picker is
+ * in use, the config's fixed list when its box is ticked, otherwise none.
+ */
+function selectedRegions() {
+  if (scopeData) {
+    const fips = $('#scope-county').value;
+    return fips ? scopesForCounty(scopeData, fips).carried : [];
+  }
+  return $('#regions-enabled').checked ? PROFILE.regions : [];
+}
+
+/** The region lines the plan will send, or nothing when none are picked. */
+function regionCommands(regions) {
+  if (!regions.length) return [];
+  return regionLines(regions, { legacy: needsAllowFlood(state.device?.firmwareVersion) });
 }
 
 function renderConfigureCommands(kind, name, gps, regions) {
@@ -856,7 +869,12 @@ const ICONS = { pending: '○', running: '◐', done: '●', skipped: '◌', fai
 function renderRegionField(kind) {
   const field = $('#regions-field');
   if (!field) return;
-  const offer = kind === 'repeater' && PROFILE.regions.length > 0;
+  const scopeField = $('#scope-field');
+  if (scopeField) {
+    scopeField.hidden = !(kind === 'repeater' && scopeData);
+    if (scopeField.hidden) $('#scope-county').value = '';
+  }
+  const offer = kind === 'repeater' && !scopeData && PROFILE.regions.length > 0;
   field.hidden = !offer;
   if (!offer) { $('#regions-enabled').checked = false; return; }
   $('#regions-hint').textContent =
@@ -869,7 +887,7 @@ function renderRegionField(kind) {
 /** Keeps the quoted commands in step with what the form currently says. */
 function refreshCommands() {
   if (!state.kind) return;
-  renderConfigureCommands(state.kind, $('#node-name').value.trim(), $('#gps-enabled').checked, $('#regions-enabled').checked);
+  renderConfigureCommands(state.kind, $('#node-name').value.trim(), $('#gps-enabled').checked, selectedRegions());
 }
 
 /**
@@ -952,7 +970,7 @@ async function apply() {
 
   const steps = state.kind === 'companion'
     ? planCompanion(state.client, { ...inputs, selfInfo: state.selfInfo, profile: PROFILE, channels, rooms })
-    : planRepeater(state.client, { ...inputs, profile: PROFILE, regions: $('#regions-enabled').checked });
+    : planRepeater(state.client, { ...inputs, profile: PROFILE, regions: selectedRegions() });
 
   try {
     finish(await runPlan(steps, renderProgress), inputs);
@@ -1061,6 +1079,8 @@ function renderBranding() {
 }
 
 let PROFILE;
+// Loaded by setupScopePicker when config.json names regionScopes.
+let scopeData = null;
 try {
   PROFILE = await loadProfile();
 } catch (err) {
@@ -1157,3 +1177,55 @@ try {
   });
   $('#board').disabled = true;
 }
+
+// ---- County scope picker ---------------------------------------------------
+
+
+function renderScopeResult() {
+  const out = $('#scope-result');
+  const fips = $('#scope-county').value;
+  out.replaceChildren();
+  out.hidden = !fips;
+  if (fips) {
+    const r = scopesForCounty(scopeData, fips);
+    const strong = document.createElement('strong');
+    strong.textContent = `${r.county.name} County: ${r.local.label} (${r.local.name})`;
+    out.append(strong, document.createElement('br'),
+      `Carries ${r.carried.map((s) => s.name).join(' \u00b7 ')}.`);
+    if (r.crossesRegions) {
+      out.append(' ', `This county is in ${r.region.label} but on the edge of ${r.metro.label}, so it carries both.`);
+    }
+    if (needsAllowFlood(state.device?.firmwareVersion)) {
+      out.append(' ', `Firmware ${state.device.firmwareVersion} also gets region allowf for each scope.`);
+    }
+  }
+  refreshCommands();
+}
+
+async function setupScopePicker() {
+  if (!PROFILE.regionScopes || !$('#scope-field')) return;
+  try {
+    scopeData = await loadScopeData(PROFILE.regionScopes.url);
+  } catch (err) {
+    console.warn(err.message);
+    scopeData = null;
+    return;
+  }
+  const select = $('#scope-county');
+  for (const c of scopeData.counties) {
+    const opt = document.createElement('option');
+    opt.value = c.fips;
+    opt.textContent = c.name;
+    select.append(opt);
+  }
+  const hint = $('#scope-hint');
+  hint.replaceChildren(
+    'Pick the county this repeater is in to add its scopes from ',
+    scopeData.proposal ? link(scopeData.proposal, 'Comchan\u2019s draft proposal') : 'Comchan\u2019s draft proposal',
+    '. Scopes decide which scoped traffic it forwards. This only adds scopes: it never removes one, and unscoped traffic (*) keeps working. Names may still change while the proposal is a draft.',
+  );
+  select.addEventListener('change', renderScopeResult);
+  renderRegionField(state.kind);
+}
+
+setupScopePicker();

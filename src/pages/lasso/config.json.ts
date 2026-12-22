@@ -24,9 +24,10 @@ export function GET() {
       floodAdvertHours: rs.repeaterAdverts.floodHours,
       zeroHopAdvertMinutes: rs.repeaterAdverts.zeroHopMinutes,
     },
-    // Region scopes come from the county picker (pending), not a fixed list.
+    // Region scopes come from the county picker (regionScopes), not a fixed list.
     regions: [],
     directory: { url: "/api/directory" },
+    regionScopes: { url: "/lasso/region-scopes/texas.json" },
     otherRegions: [],
   };
   return new Response(JSON.stringify(config, null, 2), {

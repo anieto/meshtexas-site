@@ -1,0 +1,1199 @@
+{
+ "about": "Texas region scopes from Comchan's draft proposal, used with permission. Source: https://github.com/ComchanNet/meshcore-region-scopes (tools/tx_regions.json and the configurator at https://comchan.net/region-scopes/configure/). Draft, not ratified: names may change.",
+ "proposal": "https://comchan.net/region-scopes/",
+ "configurator": "https://comchan.net/region-scopes/configure/",
+ "status": "draft",
+ "carriedEverywhere": [
+  "us",
+  "us-south",
+  "us-gc",
+  "us-tx"
+ ],
+ "scopes": [
+  {
+   "name": "us",
+   "label": "United States",
+   "kind": "wide"
+  },
+  {
+   "name": "us-south",
+   "label": "South",
+   "kind": "wide"
+  },
+  {
+   "name": "us-gc",
+   "label": "Gulf Coast",
+   "kind": "wide"
+  },
+  {
+   "name": "us-tx",
+   "label": "Texas",
+   "parent": "us",
+   "kind": "state"
+  },
+  {
+   "name": "us-tx-north",
+   "label": "North",
+   "parent": "us-tx",
+   "kind": "region"
+  },
+  {
+   "name": "us-tx-east",
+   "label": "East",
+   "parent": "us-tx",
+   "kind": "region"
+  },
+  {
+   "name": "us-tx-central",
+   "label": "Central",
+   "parent": "us-tx",
+   "kind": "region"
+  },
+  {
+   "name": "us-tx-south",
+   "label": "South",
+   "parent": "us-tx",
+   "kind": "region"
+  },
+  {
+   "name": "us-tx-west",
+   "label": "West",
+   "parent": "us-tx",
+   "kind": "region"
+  },
+  {
+   "name": "us-tx-dfw",
+   "label": "Dallas\u2013Fort Worth",
+   "parent": "us-tx-north",
+   "kind": "metro"
+  },
+  {
+   "name": "us-tx-dal",
+   "label": "Dallas",
+   "parent": "us-tx-dfw",
+   "kind": "metro",
+   "counties": [
+    "Collin",
+    "Dallas",
+    "Denton",
+    "Ellis",
+    "Hunt",
+    "Kaufman",
+    "Rockwall"
+   ],
+   "edgeCounties": [
+    "Fannin",
+    "Grayson",
+    "Henderson",
+    "Navarro",
+    "Van Zandt"
+   ]
+  },
+  {
+   "name": "us-tx-ftw",
+   "label": "Fort Worth",
+   "parent": "us-tx-dfw",
+   "kind": "metro",
+   "counties": [
+    "Johnson",
+    "Parker",
+    "Tarrant",
+    "Wise"
+   ],
+   "edgeCounties": [
+    "Cooke",
+    "Hill",
+    "Hood",
+    "Jack",
+    "Palo Pinto",
+    "Somervell"
+   ]
+  },
+  {
+   "name": "us-tx-aus",
+   "label": "Austin",
+   "parent": "us-tx-central",
+   "kind": "metro",
+   "counties": [
+    "Bastrop",
+    "Caldwell",
+    "Hays",
+    "Travis",
+    "Williamson"
+   ],
+   "edgeCounties": [
+    "Blanco",
+    "Burnet",
+    "Lee",
+    "Milam"
+   ]
+  },
+  {
+   "name": "us-tx-sat",
+   "label": "San Antonio",
+   "parent": "us-tx-central",
+   "kind": "metro",
+   "counties": [
+    "Atascosa",
+    "Bandera",
+    "Bexar",
+    "Comal",
+    "Guadalupe",
+    "Kendall",
+    "Medina",
+    "Wilson"
+   ],
+   "edgeCounties": [
+    "Frio",
+    "Gillespie",
+    "Gonzales",
+    "Karnes",
+    "Kerr"
+   ]
+  },
+  {
+   "name": "us-tx-hou",
+   "label": "Houston",
+   "parent": "us-tx-east",
+   "kind": "metro",
+   "counties": [
+    "Austin",
+    "Brazoria",
+    "Chambers",
+    "Fort Bend",
+    "Galveston",
+    "Harris",
+    "Liberty",
+    "Montgomery",
+    "San Jacinto",
+    "Waller"
+   ],
+   "edgeCounties": [
+    "Colorado",
+    "Grimes",
+    "Matagorda",
+    "Walker",
+    "Washington",
+    "Wharton"
+   ]
+  }
+ ],
+ "counties": {
+  "001": {
+   "name": "Anderson",
+   "region": "east"
+  },
+  "003": {
+   "name": "Andrews",
+   "region": "west"
+  },
+  "005": {
+   "name": "Angelina",
+   "region": "east"
+  },
+  "007": {
+   "name": "Aransas",
+   "region": "south"
+  },
+  "009": {
+   "name": "Archer",
+   "region": "north"
+  },
+  "011": {
+   "name": "Armstrong",
+   "region": "west"
+  },
+  "013": {
+   "name": "Atascosa",
+   "region": "central"
+  },
+  "015": {
+   "name": "Austin",
+   "region": "east"
+  },
+  "017": {
+   "name": "Bailey",
+   "region": "west"
+  },
+  "019": {
+   "name": "Bandera",
+   "region": "central"
+  },
+  "021": {
+   "name": "Bastrop",
+   "region": "central"
+  },
+  "023": {
+   "name": "Baylor",
+   "region": "north"
+  },
+  "025": {
+   "name": "Bee",
+   "region": "south"
+  },
+  "027": {
+   "name": "Bell",
+   "region": "central"
+  },
+  "029": {
+   "name": "Bexar",
+   "region": "central"
+  },
+  "031": {
+   "name": "Blanco",
+   "region": "central"
+  },
+  "033": {
+   "name": "Borden",
+   "region": "west"
+  },
+  "035": {
+   "name": "Bosque",
+   "region": "central"
+  },
+  "037": {
+   "name": "Bowie",
+   "region": "east"
+  },
+  "039": {
+   "name": "Brazoria",
+   "region": "east"
+  },
+  "041": {
+   "name": "Brazos",
+   "region": "central"
+  },
+  "043": {
+   "name": "Brewster",
+   "region": "west"
+  },
+  "045": {
+   "name": "Briscoe",
+   "region": "west"
+  },
+  "047": {
+   "name": "Brooks",
+   "region": "south"
+  },
+  "049": {
+   "name": "Brown",
+   "region": "central"
+  },
+  "051": {
+   "name": "Burleson",
+   "region": "central"
+  },
+  "053": {
+   "name": "Burnet",
+   "region": "central"
+  },
+  "055": {
+   "name": "Caldwell",
+   "region": "central"
+  },
+  "057": {
+   "name": "Calhoun",
+   "region": "south"
+  },
+  "059": {
+   "name": "Callahan",
+   "region": "west"
+  },
+  "061": {
+   "name": "Cameron",
+   "region": "south"
+  },
+  "063": {
+   "name": "Camp",
+   "region": "east"
+  },
+  "065": {
+   "name": "Carson",
+   "region": "west"
+  },
+  "067": {
+   "name": "Cass",
+   "region": "east"
+  },
+  "069": {
+   "name": "Castro",
+   "region": "west"
+  },
+  "071": {
+   "name": "Chambers",
+   "region": "east"
+  },
+  "073": {
+   "name": "Cherokee",
+   "region": "east"
+  },
+  "075": {
+   "name": "Childress",
+   "region": "west"
+  },
+  "077": {
+   "name": "Clay",
+   "region": "north"
+  },
+  "079": {
+   "name": "Cochran",
+   "region": "west"
+  },
+  "081": {
+   "name": "Coke",
+   "region": "west"
+  },
+  "083": {
+   "name": "Coleman",
+   "region": "central"
+  },
+  "085": {
+   "name": "Collin",
+   "region": "north"
+  },
+  "087": {
+   "name": "Collingsworth",
+   "region": "west"
+  },
+  "089": {
+   "name": "Colorado",
+   "region": "central"
+  },
+  "091": {
+   "name": "Comal",
+   "region": "central"
+  },
+  "093": {
+   "name": "Comanche",
+   "region": "central"
+  },
+  "095": {
+   "name": "Concho",
+   "region": "west"
+  },
+  "097": {
+   "name": "Cooke",
+   "region": "north"
+  },
+  "099": {
+   "name": "Coryell",
+   "region": "central"
+  },
+  "101": {
+   "name": "Cottle",
+   "region": "west"
+  },
+  "103": {
+   "name": "Crane",
+   "region": "west"
+  },
+  "105": {
+   "name": "Crockett",
+   "region": "west"
+  },
+  "107": {
+   "name": "Crosby",
+   "region": "west"
+  },
+  "109": {
+   "name": "Culberson",
+   "region": "west"
+  },
+  "111": {
+   "name": "Dallam",
+   "region": "west"
+  },
+  "113": {
+   "name": "Dallas",
+   "region": "north"
+  },
+  "115": {
+   "name": "Dawson",
+   "region": "west"
+  },
+  "117": {
+   "name": "Deaf Smith",
+   "region": "west"
+  },
+  "119": {
+   "name": "Delta",
+   "region": "east"
+  },
+  "121": {
+   "name": "Denton",
+   "region": "north"
+  },
+  "123": {
+   "name": "DeWitt",
+   "region": "south"
+  },
+  "125": {
+   "name": "Dickens",
+   "region": "west"
+  },
+  "127": {
+   "name": "Dimmit",
+   "region": "south"
+  },
+  "129": {
+   "name": "Donley",
+   "region": "west"
+  },
+  "131": {
+   "name": "Duval",
+   "region": "south"
+  },
+  "133": {
+   "name": "Eastland",
+   "region": "north"
+  },
+  "135": {
+   "name": "Ector",
+   "region": "west"
+  },
+  "137": {
+   "name": "Edwards",
+   "region": "south"
+  },
+  "139": {
+   "name": "Ellis",
+   "region": "north"
+  },
+  "141": {
+   "name": "El Paso",
+   "region": "west"
+  },
+  "143": {
+   "name": "Erath",
+   "region": "north"
+  },
+  "145": {
+   "name": "Falls",
+   "region": "central"
+  },
+  "147": {
+   "name": "Fannin",
+   "region": "north"
+  },
+  "149": {
+   "name": "Fayette",
+   "region": "central"
+  },
+  "151": {
+   "name": "Fisher",
+   "region": "west"
+  },
+  "153": {
+   "name": "Floyd",
+   "region": "west"
+  },
+  "155": {
+   "name": "Foard",
+   "region": "west"
+  },
+  "157": {
+   "name": "Fort Bend",
+   "region": "east"
+  },
+  "159": {
+   "name": "Franklin",
+   "region": "east"
+  },
+  "161": {
+   "name": "Freestone",
+   "region": "east"
+  },
+  "163": {
+   "name": "Frio",
+   "region": "south"
+  },
+  "165": {
+   "name": "Gaines",
+   "region": "west"
+  },
+  "167": {
+   "name": "Galveston",
+   "region": "east"
+  },
+  "169": {
+   "name": "Garza",
+   "region": "west"
+  },
+  "171": {
+   "name": "Gillespie",
+   "region": "central"
+  },
+  "173": {
+   "name": "Glasscock",
+   "region": "west"
+  },
+  "175": {
+   "name": "Goliad",
+   "region": "south"
+  },
+  "177": {
+   "name": "Gonzales",
+   "region": "central"
+  },
+  "179": {
+   "name": "Gray",
+   "region": "west"
+  },
+  "181": {
+   "name": "Grayson",
+   "region": "north"
+  },
+  "183": {
+   "name": "Gregg",
+   "region": "east"
+  },
+  "185": {
+   "name": "Grimes",
+   "region": "central"
+  },
+  "187": {
+   "name": "Guadalupe",
+   "region": "central"
+  },
+  "189": {
+   "name": "Hale",
+   "region": "west"
+  },
+  "191": {
+   "name": "Hall",
+   "region": "west"
+  },
+  "193": {
+   "name": "Hamilton",
+   "region": "central"
+  },
+  "195": {
+   "name": "Hansford",
+   "region": "west"
+  },
+  "197": {
+   "name": "Hardeman",
+   "region": "west"
+  },
+  "199": {
+   "name": "Hardin",
+   "region": "east"
+  },
+  "201": {
+   "name": "Harris",
+   "region": "east"
+  },
+  "203": {
+   "name": "Harrison",
+   "region": "east"
+  },
+  "205": {
+   "name": "Hartley",
+   "region": "west"
+  },
+  "207": {
+   "name": "Haskell",
+   "region": "west"
+  },
+  "209": {
+   "name": "Hays",
+   "region": "central"
+  },
+  "211": {
+   "name": "Hemphill",
+   "region": "west"
+  },
+  "213": {
+   "name": "Henderson",
+   "region": "east"
+  },
+  "215": {
+   "name": "Hidalgo",
+   "region": "south"
+  },
+  "217": {
+   "name": "Hill",
+   "region": "central"
+  },
+  "219": {
+   "name": "Hockley",
+   "region": "west"
+  },
+  "221": {
+   "name": "Hood",
+   "region": "north"
+  },
+  "223": {
+   "name": "Hopkins",
+   "region": "east"
+  },
+  "225": {
+   "name": "Houston",
+   "region": "east"
+  },
+  "227": {
+   "name": "Howard",
+   "region": "west"
+  },
+  "229": {
+   "name": "Hudspeth",
+   "region": "west"
+  },
+  "231": {
+   "name": "Hunt",
+   "region": "north"
+  },
+  "233": {
+   "name": "Hutchinson",
+   "region": "west"
+  },
+  "235": {
+   "name": "Irion",
+   "region": "west"
+  },
+  "237": {
+   "name": "Jack",
+   "region": "north"
+  },
+  "239": {
+   "name": "Jackson",
+   "region": "south"
+  },
+  "241": {
+   "name": "Jasper",
+   "region": "east"
+  },
+  "243": {
+   "name": "Jeff Davis",
+   "region": "west"
+  },
+  "245": {
+   "name": "Jefferson",
+   "region": "east"
+  },
+  "247": {
+   "name": "Jim Hogg",
+   "region": "south"
+  },
+  "249": {
+   "name": "Jim Wells",
+   "region": "south"
+  },
+  "251": {
+   "name": "Johnson",
+   "region": "north"
+  },
+  "253": {
+   "name": "Jones",
+   "region": "west"
+  },
+  "255": {
+   "name": "Karnes",
+   "region": "south"
+  },
+  "257": {
+   "name": "Kaufman",
+   "region": "north"
+  },
+  "259": {
+   "name": "Kendall",
+   "region": "central"
+  },
+  "261": {
+   "name": "Kenedy",
+   "region": "south"
+  },
+  "263": {
+   "name": "Kent",
+   "region": "west"
+  },
+  "265": {
+   "name": "Kerr",
+   "region": "central"
+  },
+  "267": {
+   "name": "Kimble",
+   "region": "central"
+  },
+  "269": {
+   "name": "King",
+   "region": "west"
+  },
+  "271": {
+   "name": "Kinney",
+   "region": "south"
+  },
+  "273": {
+   "name": "Kleberg",
+   "region": "south"
+  },
+  "275": {
+   "name": "Knox",
+   "region": "west"
+  },
+  "277": {
+   "name": "Lamar",
+   "region": "east"
+  },
+  "279": {
+   "name": "Lamb",
+   "region": "west"
+  },
+  "281": {
+   "name": "Lampasas",
+   "region": "central"
+  },
+  "283": {
+   "name": "La Salle",
+   "region": "south"
+  },
+  "285": {
+   "name": "Lavaca",
+   "region": "central"
+  },
+  "287": {
+   "name": "Lee",
+   "region": "central"
+  },
+  "289": {
+   "name": "Leon",
+   "region": "east"
+  },
+  "291": {
+   "name": "Liberty",
+   "region": "east"
+  },
+  "293": {
+   "name": "Limestone",
+   "region": "central"
+  },
+  "295": {
+   "name": "Lipscomb",
+   "region": "west"
+  },
+  "297": {
+   "name": "Live Oak",
+   "region": "south"
+  },
+  "299": {
+   "name": "Llano",
+   "region": "central"
+  },
+  "301": {
+   "name": "Loving",
+   "region": "west"
+  },
+  "303": {
+   "name": "Lubbock",
+   "region": "west"
+  },
+  "305": {
+   "name": "Lynn",
+   "region": "west"
+  },
+  "307": {
+   "name": "McCulloch",
+   "region": "central"
+  },
+  "309": {
+   "name": "McLennan",
+   "region": "central"
+  },
+  "311": {
+   "name": "McMullen",
+   "region": "south"
+  },
+  "313": {
+   "name": "Madison",
+   "region": "east"
+  },
+  "315": {
+   "name": "Marion",
+   "region": "east"
+  },
+  "317": {
+   "name": "Martin",
+   "region": "west"
+  },
+  "319": {
+   "name": "Mason",
+   "region": "central"
+  },
+  "321": {
+   "name": "Matagorda",
+   "region": "east"
+  },
+  "323": {
+   "name": "Maverick",
+   "region": "south"
+  },
+  "325": {
+   "name": "Medina",
+   "region": "central"
+  },
+  "327": {
+   "name": "Menard",
+   "region": "west"
+  },
+  "329": {
+   "name": "Midland",
+   "region": "west"
+  },
+  "331": {
+   "name": "Milam",
+   "region": "central"
+  },
+  "333": {
+   "name": "Mills",
+   "region": "central"
+  },
+  "335": {
+   "name": "Mitchell",
+   "region": "west"
+  },
+  "337": {
+   "name": "Montague",
+   "region": "north"
+  },
+  "339": {
+   "name": "Montgomery",
+   "region": "east"
+  },
+  "341": {
+   "name": "Moore",
+   "region": "west"
+  },
+  "343": {
+   "name": "Morris",
+   "region": "east"
+  },
+  "345": {
+   "name": "Motley",
+   "region": "west"
+  },
+  "347": {
+   "name": "Nacogdoches",
+   "region": "east"
+  },
+  "349": {
+   "name": "Navarro",
+   "region": "central"
+  },
+  "351": {
+   "name": "Newton",
+   "region": "east"
+  },
+  "353": {
+   "name": "Nolan",
+   "region": "west"
+  },
+  "355": {
+   "name": "Nueces",
+   "region": "south"
+  },
+  "357": {
+   "name": "Ochiltree",
+   "region": "west"
+  },
+  "359": {
+   "name": "Oldham",
+   "region": "west"
+  },
+  "361": {
+   "name": "Orange",
+   "region": "east"
+  },
+  "363": {
+   "name": "Palo Pinto",
+   "region": "north"
+  },
+  "365": {
+   "name": "Panola",
+   "region": "east"
+  },
+  "367": {
+   "name": "Parker",
+   "region": "north"
+  },
+  "369": {
+   "name": "Parmer",
+   "region": "west"
+  },
+  "371": {
+   "name": "Pecos",
+   "region": "west"
+  },
+  "373": {
+   "name": "Polk",
+   "region": "east"
+  },
+  "375": {
+   "name": "Potter",
+   "region": "west"
+  },
+  "377": {
+   "name": "Presidio",
+   "region": "west"
+  },
+  "379": {
+   "name": "Rains",
+   "region": "east"
+  },
+  "381": {
+   "name": "Randall",
+   "region": "west"
+  },
+  "383": {
+   "name": "Reagan",
+   "region": "west"
+  },
+  "385": {
+   "name": "Real",
+   "region": "south"
+  },
+  "387": {
+   "name": "Red River",
+   "region": "east"
+  },
+  "389": {
+   "name": "Reeves",
+   "region": "west"
+  },
+  "391": {
+   "name": "Refugio",
+   "region": "south"
+  },
+  "393": {
+   "name": "Roberts",
+   "region": "west"
+  },
+  "395": {
+   "name": "Robertson",
+   "region": "central"
+  },
+  "397": {
+   "name": "Rockwall",
+   "region": "north"
+  },
+  "399": {
+   "name": "Runnels",
+   "region": "west"
+  },
+  "401": {
+   "name": "Rusk",
+   "region": "east"
+  },
+  "403": {
+   "name": "Sabine",
+   "region": "east"
+  },
+  "405": {
+   "name": "San Augustine",
+   "region": "east"
+  },
+  "407": {
+   "name": "San Jacinto",
+   "region": "east"
+  },
+  "409": {
+   "name": "San Patricio",
+   "region": "south"
+  },
+  "411": {
+   "name": "San Saba",
+   "region": "central"
+  },
+  "413": {
+   "name": "Schleicher",
+   "region": "west"
+  },
+  "415": {
+   "name": "Scurry",
+   "region": "west"
+  },
+  "417": {
+   "name": "Shackelford",
+   "region": "west"
+  },
+  "419": {
+   "name": "Shelby",
+   "region": "east"
+  },
+  "421": {
+   "name": "Sherman",
+   "region": "west"
+  },
+  "423": {
+   "name": "Smith",
+   "region": "east"
+  },
+  "425": {
+   "name": "Somervell",
+   "region": "north"
+  },
+  "427": {
+   "name": "Starr",
+   "region": "south"
+  },
+  "429": {
+   "name": "Stephens",
+   "region": "north"
+  },
+  "431": {
+   "name": "Sterling",
+   "region": "west"
+  },
+  "433": {
+   "name": "Stonewall",
+   "region": "west"
+  },
+  "435": {
+   "name": "Sutton",
+   "region": "west"
+  },
+  "437": {
+   "name": "Swisher",
+   "region": "west"
+  },
+  "439": {
+   "name": "Tarrant",
+   "region": "north"
+  },
+  "441": {
+   "name": "Taylor",
+   "region": "west"
+  },
+  "443": {
+   "name": "Terrell",
+   "region": "west"
+  },
+  "445": {
+   "name": "Terry",
+   "region": "west"
+  },
+  "447": {
+   "name": "Throckmorton",
+   "region": "north"
+  },
+  "449": {
+   "name": "Titus",
+   "region": "east"
+  },
+  "451": {
+   "name": "Tom Green",
+   "region": "west"
+  },
+  "453": {
+   "name": "Travis",
+   "region": "central"
+  },
+  "455": {
+   "name": "Trinity",
+   "region": "east"
+  },
+  "457": {
+   "name": "Tyler",
+   "region": "east"
+  },
+  "459": {
+   "name": "Upshur",
+   "region": "east"
+  },
+  "461": {
+   "name": "Upton",
+   "region": "west"
+  },
+  "463": {
+   "name": "Uvalde",
+   "region": "south"
+  },
+  "465": {
+   "name": "Val Verde",
+   "region": "south"
+  },
+  "467": {
+   "name": "Van Zandt",
+   "region": "east"
+  },
+  "469": {
+   "name": "Victoria",
+   "region": "south"
+  },
+  "471": {
+   "name": "Walker",
+   "region": "east"
+  },
+  "473": {
+   "name": "Waller",
+   "region": "east"
+  },
+  "475": {
+   "name": "Ward",
+   "region": "west"
+  },
+  "477": {
+   "name": "Washington",
+   "region": "central"
+  },
+  "479": {
+   "name": "Webb",
+   "region": "south"
+  },
+  "481": {
+   "name": "Wharton",
+   "region": "east"
+  },
+  "483": {
+   "name": "Wheeler",
+   "region": "west"
+  },
+  "485": {
+   "name": "Wichita",
+   "region": "north"
+  },
+  "487": {
+   "name": "Wilbarger",
+   "region": "north"
+  },
+  "489": {
+   "name": "Willacy",
+   "region": "south"
+  },
+  "491": {
+   "name": "Williamson",
+   "region": "central"
+  },
+  "493": {
+   "name": "Wilson",
+   "region": "central"
+  },
+  "495": {
+   "name": "Winkler",
+   "region": "west"
+  },
+  "497": {
+   "name": "Wise",
+   "region": "north"
+  },
+  "499": {
+   "name": "Wood",
+   "region": "east"
+  },
+  "501": {
+   "name": "Yoakum",
+   "region": "west"
+  },
+  "503": {
+   "name": "Young",
+   "region": "north"
+  },
+  "505": {
+   "name": "Zapata",
+   "region": "south"
+  },
+  "507": {
+   "name": "Zavala",
+   "region": "south"
+  }
+ }
+}

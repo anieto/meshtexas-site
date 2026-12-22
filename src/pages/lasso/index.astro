@@ -250,6 +250,13 @@ import "../../styles/lasso.css";
       <p class="actions"><button class="btn" id="btn-backup-key" type="button">Download identity backup</button> <span id="backup-status" class="muted" role="status"></span></p>
     </div>
 
+    <div class="field scopes" id="scope-field" hidden>
+      <label for="scope-county">Region scopes <span class="muted">(optional)</span></label>
+      <select id="scope-county"><option value="">Don't set region scopes</option></select>
+      <span class="hint" id="scope-hint"></span>
+      <p class="scope-result" id="scope-result" role="status" hidden></p>
+    </div>
+
     <p class="field check" id="regions-field" hidden>
       <label for="regions-enabled"><input id="regions-enabled" type="checkbox"> Set the region scope</label>
       <span class="hint" id="regions-hint"></span>
@@ -309,7 +316,8 @@ import "../../styles/lasso.css";
       Firmware comes from <a href="https://github.com/meshcore-dev/MeshCore/releases">MeshCore's GitHub releases</a>
       and is checked against GitHub's published SHA-256 in your browser before flashing. Nothing about your
       radio leaves this computer. Lasso is built on Zach Fouts's
-      <a href="https://github.com/zfouts/flasher.lhtx.org">Liberty Hill Mesh configurator</a>.
+      <a href="https://github.com/zfouts/flasher.lhtx.org">Liberty Hill Mesh configurator</a>. Region scopes follow
+      <a href="https://comchan.net/region-scopes/">Comchan's draft Texas proposal</a>, used with permission.
     </p>
   </section>
 </Layout>

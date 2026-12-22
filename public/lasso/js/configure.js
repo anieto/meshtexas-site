@@ -8,6 +8,7 @@
  */
 
 import { planChannels } from './directory.js';
+import { needsAllowFlood } from './scopes.js';
 
 /** Sentinel a step returns to mark itself skipped rather than done. */
 export const SKIP = Symbol('skip');
@@ -263,14 +264,17 @@ export function planCompanion(client, { name, gps, device, selfInfo, profile, ch
  * Optional, because firmware without the `region` command answers "Unknown
  * command" and that should skip the step, not fail the whole run.
  */
-function regionSteps(client, regions) {
+function regionSteps(client, regions, { legacy = false } = {}) {
   if (!regions.length) return [];
   return [{
     label: 'Set region scope',
     optional: true,
     run: async () => {
       const existing = await client.listRegions();
-      for (const { name, parent } of regions) await client.putRegion(name, parent);
+      for (const { name, parent } of regions) {
+        await client.putRegion(name, parent);
+        if (legacy) await client.allowRegionFlood(name);
+      }
       await client.saveRegions();
 
       const set = regions.map((r) => r.name).join(', ');
@@ -291,7 +295,10 @@ export function planRepeater(client, { name, gps, device, profile, regions = fal
         return `whole mesh every ${profile.floodAdvertHours} h, neighbours every ${profile.zeroHopAdvertMinutes} min`;
       },
     },
-    ...regionSteps(client, regions ? profile.regions ?? [] : []),
+    // `regions` is true for the config's fixed list, or the list itself (picked by county).
+    ...regionSteps(client, Array.isArray(regions) ? regions : regions ? profile.regions ?? [] : [], {
+      legacy: needsAllowFlood(device?.firmwareVersion),
+    }),
     ...gpsSteps(client, gps),
     clockStep(client),
     {

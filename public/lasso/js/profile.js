@@ -139,6 +139,16 @@ function validateDirectoryConfig(directory) {
   return { url };
 }
 
+/** Optional county scope picker: `regionScopes: { url }` naming the data file. */
+function validateRegionScopesConfig(rs) {
+  if (rs == null) return null;
+  const url = rs?.url;
+  if (typeof url !== 'string' || !/^(https?:\/\/|\/)/.test(url)) {
+    throw new ConfigError(`config.json: regionScopes.url must be a path starting with / or an http(s) URL, got ${JSON.stringify(url)}`);
+  }
+  return { url };
+}
+
 /**
  * Turns raw config.json into the profile the app uses, or throws a message
  * that names the offending field. Pure, so tests can run it without a browser.
@@ -190,6 +200,7 @@ export function validateConfig(raw) {
     otherRegions,
     regions: validateRegions(raw),
     directory: validateDirectoryConfig(raw.directory),
+    regionScopes: validateRegionScopesConfig(raw.regionScopes),
   };
 }
 

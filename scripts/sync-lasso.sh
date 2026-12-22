@@ -11,9 +11,9 @@ if [ -n "$(git -C "$SRC" status --porcelain)" ]; then
   echo "Lasso checkout has uncommitted changes; commit first so the pin means something" >&2; exit 1
 fi
 COMMIT=$(git -C "$SRC" rev-parse HEAD)
-rm -rf "$DEST/js" "$DEST/vendor" functions/_shared/lasso/upstream
+rm -rf "$DEST/js" "$DEST/vendor" "$DEST/region-scopes" functions/_shared/lasso/upstream
 mkdir -p "$DEST" functions/_shared/lasso/upstream
-cp -R "$SRC/public/js" "$SRC/public/vendor" "$DEST/"
+cp -R "$SRC/public/js" "$SRC/public/vendor" "$SRC/public/region-scopes" "$DEST/"
 cp "$SRC/public/boards.json" "$DEST/boards.json"
 cp "$SRC/src/releases.js" "$SRC/src/boards.js" functions/_shared/lasso/upstream/
 cp "$SRC/LICENSE" "$DEST/LICENSE"
