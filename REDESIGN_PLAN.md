@@ -185,18 +185,13 @@ The remaining launch checks are real form/email delivery and Turnstile behavior,
 
 ## Statewide Live Map entry — December 3, 2026
 
-Pending improvement from reviewer feedback: main-site **Live Map** links should open the full Texas network, even after a visitor has used a **Regional live map** link. Regional links should continue to select and frame their requested region.
+Revised after review: use the Analyzer's actual **All** region selection and its existing Texas-specific `fitBounds` behavior, rather than an explicit region list and fixed zoom. The first website-only approach was too wide and bypassed that framing, and was not pushed.
 
-Checked the deployed analyzer's public `live.js` and `region-filter.js` on December 3. Regional URL selections persist in `meshcore-region-filter`; map movements persist in `live-map-view`. A plain `#/live` link restores both. Explicit `lat`, `lon`, and `zoom` parameters override the saved viewport, but do not clear the region filter. An empty `region=` is ignored; there is no explicit supported statewide/reset URL in the inspected handlers. Do not use an invalid region code as a reset workaround.
+Analyzer change is being prepared on `codex/statewide-all-region`, based on `origin/meshtexas-production`, in the isolated CoreScope worktree. An explicit `#/live?region=all` must clear stored selection before initial requests and on SPA navigation. After region configuration and coordinate initialization settle, the existing `recenterMapToRegion(null)` frames Texas. Existing explicit viewport URLs retain precedence; normal URLs retain saved preferences. No new map bounds/configuration values are introduced.
 
-Implementation proposal (not implemented):
+Website links are prepared locally to use `site.liveMap` with `?region=all`. Community links use the separate `regionalLiveMap(code)` helper so they remain region-specific. Hardcoded general links in Privacy, Join, and the relevant Learn guides were also updated.
 
-- Add a documented analyzer URL option, provisionally `#/live?view=texas`, that clears the active regional filter and fits the full Texas view before loading/displaying region-scoped activity. The parameter name is a proposal, not an existing capability.
-- Define the statewide view using configured Texas bounds or the configured Texas region set, rather than only currently reporting nodes. Preserve unrelated preferences such as theme and map layers.
-- After the analyzer supports and deploys this option, update statewide Live Map entry links in the header, footer, homepage, and other general entry points. Leave region-specific links unchanged.
-- Verify: regional link → return to website → main Live Map shows all Texas with no regional restriction; another regional link still selects and frames its region. Test fresh loads, existing analyzer tabs/hash navigation, mobile, and Safari. Ordinary analyzer visits without the explicit statewide option may retain their remembered view.
-
-This requires a small coordinated analyzer change; changing site links alone to a centered Texas viewport would leave the remembered region filter active. Only this plan was updated during the investigation.
+Deployment order: test/review and deploy the Analyzer change first, verify the supported All URL on the hosted Analyzer, then push the website changes to the preview branch. Do not publish website links to an unsupported All parameter. This removes the need to maintain a list of all Texas region codes in the website.
 
 ## Reviewer feedback preview and rollback — December 3, 2026
 
@@ -219,7 +214,50 @@ Remaining feedback work:
 
 - Logo: only a flattened existing logo was found. Obtain/locate the original transparent/vector Texas outline and wordmark before replacing it. Preserve the existing artwork for rollback.
 - Geographic search: all names already present in listing areas/descriptions remain searchable, and the four previously unlisted regions now participate. A complete town/county-to-group index still requires verified service-area data. Do not imply radio coverage or group membership from geographic proximity alone.
-- Map: statewide reset remains the coordinated analyzer follow-up above; no analyzer source or main-site map destinations were changed in this batch.
+- Map: actual All-region links are prepared locally; deploy the coordinated Analyzer support before the website links. See the statewide entry section above.
 - Realtime homepage embedding: no new feed or iframe was added; the existing recording is explicitly labeled. Evaluate performance and fallback behavior before a separate live-embed experiment.
 
 Reference checks: MeshCore's own company announcement uses “MeshCore Technologies Limited” (`https://blog.meshcore.io/2026/07/04/help-us-save-meshcore`). MeshPeaks identifies itself as an RF planning tool for LoRa, MeshCore, and Meshtastic (`https://meshpeaks.com/`). New explanatory wording is written for MeshTexas rather than copied from these resources.
+
+### Logo direction preference — December 3, 2026
+
+The user likes the packet-in-transit concept saved as `public/images/meshtexas-logo-packet-route-preview.png`: Texas outline, a simple three-node route, and one orange packet in transit. Preserve this as a preferred option. The prior dense meshes, surrounding circular mesh, inner circular mesh, city network, and five-node network were not preferred. Do not replace the current site logo without reviewing the chosen concept in context.
+
+Explore an original node-and-link Texas silhouette inspired by the general approach of NTXMesh (`https://ntxmesh.com/`), without copying its specific artwork. Keep the MeshTexas blue/orange identity and consider incorporating the preferred packet-route motif. Provide light and dark versions: navy structure/text on light backgrounds, pale blue/near-white structure/text on dark backgrounds, with orange accents retained. Transparent backgrounds, small-size legibility, and a simplified icon-only treatment matter for header/mobile use. The packet-route option must also receive a dark-friendly treatment if selected; navy artwork alone is unsuitable on the current dark background.
+
+Logo clarification: the NTXMesh-inspired exploration should fill the Texas interior with connected nodes while retaining a continuous state outline—not construct only the perimeter from nodes. Latest exploration: `public/images/meshtexas-logo-filled-node-preview.png`. Packet-route concept remains separately preserved as a preferred alternative. Theme-specific colors still need finishing after selection.
+
+Further logo clarification: use an opaque filled Texas silhouette beneath scattered dots and short mesh links, rather than an empty outline with a connected wireframe. Reference screenshot demonstrates the solid state fill plus overlay pattern. Current original blue/orange exploration: `public/images/meshtexas-logo-solid-state-mesh-preview.png`. Preserve packet-route alternative. No site logo replacement yet.
+
+### Provisional new logo selected — December 3, 2026
+
+User selected the solid navy Texas silhouette with scattered blue/orange dots and several longer, lightly branched chains as the conditional new logo (`public/images/meshtexas-logo-long-chains-orange-preview.png`). The animated treatment in `public/previews/logo-packet.html` is also preferred: a single orange packet cycles among three existing chains, with no pause button and a static reduced-motion state. Light mode uses navy TEXAS lettering; dark mode uses pale TEXAS lettering while preserving the navy-filled state, blue edge, and orange accents. Both treatments were reviewed in the browser preview. This supersedes earlier logo explorations as the provisional primary direction; preserve the packet-route alternative and original logo. Main-site header replacement and production promotion are not yet performed.
+
+Create a companion stacked lockup with MESH above TEXAS to the right of the same state emblem. Match the selected emblem and retain theme-aware lettering. Review the stacked version before deciding which layout to use at each breakpoint.
+
+### Three selected logo layouts — December 3, 2026
+
+User confirmed these three new logos. Canonical copies and details are saved in `public/brand/meshtexas/README.md`:
+
+1. Primary horizontal: `public/brand/meshtexas/meshtexas-primary-horizontal.png` — first selected new logo, state left / wordmark right, with the preferred alternating-packet animation and light/dark treatment demonstrated in `/previews/logo-packet`.
+2. Inline alternate: `public/brand/meshtexas/meshtexas-inline-alternate.svg` — latest corrected layout in `/previews/logo-knockout`, preserving the approved emblem geometry and applying a consistent transparent mask. Uses the adjacent primary PNG as a linked source.
+3. Square logo: `public/brand/meshtexas/meshtexas-square.png` — last stacked foreground-emblem version with negative-space clearance, from `meshtexas-logo-emblem-front-stacked-gap-preview.png`. Square-format design; original transparent canvas retained without distortion.
+
+These are the selected family, superseding intervening layout experiments. Legacy website logo is preserved. Site header replacement, finalized dark variants for square/inline, production asset cleanup, and publication remain separate steps.
+
+Logo PNG packaging: all three canonical logos now have PNG deliverables, including `public/brand/meshtexas/meshtexas-inline-alternate.png`. Verified all three have alpha channels, are non-opaque, and have fully transparent corner pixels. Primary/square backgrounds were already transparent; no background removal was needed. Keep intentional opaque navy state fill. SVG retained only as the alternate layout source.
+
+All three selected logos now have explicit `-light.png` and `-dark.png` versions in `public/brand/meshtexas/`. Dark versions change TEXAS to pale lettering while preserving the emblem and orange accents. Exported from existing artwork/masks to avoid generative shape drift. Verified PNG alpha transparency and visually inspected each dark variant. Unsuffixed PNGs remain light-mode copies. No site header replacement or push performed.
+
+Four-logo comparison page: `/previews/logo-review` includes primary, square/stacked, original inline (Alternative 1), and centered Lone Star inline (Alternative 2), each with downloadable light/dark PNGs. Controls toggle all animations and the theme. The two inline alternatives are adjacent (same desktop row, consecutive on mobile) for direct comparison. Main site logo remains unchanged.
+
+## Geographic community search — December 3, 2026
+
+Implemented locally: Census-based lookup for 1,863 Texas places and all 254 counties; clearer aliases and word-start listing matches; place choices for partial or ambiguous queries; separate nearby-group suggestions with approximate distances and a 100-mile limit. Existing contacts, map-region matches, and Discord fallback are preserved. No geographic association is treated as a confirmed service area or coverage claim.
+
+The geographic index is bundled locally, loaded on search focus, and needs no external geocoder, API key, or device location. Source hashes and a reproducible importer are included. See `docs/COMMUNITY_SEARCH.md` for source details, anchor choices, validation, update steps, and remaining group-confirmation work. Tests and browser checks pass; this work is not pushed. The independent All-region website link change still awaits Analyzer deployment.
+
+
+### Saved brand and preview archive
+
+Brand assets, emblem experiments, logo preview pages, and the existing merchandise preview are retained on main for direct-link review. These historical notes do not change the selected production header logo. Every static HTML page under `public/previews/` uses `noindex, nofollow`; the Astro merchandise preview uses the same directive. The search index excludes the entire `previews/` directory. Public site navigation and content do not link to preview routes. Local `output/` exports remain outside Git.

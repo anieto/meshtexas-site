@@ -40,11 +40,10 @@ const fail = (errors) => {
 const { index, errors } = await pagefind.createIndex();
 fail(errors);
 
-// Private admin screens, retired routes, and layout fragments are omitted.
+// Private admin screens, retired routes, layout fragments, and all previews are omitted.
 let pages = 0;
 for (const file of await readdir("dist", { recursive: true })) {
-  if (!file.endsWith(".html") || /^(partials|admin|repeaters)\//.test(file)
-    || file === "previews/merch/index.html")
+  if (!file.endsWith(".html") || /^(partials|admin|repeaters|previews)\//.test(file))
     continue;
   const url = "/" + file.replace(/(^|\/)index\.html$/, "$1");
   const page = await index.addHTMLFile({
