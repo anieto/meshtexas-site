@@ -69,7 +69,7 @@
 
 /* Form fields */
 #lasso .field { display: block; margin: 20px 0; }
-#lasso .field > label, #lasso fieldset > legend {
+#lasso .field > label:not(.role-option), #lasso fieldset > legend {
   display: block; margin-bottom: 6px; font-weight: 600; color: var(--text); font-size: 0.95rem;
 }
 #lasso .field .hint { display: block; margin-top: 6px; }

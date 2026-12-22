@@ -5,7 +5,7 @@
 // wait on, or get rate-limited by, GitHub, and a failed refresh keeps the
 // previous copy. If the store is empty a request fetches on demand.
 
-import { RELEASES_API, routeApi, summarizeReleases, upstreamAssetUrl } from "./upstream/releases.js";
+import { routeApi, summarizeReleases, upstreamAssetUrl, FIRMWARE_REPO } from "./upstream/releases.js";
 import { FLASHER_CONFIG_URL, reduceFlasherConfig } from "./upstream/boards.js";
 
 const FIRMWARE_TTL = 86400 * 7; // a tagged asset never changes
@@ -13,6 +13,10 @@ const LIST_EDGE_TTL = 60;
 const REFRESH_AFTER = 3 * 3600 * 1000; // older than this: refresh in the background
 const MAX_ASSET_BYTES = 16 * 1024 * 1024;
 const USER_AGENT = "meshtexas.org Lasso (firmware wizard)";
+// 12, not upstream's 30: four versions of each firmware type is plenty, and
+// GitHub's answer is several MB of JSON, which a Pages Function cannot parse
+// inside its CPU limit. Parsing only ever happens in a refresh.
+const RELEASES_API = `https://api.github.com/repos/${FIRMWARE_REPO}/releases?per_page=12`;
 
 const COMMON_HEADERS = {
   "x-content-type-options": "nosniff",
@@ -41,8 +45,9 @@ function problem(status, message, extra = {}) {
 /** Fetches a list from its upstream and stores it. Throws UpstreamError. */
 export async function refresh(kind, store) {
   const body = await LISTS[kind].load();
-  if (store) await store.put(kind, JSON.stringify(body));
-  return body;
+  const text = JSON.stringify(body);
+  if (store) await store.put(kind, text, { metadata: { fetchedAt: body.fetchedAt } });
+  return { text, fetchedAt: body.fetchedAt };
 }
 
 /** Cron entry point: refresh both lists; one failing does not stop the other. */
@@ -55,23 +60,29 @@ export async function refreshAll(store) {
   return outcomes;
 }
 
+// The stored copy is passed through as text, never parsed: a visitor's
+// request does no JSON work at all.
 async function serveList(kind, store, waitUntil) {
-  let body = store ? await store.get(kind, "json") : null;
-  if (!body) {
+  let stored = null;
+  if (store) {
+    const { value, metadata } = await store.getWithMetadata(kind, "text");
+    if (value) stored = { text: value, fetchedAt: metadata?.fetchedAt ?? "" };
+  }
+  if (!stored) {
     try {
-      body = await refresh(kind, store);
+      stored = await refresh(kind, store);
     } catch (err) {
       return problem(502, err.message, { upstream: err.upstream ?? LISTS[kind].upstream });
     }
-  } else if (Date.now() - Date.parse(body.fetchedAt) > REFRESH_AFTER) {
+  } else if (!stored.fetchedAt || Date.now() - Date.parse(stored.fetchedAt) > REFRESH_AFTER) {
     waitUntil(refresh(kind, store).catch((err) => console.error(`refresh ${kind} failed: ${err.message}`)));
   }
-  return new Response(JSON.stringify(body), {
+  return new Response(stored.text, {
     headers: {
       "content-type": "application/json; charset=utf-8",
       "cache-control": `public, max-age=${LIST_EDGE_TTL}`,
       "x-upstream-url": LISTS[kind].upstream,
-      "x-fetched-at": body.fetchedAt,
+      "x-fetched-at": stored.fetchedAt,
       ...COMMON_HEADERS,
     },
   });
