@@ -64,7 +64,7 @@ const regions = [...observerRegions].sort((a, b) => a.name.localeCompare(b.name)
                   <input type="text" id="dir-key" name="publicKey" maxlength="64" autocomplete="off" spellcheck="false" placeholder="64 hex characters">
                 </div>
                 <div class="form-row" data-room-only hidden>
-                  <label for="dir-password">Guest password (only if the owner agreed to publish it)</label>
+                  <label for="dir-password">Guest password</label>
                   <input type="text" id="dir-password" name="guestPassword" maxlength="15" autocomplete="off" placeholder="Leave empty for an open room">
                 </div>
                 <div class="form-row">
@@ -80,6 +80,7 @@ const regions = [...observerRegions].sort((a, b) => a.name.localeCompare(b.name)
                 <button type="button" class="btn btn-secondary btn-small" id="dir-lookup-btn">Find this room on the analyzer</button>
                 <div id="dir-lookup-results"></div>
               </div>
+              <p class="hint" data-room-only hidden>Only publish a guest password if the room's owner agreed to it. Leave it empty for an open room.</p>
               <p class="hint" data-channel-only>Channel names are saved in lowercase. The key comes from the exact name, so #MeshTexas and #meshtexas would be different channels.</p>
               <p class="registry-form-status" id="dir-form-status" role="status"></p>
               <div class="form-actions">
@@ -194,7 +195,7 @@ const regions = [...observerRegions].sort((a, b) => a.name.localeCompare(b.name)
           nameCell.append(el('div', { class: 'dir-sub dir-mono' }, (e.publicKey || '').slice(0, 16) + '…'),
             el('div', { class: 'dir-sub' }, e.guestPassword ? 'Guest password published' : 'Open room'));
         }
-        const active = el('td', {}, e.lastCheckedAt ? ago(e.lastActiveAt) : 'not checked yet');
+        const active = el('td', { 'data-label': 'Last active' }, e.lastCheckedAt ? ago(e.lastActiveAt) : 'not checked yet');
         if (isQuiet(e)) active.append(' ', el('span', { class: 'dir-flag' }, 'quiet'));
         const edit = el('button', { type: 'button', class: 'btn btn-secondary btn-small' }, 'Edit');
         edit.addEventListener('click', () => startEdit(e));
@@ -205,11 +206,11 @@ const regions = [...observerRegions].sort((a, b) => a.name.localeCompare(b.name)
         del.addEventListener('click', () => remove(e));
         tbody.append(el('tr', {},
           nameCell,
-          el('td', {}, e.kind === 'room' ? 'Room' : 'Channel'),
-          el('td', {}, e.region === 'TX' ? 'Statewide' : `${e.regionName} (${e.region})`),
-          el('td', {}, e.status === 'listed' ? 'Listed' : 'Hidden'),
+          el('td', { 'data-label': 'Type' }, e.kind === 'room' ? 'Room' : 'Channel'),
+          el('td', { 'data-label': 'Region' }, e.region === 'TX' ? 'Statewide' : `${e.regionName} (${e.region})`),
+          el('td', { 'data-label': 'Status' }, e.status === 'listed' ? 'Listed' : 'Hidden'),
           active,
-          el('td', {}, el('div', { class: 'dir-actions' }, edit, toggle, del))));
+          el('td', { 'data-label': 'Actions' }, el('div', { class: 'dir-actions' }, edit, toggle, del))));
       }
     }
 
@@ -346,7 +347,7 @@ const regions = [...observerRegions].sort((a, b) => a.name.localeCompare(b.name)
         setStatus(toolsStatus, '');
         box.replaceChildren(el('p', { class: 'hint' },
           'Channels the analyzer can read that aren\'t listed. Some groups keep their channel quiet on purpose, so add one only when it makes sense.'),
-          el('ul', { class: 'dir-unlisted' }, ...channels.map((c: any) =>
+          el('ul', { class: 'dir-unlisted', tabindex: '0', 'aria-label': 'Channels heard but not listed' }, ...channels.map((c: any) =>
             el('li', {}, el('strong', {}, c.name), ` · ${c.messageCount} messages · last ${ago(c.lastActivity)}`))));
       } catch (err) {
         setStatus(toolsStatus, (err as Error).message, 'error');
@@ -376,5 +377,15 @@ const regions = [...observerRegions].sort((a, b) => a.name.localeCompare(b.name)
   #dir-tbody .dir-actions { display: flex; gap: 0.4rem; }
   .dir-lookup { margin: 0.5rem 0 1rem; }
   .dir-lookup-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-top: 0.5rem; }
-  .dir-unlisted { margin: 0 0 1rem; padding-left: 1.2rem; font-size: 0.9rem; }
+  .dir-unlisted {
+    margin: 0 0 1rem; padding: 0.5rem 0.75rem 0.5rem 1.8rem; font-size: 0.9rem;
+    max-height: 16rem; overflow-y: auto;
+    border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-2);
+  }
+  @media (max-width: 700px) {
+    /* The name cell is the card's title: no label, name above its description. */
+    #dir-tbody td.dir-name { display: block; min-width: 0; max-width: none; }
+    #dir-tbody td.dir-name::before { display: none; }
+    #dir-tbody .dir-actions { flex-wrap: wrap; justify-content: flex-end; }
+  }
 </style>
