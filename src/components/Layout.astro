@@ -90,9 +90,7 @@ const ogImage = new URL(image, preview ? "https://new.meshtexas.org" : Astro.sit
       id="main-content"
       tabindex="-1"
       class:list={{
-        "mesh-surface mesh-surface-quiet interior-body":
-          Astro.url.pathname !== "/" &&
-          !Astro.url.pathname.startsWith("/admin"),
+        "mesh-surface mesh-surface-quiet interior-body": Astro.url.pathname !== "/",
       }}
     >
       <slot />

@@ -416,6 +416,7 @@ nav.site-nav {
   background-position: left -100px top 190px;
 }
 .interior-body > .page-intro,
+.interior-body > [data-pagefind-ignore] > .page-intro,
 .home-build-surface {
   background: var(--bg-2);
 }
