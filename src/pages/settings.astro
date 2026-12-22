@@ -304,9 +304,9 @@ const updated = new Date(`${rs.updated}T12:00:00Z`).toLocaleDateString("en-US", 
           <code>txdelay</code> (default 0.5) sets how long that wait can be for
           messages sent to everyone, and <code>direct.txdelay</code> (default
           0.3) does the same for messages sent along a known route. Larger values
-          mean fewer collisions but slower delivery. At Texas settings a short
-          message waits up to about a quarter second per hop at the defaults,
-          and up to a second at 2.
+          mean fewer collisions but slower delivery. At Texas radio settings a
+          short message can wait up to about half a second per hop at the
+          default, and up to about 2 seconds at 2. Longer messages wait longer.
         </p>
         <p>
           Dense meshes such as{" "}
