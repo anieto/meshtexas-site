@@ -24,8 +24,8 @@ export const recommendedSettings = {
   },
 
   repeaterAdverts: {
-    // Zero-hop adverts: firmware accepts 60–240 minutes (0 = off).
-    // PENDING DECISION: earlier advice said 6 h, which the firmware rejects.
+    // Zero-hop adverts: firmware accepts 60–240 minutes (0 = off), so every
+    // 4 hours is the longest it allows.
     zeroHopMinutes: 240,
     floodHours: 24, // firmware accepts 3–168
     why: "Neighbors learn about your repeater from zero-hop adverts; the daily flood advert puts it on maps across the state without adding much traffic.",
