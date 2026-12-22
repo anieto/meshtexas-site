@@ -3,6 +3,9 @@ import Layout from "../components/Layout.astro";
 import Callout from "../components/Callout.astro";
 import { site } from "../data/site";
 import { recommendedSettings as rs, pathHashMode } from "../data/recommended-settings.mjs";
+// Region scopes: the same data file and code Lasso's county picker uses.
+import scopeFile from "../../public/lasso/region-scopes/texas.json";
+import { validateScopeData, scopesForCounty } from "../../public/lasso/js/scopes.js";
 
 // Everything numeric on this page comes from recommended-settings.mjs, the same
 // file Lasso reads, so the page and the tool can't disagree.
@@ -17,6 +20,18 @@ const commands = rs.repeaterCommands.map((line) =>
   line.replace(/\{(\w+)\}/g, (_, key) => String(values[key as keyof typeof values])),
 );
 const zeroHopHours = adverts.zeroHopMinutes / 60;
+
+const scopeData = validateScopeData(scopeFile);
+// Example county: Travis (Austin), per the site's example-region rule.
+const travis = scopeData.counties.find((c) => c.name === "Travis")!;
+const exampleScopes = scopesForCounty(scopeData, travis.fips).carried;
+const scopeExample = [
+  ...exampleScopes.map((s) => (s.parent ? `region put ${s.name} ${s.parent}` : `region put ${s.name}`)),
+  "region save",
+];
+const scopeRows = scopeData.scopes
+  .filter((s) => s.kind === "region" || s.kind === "metro")
+  .map((s) => ({ name: s.name, label: s.label, parent: s.parent ?? "", kind: s.kind }));
 const updated = new Date(`${rs.updated}T12:00:00Z`).toLocaleDateString("en-US", {
   month: "long", day: "numeric", year: "numeric", timeZone: "UTC",
 });
@@ -47,6 +62,7 @@ const updated = new Date(`${rs.updated}T12:00:00Z`).toLocaleDateString("en-US", 
       <a href="#radio">Radio settings</a>{" "}
       <a href="#channels">Channels and rooms</a>{" "}
       <a href="#repeaters">Running a repeater</a>{" "}
+      <a href="#scopes">Region scopes</a>{" "}
       <a href="#data">Use this data</a>
     </aside>
     <div class="guide-content">
@@ -155,6 +171,88 @@ const updated = new Date(`${rs.updated}T12:00:00Z`).toLocaleDateString("en-US", 
           <a href="/observers">Add an observer</a>{" "}
           <a href={site.discord} target="_blank" rel="noopener">Ask in Discord</a>
         </div>
+      </article>
+
+      <article id="scopes">
+        <h2>Region scopes</h2>
+        <p>
+          Region scopes let a message travel only as far as it needs to. A
+          repeater forwards a scoped message only if it carries that exact
+          scope, so a <code>#weather</code> post scoped to{" "}
+          <code>us-tx-aus</code> stays around Austin instead of crossing the
+          state. Unscoped messages still go everywhere, as they do today.
+        </p>
+        <Callout variant="region-note" icon="!" heading="A draft, not a rule yet">
+          <p>
+            The Texas scope names come from{" "}
+            <a href={scopeData.proposal}>Comchan's draft proposal</a>. They
+            haven't been ratified and may change. Setting them only adds scopes,
+            so a later change is just another <code>region put</code>.
+          </p>
+        </Callout>
+
+        <h3>On a repeater</h3>
+        <p>
+          Every Texas repeater carries{" "}
+          {scopeData.carriedEverywhere.map((n, i) => (
+            <>{i > 0 && (i === scopeData.carriedEverywhere.length - 1 ? " and " : ", ")}<code>{n}</code></>
+          ))}, then the region its county is in, then its metro if it has one.{" "}
+          <a href="/lasso/">Lasso</a>{" "}works this out from your county. By hand,
+          a Travis County (Austin) repeater on firmware 1.15 or newer takes:
+        </p>
+        <pre><code>{scopeExample.join("\n")}</code></pre>
+        <ul>
+          <li>
+            Every level needs its own <code>region put</code>. The firmware
+            matches the exact name and never looks at the parent.
+          </li>
+          <li>
+            On firmware 1.14.x and older, add <code>region allowf</code> and the
+            scope name after each <code>region put</code>.
+          </li>
+          <li>
+            Keep unscoped traffic working: don't remove or deny flood on{" "}
+            <code>*</code>, and don't set <code>region default</code>. Older
+            nodes still depend on unscoped messages.
+          </li>
+        </ul>
+        <p>
+          Not sure of your region or metro?{" "}
+          <a href={scopeData.configurator}>Comchan's configurator</a>{" "}builds
+          the list from your county too.
+        </p>
+        <div class="table-scroll">
+          <table class="settings-table">
+            <thead>
+              <tr><th scope="col">Scope</th><th scope="col">Area</th><th scope="col">Sits under</th></tr>
+            </thead>
+            <tbody>
+              {scopeRows.map((r) => (
+                <tr>
+                  <td><code>{r.name}</code></td>
+                  <td>{r.label}{r.kind === "region" ? " (region)" : ""}</td>
+                  <td><code>{r.parent}</code></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <h3>On a companion (optional)</h3>
+        <p>
+          Phones don't carry scopes. Instead, the sender picks one per channel
+          in the MeshCore app (Set Region Scope on the channel), with an
+          app-wide default under Network Settings. A sensible start:
+        </p>
+        <ul>
+          <li>Public and <code>#meshtexas</code>: unscoped, or <code>us-tx</code>.</li>
+          <li><code>#weather</code> and <code>#bot</code>: your metro, such as <code>us-tx-aus</code>.</li>
+        </ul>
+        <p class="hint">
+          A scoped message only reaches repeaters that carry its scope, and many
+          Texas repeaters don't yet. Until your local repeaters have their scopes
+          set, a scoped post may not get as far as an unscoped one.
+        </p>
       </article>
 
       <article id="data">
