@@ -63,6 +63,7 @@ const updated = new Date(`${rs.updated}T12:00:00Z`).toLocaleDateString("en-US", 
       <a href="#channels">Channels and rooms</a>{" "}
       <a href="#repeaters">Running a repeater</a>{" "}
       <a href="#scopes">Region scopes</a>{" "}
+      <a href="#fixes">Fixes for specific problems</a>{" "}
       <a href="#data">Use this data</a>
     </aside>
     <div class="guide-content">
@@ -259,6 +260,42 @@ const updated = new Date(`${rs.updated}T12:00:00Z`).toLocaleDateString("en-US", 
           Texas repeaters don't yet. Until your local repeaters have their scopes
           set, a scoped post may not get as far as an unscoped one.
         </p>
+      </article>
+
+      <article id="fixes">
+        <h2>Fixes for specific problems</h2>
+        <p>
+          These aren't part of the recommended setup. Each one fixes a
+          particular problem and has a cost, so only change it if you have that
+          problem. Both are off when a repeater ships.
+        </p>
+
+        <h3>A repeater that has gone deaf</h3>
+        <p>
+          A strong transmitter nearby, like a broadcast or cell tower or another
+          radio on the same mast, can make the radio turn its gain down so far
+          that it stops hearing weaker MeshCore signals.{" "}
+          <a href="https://docs.meshcore.io/faq/">MeshCore's FAQ</a>{" "}recommends
+          resetting the gain every few seconds:
+        </p>
+        <pre><code>set agc.reset.interval 4</code></pre>
+        <p class="hint">
+          The value is in seconds, rounded down to a multiple of 4, and{" "}
+          <code>0</code> turns it off. The firmware never resets while a packet
+          is arriving, so it costs almost nothing. It applies to radios with the
+          SX1262 chip, which covers most boards.
+        </p>
+
+        <h3>Direct messages that often show as not delivered</h3>
+        <p>
+          <code>multi.acks</code> makes a repeater send an extra copy of each
+          delivery receipt it passes along, 300 ms before the normal one.
+          Receipts get through more often over a weak link, but every receipt
+          through that repeater takes twice the airtime. Leave it off unless the
+          repeater sits on a link you know is weak.
+        </p>
+        <pre><code>set multi.acks 1</code></pre>
+        <p class="hint"><code>set multi.acks 0</code> turns it back off.</p>
       </article>
 
       <article id="data">
