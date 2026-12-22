@@ -32,6 +32,20 @@ export function regionLines(regions, { legacy = false } = {}) {
   ];
 }
 
+/**
+ * The admin password the firmware will accept: 1-15 characters (it keeps 15
+ * and silently cuts the rest), on one line. Returns a reason, or '' if fine.
+ */
+export function adminPasswordProblem(password) {
+  if (!password) return 'Enter a password.';
+  if ([...password].length !== password.length || new TextEncoder().encode(password).length > 15) {
+    return 'Use at most 15 plain characters.';
+  }
+  if (/[\r\n]/.test(password) || password !== password.trim()) return 'No line breaks or leading or trailing spaces.';
+  if (password === 'password') return 'Pick something other than the default.';
+  return '';
+}
+
 export class RepeaterClient {
   constructor(port) {
     this.port = port;
@@ -138,6 +152,23 @@ export class RepeaterClient {
   /** Adds one region, optionally naming the parent it nests under. */
   putRegion(name, parent = '') {
     return this.command(regionPutLine({ name, parent }), `Add region ${name}`);
+  }
+
+  /**
+   * Changes the admin password. The firmware answers "password now: <it>",
+   * echoing it back, so the reply is checked here and never passed on: an
+   * error names the problem, not the password.
+   */
+  async setAdminPassword(password) {
+    const problem = adminPasswordProblem(password);
+    if (problem) throw new Error(`Admin password: ${problem}`);
+    const reply = await this.send(`password ${password}`);
+    if (reply.startsWith('password now: ')) {
+      if (reply.slice(14) !== password) throw new Error('Admin password: the radio saved something different; set it again by hand');
+      return;
+    }
+    if (/must differ/i.test(reply)) throw new Error('Admin password: it has to differ from the guest and read-only passwords');
+    throw new Error('Admin password: the radio did not confirm the change');
   }
 
   /** Lets one region flood; only needed on firmware 1.14.x and older. */

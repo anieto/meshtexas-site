@@ -73,7 +73,7 @@
   display: block; margin-bottom: 6px; font-weight: 600; color: var(--text); font-size: 0.95rem;
 }
 #lasso .field .hint { display: block; margin-top: 6px; }
-#lasso input[type="text"], #lasso input[type="search"], #lasso select {
+#lasso input[type="text"], #lasso input[type="search"], #lasso input[type="password"], #lasso select {
   width: 100%; border: 1px solid var(--border); border-radius: var(--radius);
   background-color: var(--bg); color: var(--text); padding: 12px 14px;
   font: inherit; font-size: 1rem;

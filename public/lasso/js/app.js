@@ -12,7 +12,7 @@ import { loadProfile } from './profile.js';
 import { MeshPort } from './port.js';
 import { BleTransport } from './ble.js';
 import { CompanionClient } from './companion.js';
-import { RepeaterClient, regionLines } from './repeater.js';
+import { RepeaterClient, regionLines, adminPasswordProblem } from './repeater.js';
 import { loadScopeData, scopesForCounty, needsAllowFlood } from './scopes.js';
 import { planCompanion, planRepeater, runPlan, validateNodeName, pathHashBytes } from './configure.js';
 import { explainNoAnswer } from './diagnose.js';
@@ -729,6 +729,12 @@ function adopt(transport, found) {
   picker?.show(state.kind === 'companion');
   const backup = $('#backup-field');
   if (backup) backup.hidden = state.kind !== 'repeater';
+  const pwField = $('#password-field');
+  if (pwField) {
+    pwField.hidden = state.kind !== 'repeater';
+    $('#admin-password').value = '';
+    $('#password-error').hidden = true;
+  }
 
   const input = $('#node-name');
   if (!input.value && state.selfInfo.name) input.value = state.selfInfo.name;
@@ -830,6 +836,7 @@ function renderConfigureCommands(kind, name, gps, regions) {
   if (kind === 'repeater') {
     pre.textContent = [
       `set name ${label}`,
+      ...($('#admin-password')?.value ? ['password <the new admin password>'] : []),
       `set radio ${PROFILE.radio.freqMHz},${PROFILE.radio.bwKHz},${PROFILE.radio.sf},${PROFILE.radio.cr}`,
       `set tx ${PROFILE.txPowerDbm}`,
       `set path.hash.mode ${PROFILE.pathHashMode}`,
@@ -957,6 +964,22 @@ async function apply() {
   }
   $('#name-error').hidden = true;
 
+  // The password goes into this run's plan and nowhere else (not into
+  // inputs, results or the done step). The box is cleared once the run ends,
+  // so a retry after a failure still has it.
+  const pwInput = $('#admin-password');
+  const adminPassword = state.kind === 'repeater' && pwInput ? pwInput.value : '';
+  if (adminPassword) {
+    const problem = adminPasswordProblem(adminPassword);
+    if (problem) {
+      $('#password-error').textContent = problem;
+      $('#password-error').hidden = false;
+      pwInput.focus();
+      return;
+    }
+  }
+  if (pwInput) $('#password-error').hidden = true;
+
   const inputs = { name, gps: $('#gps-enabled').checked, device: state.device };
   $('#progress-error').hidden = true;
   $('#progress-retry').hidden = true;
@@ -970,7 +993,7 @@ async function apply() {
 
   const steps = state.kind === 'companion'
     ? planCompanion(state.client, { ...inputs, selfInfo: state.selfInfo, profile: PROFILE, channels, rooms })
-    : planRepeater(state.client, { ...inputs, profile: PROFILE, regions: selectedRegions() });
+    : planRepeater(state.client, { ...inputs, profile: PROFILE, regions: selectedRegions(), adminPassword });
 
   try {
     finish(await runPlan(steps, renderProgress), inputs);
@@ -1008,6 +1031,9 @@ function finish(results, inputs) {
     }));
     $('#done-rooms-wrap').hidden = rooms.length === 0;
   }
+
+  const pwInput = $('#admin-password');
+  if (pwInput) pwInput.value = '';
 
   state.configured = true;
   goto(STEP.done);
@@ -1144,6 +1170,7 @@ $('#btn-restart').addEventListener('click', () => {
 $('#node-name').addEventListener('input', () => { $('#name-error').hidden = true; refreshCommands(); });
 $('#gps-enabled').addEventListener('change', refreshCommands);
 $('#regions-enabled').addEventListener('change', refreshCommands);
+$('#admin-password')?.addEventListener('input', refreshCommands);
 
 $('#btn-review').disabled = true;
 window.addEventListener('hashchange', onRoute);

@@ -284,9 +284,14 @@ function regionSteps(client, regions, { legacy = false } = {}) {
   }];
 }
 
-export function planRepeater(client, { name, gps, device, profile, regions = false }) {
+export function planRepeater(client, { name, gps, device, profile, regions = false, adminPassword = '' }) {
   return [
     ...commonSteps(client, { name, device, profile }),
+    // Only when one was typed. Never echoed: the result says it changed, not what to.
+    ...(adminPassword ? [{
+      label: 'Change admin password',
+      run: async () => { await client.setAdminPassword(adminPassword); return 'changed; keep it somewhere safe'; },
+    }] : []),
     {
       label: 'Set advert intervals',
       run: async () => {

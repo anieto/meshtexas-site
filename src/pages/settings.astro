@@ -146,6 +146,12 @@ const updated = new Date(`${rs.updated}T12:00:00Z`).toLocaleDateString("en-US", 
         <ul>
           <li>{pathHash.why}</li>
           <li>{adverts.why}</li>
+          <li>
+            Change the admin password. Repeaters and room servers ship with{" "}
+            <code>password</code>, which lets anyone on the mesh log in and
+            change their settings. Run <code>password</code> followed by your
+            new one (up to 15 characters), or set it in{" "}<a href="/lasso/">Lasso</a>.
+          </li>
         </ul>
         <p>Over the USB command line, that's:</p>
         <pre><code>{commands.join("\n")}{"\n"}reboot</code></pre>

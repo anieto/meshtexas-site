@@ -237,6 +237,13 @@ import "../../styles/lasso.css";
       <span id="name-error" class="error-text" role="alert" hidden>Give your node a name first.</span>
     </p>
 
+    <p class="field" id="password-field" hidden>
+      <label for="admin-password">New admin password <span class="muted">(recommended)</span></label>
+      <input id="admin-password" type="password" maxlength="15" autocomplete="new-password" spellcheck="false" />
+      <span class="hint">Repeaters and room servers ship with the admin password <code>password</code>, so anyone on the mesh can log in and change their settings. Up to 15 characters. It goes straight to the radio; this page doesn't keep it. Leave it blank to keep the current one.</span>
+      <span id="password-error" class="error-text" role="alert" hidden></span>
+    </p>
+
     <p class="field check">
       <label for="gps-enabled"><input id="gps-enabled" type="checkbox"> Enable GPS</label>
       <span class="hint">Turns on the GPS receiver <em>and</em> tells the radio to include its live position each time it announces itself, so it shows up on the mesh map. Leave it off for anything you carry around, or if you'd rather not publish where the node lives: the receiver stays off and adverts carry no position. Radios without GPS hardware just skip this.</span>
