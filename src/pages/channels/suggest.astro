@@ -28,7 +28,7 @@ const regions = [...observerRegions].sort((a, b) => a.name.localeCompare(b.name)
     <div class="container-narrow">
       <div class="host-inquiry-form">
         {isPreview && (
-          <p class="hint">
+          <p class="hint sg-preview">
             This is a design preview. Suggestions here go to a test copy of the directory and don't email anyone.
           </p>
         )}
@@ -255,5 +255,6 @@ const regions = [...observerRegions].sort((a, b) => a.name.localeCompare(b.name)
   .sg-check label { flex-direction: row; display: flex; align-items: flex-start; gap: 0.6rem; }
   .sg-check input { margin-top: 0.25rem; width: auto; }
   .sg-check span { text-transform: none; letter-spacing: 0; font-weight: 400; font-size: 0.95rem; color: var(--text); }
+  .sg-preview { margin-bottom: 1rem; }
   .sg-trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 </style>

@@ -270,7 +270,7 @@ const regions = [...observerRegions].sort((a, b) => a.name.localeCompare(b.name)
           line('Guest password', sg.guest_password
             ? `${sg.guest_password} (suggester confirmed they run it or the owner agreed)` : 'none, open room');
         }
-        if (sg.kind === 'channel' && heard) {
+        if (sg.action === 'add' && sg.kind === 'channel' && heard) {
           const h = heard.get(sg.name);
           line('Analyzer', h ? `${h.messageCount} messages, last ${ago(h.lastActivity)}`
             : 'not heard (it may be new, quiet, or a channel the analyzer can\u2019t read)');
@@ -314,7 +314,7 @@ const regions = [...observerRegions].sort((a, b) => a.name.localeCompare(b.name)
       const box = $('dir-suggestions');
       if (!list.length) { box.replaceChildren(el('p', { class: 'hint' }, 'No suggestions waiting.')); return; }
       box.replaceChildren(...list.map(suggestionCard));
-      if (!heard && list.some((sg) => sg.kind === 'channel' && sg.action !== 'remove')) {
+      if (!heard && list.some((sg) => sg.kind === 'channel' && sg.action === 'add')) {
         try {
           const { channels } = await api(`${API}/analyzer?unlisted=1`);
           heard = new Map(channels.map((c: any) => [String(c.name).toLowerCase(), c]));
