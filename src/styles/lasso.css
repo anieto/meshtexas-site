@@ -1,0 +1,182 @@
+/* Lasso (/lasso): the wizard markup from the Lasso repo, styled with the
+   site's tokens. Everything is under #lasso so nothing leaks to other pages.
+   Class names (step, rail, field, kv, progress...) are the engine's own. */
+
+#lasso { max-width: 860px; padding-bottom: 64px; }
+#lasso [hidden] { display: none !important; }
+#lasso h2 { margin: 0 0 12px; }
+#lasso h3 { margin: 28px 0 10px; font-size: 1.1rem; }
+#lasso h4 { margin: 0 0 8px; font-size: 0.95rem; }
+#lasso p { color: var(--text-muted); }
+#lasso p strong, #lasso li strong { color: var(--text); }
+#lasso .muted, #lasso .hint { color: var(--text-muted); font-size: 0.875rem; }
+#lasso .lede { font-size: 1.1rem; }
+#lasso code { font-size: 0.9em; }
+
+/* Alerts */
+#lasso [role="alert"]:not(.error-text):not(:empty) {
+  border: 1px solid color-mix(in srgb, var(--amber) 55%, var(--border));
+  background: color-mix(in srgb, var(--amber) 10%, var(--bg-2));
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  margin: 16px 0;
+}
+#lasso [role="alert"] p { margin: 0.25rem 0; color: var(--text); }
+#lasso .error-text { display: block; margin-top: 6px; color: var(--orange-bright, #c2410c); font-size: 0.875rem; }
+
+/* Progress rail */
+#lasso .rail {
+  display: flex; gap: 6px; list-style: none; padding: 0; margin: 24px 0 28px;
+  counter-reset: rail; flex-wrap: wrap;
+}
+#lasso .rail li {
+  counter-increment: rail; flex: 1 1 0; min-width: 88px;
+  padding: 10px 12px 8px; border-top: 3px solid var(--border);
+  color: var(--text-muted); font-size: 0.8125rem; font-weight: 600;
+}
+#lasso .rail li::before { content: counter(rail) ". "; }
+#lasso .rail li.is-done { border-top-color: var(--green-dim, var(--accent)); color: var(--text); }
+#lasso .rail li.is-current { border-top-color: var(--button-blue); color: var(--text); }
+
+/* Steps sit in a card */
+#lasso .step {
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px;
+  animation: lasso-step-in 160ms ease-out;
+}
+@keyframes lasso-step-in { from { opacity: 0; transform: translateY(4px); } }
+@media (prefers-reduced-motion: reduce) { #lasso .step { animation: none; } }
+@media (max-width: 600px) { #lasso .step { padding: 20px 16px; } }
+
+#lasso .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 20px 0 0; }
+#lasso .btn.primary {
+  background: var(--button-blue); border-color: var(--button-blue-edge); color: #fff;
+  box-shadow: inset 0 1px 0 #ffffff26, 0 2px 0 var(--button-blue-edge);
+}
+#lasso .btn.primary:hover:not(:disabled) { background: var(--button-blue-hover); }
+#lasso .btn:not(.primary) {
+  background: var(--button-secondary-bg); color: var(--button-secondary-text);
+  border-color: var(--button-secondary-border);
+}
+#lasso .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+#lasso .btn.big { min-height: 52px; padding-inline: 26px; font-size: 0.95rem; }
+#lasso button.linklike {
+  background: none; border: 0; padding: 0; font: inherit; color: var(--accent);
+  text-decoration: underline; cursor: pointer;
+}
+
+/* Form fields */
+#lasso .field { display: block; margin: 20px 0; }
+#lasso .field > label, #lasso fieldset > legend {
+  display: block; margin-bottom: 6px; font-weight: 600; color: var(--text); font-size: 0.95rem;
+}
+#lasso .field .hint { display: block; margin-top: 6px; }
+#lasso input[type="text"], #lasso input[type="search"], #lasso select {
+  width: 100%; border: 1px solid var(--border); border-radius: var(--radius);
+  background-color: var(--bg); color: var(--text); padding: 12px 14px;
+  font: inherit; font-size: 1rem;
+}
+#lasso select {
+  appearance: none; -webkit-appearance: none; padding-right: 40px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--text-muted) 50%),
+    linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
+  background-position: calc(100% - 20px) 50%, calc(100% - 15px) 50%;
+  background-size: 5px 5px, 5px 5px; background-repeat: no-repeat;
+}
+#lasso input:focus, #lasso select:focus { outline: none; border-color: var(--accent); }
+#lasso .field.check > label { display: flex; gap: 10px; align-items: center; }
+#lasso input[type="checkbox"], #lasso input[type="radio"] { width: 18px; height: 18px; accent-color: var(--button-blue); flex: none; }
+
+#lasso fieldset { border: 0; padding: 0; margin: 20px 0; min-width: 0; }
+#lasso .role-option {
+  display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; margin-bottom: 8px;
+  border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); cursor: pointer;
+}
+#lasso .role-option:has(input:checked) { border-color: var(--button-blue); }
+#lasso .role-option input { margin-top: 3px; }
+#lasso .role-option strong { display: block; color: var(--text); }
+#lasso .role-option small { color: var(--text-muted); font-size: 0.875rem; }
+#lasso .role-option.is-unavailable { opacity: 0.5; cursor: not-allowed; }
+
+/* Device bar and badge */
+#lasso .device-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 16px; }
+#lasso .badge {
+  padding: 2px 10px; border-radius: 999px; font-size: 0.8125rem; font-weight: 600;
+  background: var(--button-secondary-bg); color: var(--button-secondary-text);
+}
+
+/* Key/value lists and code */
+#lasso .kv { display: grid; grid-template-columns: minmax(140px, max-content) 1fr; gap: 8px 20px; margin: 12px 0; }
+#lasso .kv dt { color: var(--text-muted); font-size: 0.875rem; }
+#lasso .kv dd { margin: 0; color: var(--text); overflow-wrap: anywhere; }
+@media (max-width: 520px) { #lasso .kv { grid-template-columns: 1fr; gap: 2px; } #lasso .kv dd { margin-bottom: 10px; } }
+#lasso pre.cli, #lasso pre.log, #lasso pre.notes, #lasso code.hash {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.85rem;
+}
+#lasso pre.cli, #lasso pre.log, #lasso pre.notes {
+  background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 12px 14px; overflow-x: auto; white-space: pre-wrap; color: var(--text);
+}
+#lasso pre.log { max-height: 16rem; overflow-y: auto; }
+#lasso code.hash { overflow-wrap: anywhere; }
+
+#lasso .card {
+  margin-top: 28px; background: var(--bg); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px 22px;
+}
+#lasso .card h3 { margin-top: 0; }
+
+#lasso details.settings-preview { margin: 14px 0; border-top: 1px solid var(--border); padding-top: 12px; }
+#lasso details.settings-preview summary { cursor: pointer; font-weight: 600; color: var(--text); }
+#lasso .regions { padding-left: 1.2rem; }
+
+#lasso .checklist { padding-left: 1.3rem; }
+#lasso .checklist li { margin: 0.4rem 0; color: var(--text-muted); }
+
+#lasso progress { width: 100%; height: 8px; accent-color: var(--button-blue); margin-top: 12px; }
+
+/* Progress list */
+#lasso .progress { list-style: none; padding: 0; margin: 20px 0 0; }
+#lasso .progress li { display: flex; gap: 10px; padding: 6px 0; color: var(--text); }
+#lasso .progress-icon { width: 1.2em; flex: none; }
+#lasso .progress-detail { display: block; color: var(--text-muted); font-size: 0.85rem; }
+#lasso .progress li.is-pending { color: var(--text-muted); }
+#lasso .progress li.is-done .progress-icon { color: var(--green, var(--accent)); }
+#lasso .progress li.is-failed { color: var(--orange-bright, #c2410c); }
+#lasso .progress li.is-running .progress-icon { animation: lasso-pulse 1s ease-in-out infinite; }
+@keyframes lasso-pulse { 50% { opacity: 0.3; } }
+
+#lasso .busy { display: flex; gap: 10px; align-items: center; }
+#lasso .spinner {
+  width: 16px; height: 16px; border-radius: 50%;
+  border: 2px solid var(--border); border-top-color: var(--button-blue);
+  animation: lasso-spin 0.8s linear infinite;
+}
+@keyframes lasso-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { #lasso .spinner, #lasso .progress li.is-running .progress-icon { animation: none; } }
+
+/* Channels and rooms picker (built by directory-ui.js) */
+#lasso fieldset.directory {
+  border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg);
+  padding: 16px 18px;
+}
+#lasso fieldset.directory > legend { padding: 0 6px; margin-bottom: 0; }
+#lasso .dir-group { margin: 16px 0; }
+#lasso .dir-item { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; cursor: pointer; }
+#lasso .dir-item input { margin-top: 3px; }
+#lasso .dir-item strong { color: var(--text); }
+#lasso .dir-kind { color: var(--text-muted); }
+#lasso .dir-desc { display: block; color: var(--text-muted); font-size: 0.875rem; }
+#lasso details.dir-others > summary { cursor: pointer; font-weight: 600; color: var(--text); margin: 8px 0; }
+
+#lasso .backup {
+  border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); padding: 14px 18px;
+}
+#lasso .backup p { margin: 0; }
+#lasso .backup .actions { margin-top: 12px; }
+
+#lasso #done-rooms code { font-size: 1em; }
+#lasso .lasso-credit { margin-top: 28px; }

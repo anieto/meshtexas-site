@@ -67,6 +67,7 @@ const ogImage = new URL(image, preview ? "https://new.meshtexas.org" : Astro.sit
       })();
     </script>
 
+    <slot name="head" />
   </head>
   <body>
     <a class="skip-link" href="#main-content">

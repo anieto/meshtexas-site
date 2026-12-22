@@ -1,0 +1,165 @@
+// Lasso's board list, release list and firmware relay, shared by the Pages
+// Function (functions/api/lasso/[[path]].js) and the hourly refresh Worker
+// (workers/lasso-refresh). Adapted from zfouts/flasher.lhtx.org src/worker.js
+// (MIT): the lists are stored in KV by the hourly refresh, so visitors never
+// wait on, or get rate-limited by, GitHub, and a failed refresh keeps the
+// previous copy. If the store is empty a request fetches on demand.
+
+import { RELEASES_API, routeApi, summarizeReleases, upstreamAssetUrl } from "./upstream/releases.js";
+import { FLASHER_CONFIG_URL, reduceFlasherConfig } from "./upstream/boards.js";
+
+const FIRMWARE_TTL = 86400 * 7; // a tagged asset never changes
+const LIST_EDGE_TTL = 60;
+const REFRESH_AFTER = 3 * 3600 * 1000; // older than this: refresh in the background
+const MAX_ASSET_BYTES = 16 * 1024 * 1024;
+const USER_AGENT = "meshtexas.org Lasso (firmware wizard)";
+
+const COMMON_HEADERS = {
+  "x-content-type-options": "nosniff",
+  "referrer-policy": "no-referrer",
+};
+
+class UpstreamError extends Error {
+  constructor(message, upstream) {
+    super(message);
+    this.upstream = upstream;
+  }
+}
+
+export const LISTS = {
+  boards: { upstream: FLASHER_CONFIG_URL, load: loadBoards },
+  releases: { upstream: RELEASES_API, load: loadReleases },
+};
+
+function problem(status, message, extra = {}) {
+  return new Response(JSON.stringify({ error: message, ...extra }), {
+    status,
+    headers: { "content-type": "application/json; charset=utf-8", ...COMMON_HEADERS },
+  });
+}
+
+/** Fetches a list from its upstream and stores it. Throws UpstreamError. */
+export async function refresh(kind, store) {
+  const body = await LISTS[kind].load();
+  if (store) await store.put(kind, JSON.stringify(body));
+  return body;
+}
+
+/** Cron entry point: refresh both lists; one failing does not stop the other. */
+export async function refreshAll(store) {
+  const kinds = Object.keys(LISTS);
+  const outcomes = await Promise.allSettled(kinds.map((kind) => refresh(kind, store)));
+  outcomes.forEach((o, i) => {
+    if (o.status === "rejected") console.error(`refresh ${kinds[i]} failed: ${o.reason?.message}`);
+  });
+  return outcomes;
+}
+
+async function serveList(kind, store, waitUntil) {
+  let body = store ? await store.get(kind, "json") : null;
+  if (!body) {
+    try {
+      body = await refresh(kind, store);
+    } catch (err) {
+      return problem(502, err.message, { upstream: err.upstream ?? LISTS[kind].upstream });
+    }
+  } else if (Date.now() - Date.parse(body.fetchedAt) > REFRESH_AFTER) {
+    waitUntil(refresh(kind, store).catch((err) => console.error(`refresh ${kind} failed: ${err.message}`)));
+  }
+  return new Response(JSON.stringify(body), {
+    headers: {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": `public, max-age=${LIST_EDGE_TTL}`,
+      "x-upstream-url": LISTS[kind].upstream,
+      "x-fetched-at": body.fetchedAt,
+      ...COMMON_HEADERS,
+    },
+  });
+}
+
+async function loadBoards() {
+  const upstream = await fetch(FLASHER_CONFIG_URL, { headers: { "user-agent": USER_AGENT } });
+  if (!upstream.ok) {
+    throw new UpstreamError(`flasher.meshcore.io answered HTTP ${upstream.status} for its board list.`, FLASHER_CONFIG_URL);
+  }
+  const fetchedAt = new Date().toISOString();
+  return {
+    ...reduceFlasherConfig(await upstream.json(), {
+      url: FLASHER_CONFIG_URL,
+      fetchedAt,
+      lastModified: upstream.headers.get("last-modified") ?? "",
+      etag: upstream.headers.get("etag") ?? "",
+    }),
+    fetchedAt,
+  };
+}
+
+async function loadReleases() {
+  const upstream = await fetch(RELEASES_API, {
+    headers: {
+      accept: "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28",
+      "user-agent": USER_AGENT,
+    },
+  });
+  if (!upstream.ok) {
+    let why = "";
+    if (upstream.headers.get("x-ratelimit-remaining") === "0") {
+      const reset = Number(upstream.headers.get("x-ratelimit-reset")) * 1000;
+      why = reset
+        ? ` GitHub's rate limit is used up until ${new Date(reset).toISOString().slice(11, 16)} UTC.`
+        : " GitHub's rate limit is used up.";
+    }
+    throw new UpstreamError(`GitHub answered HTTP ${upstream.status} for the releases list.${why}`, RELEASES_API);
+  }
+  return {
+    source: RELEASES_API,
+    fetchedAt: new Date().toISOString(),
+    releases: summarizeReleases(await upstream.json()),
+  };
+}
+
+async function withEdgeCache(request, waitUntil, produce) {
+  const cache = caches.default;
+  const key = new Request(new URL(request.url).toString(), { method: "GET" });
+  const hit = await cache.match(key);
+  if (hit) return hit;
+  const response = await produce();
+  if (response.ok) waitUntil(cache.put(key, response.clone()));
+  return response;
+}
+
+async function fetchFirmware({ tag, asset }) {
+  const source = upstreamAssetUrl(tag, asset);
+  const upstream = await fetch(source, { redirect: "follow", headers: { "user-agent": USER_AGENT } });
+  if (!upstream.ok) {
+    return problem(upstream.status === 404 ? 404 : 502, `GitHub answered HTTP ${upstream.status} for ${asset}.`, { upstream: source });
+  }
+  const length = Number(upstream.headers.get("content-length") ?? 0);
+  if (length > MAX_ASSET_BYTES) {
+    return problem(502, `${asset} is ${length} bytes, larger than any MeshCore image.`, { upstream: source });
+  }
+  const headers = {
+    "content-type": "application/octet-stream",
+    "cache-control": `public, max-age=${FIRMWARE_TTL}, immutable`,
+    "x-upstream-url": source,
+    "x-upstream-final-url": upstream.url,
+    ...COMMON_HEADERS,
+  };
+  if (length) headers["content-length"] = String(length);
+  return new Response(upstream.body, { headers });
+}
+
+/**
+ * Answers /api/lasso/{boards,releases,firmware/<tag>/<asset>}. The upstream
+ * router expects /api/..., so the /lasso segment is dropped before routing.
+ */
+export async function handleLassoApi(request, store, waitUntil) {
+  if (request.method !== "GET" && request.method !== "HEAD") return problem(405, "Only GET is supported here.");
+  const path = new URL(request.url).pathname.replace(/^\/api\/lasso\//, "/api/");
+  const route = routeApi(path);
+  if (route === null) return problem(404, "Not a Lasso route.");
+  if (route.kind in LISTS) return serveList(route.kind, store, waitUntil);
+  if (route.kind === "firmware") return withEdgeCache(request, waitUntil, () => fetchFirmware(route));
+  return problem(404, "Not a firmware route. Only MeshCore release assets are served.");
+}

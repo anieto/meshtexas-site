@@ -1,0 +1,21 @@
+#!/bin/sh
+# Copies Lasso's engine into the site, pinned to one commit of the Lasso repo.
+#   scripts/sync-lasso.sh [path-to-lasso-checkout]   (default ../lasso)
+# The page (src/pages/lasso/index.astro) and config (src/pages/lasso/config.json.ts)
+# live here; everything copied is unmodified and must not be edited in place.
+set -eu
+SRC=${1:-../lasso}
+DEST=public/lasso
+[ -f "$SRC/public/js/app.js" ] || { echo "no Lasso checkout at $SRC" >&2; exit 1; }
+if [ -n "$(git -C "$SRC" status --porcelain)" ]; then
+  echo "Lasso checkout has uncommitted changes; commit first so the pin means something" >&2; exit 1
+fi
+COMMIT=$(git -C "$SRC" rev-parse HEAD)
+rm -rf "$DEST/js" "$DEST/vendor" functions/_shared/lasso/upstream
+mkdir -p "$DEST" functions/_shared/lasso/upstream
+cp -R "$SRC/public/js" "$SRC/public/vendor" "$DEST/"
+cp "$SRC/public/boards.json" "$DEST/boards.json"
+cp "$SRC/src/releases.js" "$SRC/src/boards.js" functions/_shared/lasso/upstream/
+cp "$SRC/LICENSE" "$DEST/LICENSE"
+printf '%s\n' "$COMMIT" > "$DEST/VERSION"
+echo "Lasso $COMMIT copied to $DEST"

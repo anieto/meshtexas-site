@@ -1,0 +1,13 @@
+{
+  // Hourly refresh of Lasso's board and release lists (see index.js).
+  // Writes the KV namespace that the site's /api/lasso/* Function reads.
+  "name": "meshtexas-lasso-refresh",
+  "main": "index.js",
+  "compatibility_date": "2026-07-20",
+  "workers_dev": false,
+  "triggers": { "crons": ["17 * * * *"] },
+  "kv_namespaces": [
+    // TODO: id of the "meshtexas-lasso" namespace once it exists.
+    { "binding": "LASSO_STORE", "id": "REPLACE_WITH_NAMESPACE_ID" }
+  ]
+}
