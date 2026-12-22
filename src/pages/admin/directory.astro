@@ -209,7 +209,7 @@ const regions = [...observerRegions].sort((a, b) => a.name.localeCompare(b.name)
           el('td', {}, e.region === 'TX' ? 'Statewide' : `${e.regionName} (${e.region})`),
           el('td', {}, e.status === 'listed' ? 'Listed' : 'Hidden'),
           active,
-          el('td', { class: 'dir-actions' }, edit, toggle, del)));
+          el('td', {}, el('div', { class: 'dir-actions' }, edit, toggle, del))));
       }
     }
 
