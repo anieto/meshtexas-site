@@ -6,6 +6,8 @@
   "compatibility_date": "2026-07-20",
   "workers_dev": false,
   "triggers": { "crons": ["17 * * * *"] },
+  // Logs, so a failed refresh says why (Workers Logs, free plan included).
+  "observability": { "enabled": true },
   "kv_namespaces": [
     { "binding": "LASSO_STORE", "id": "be10bb0bebd4422a9df1c6f4a035d306" }
   ]
