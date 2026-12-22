@@ -39,10 +39,10 @@ const updated = new Date(`${rs.updated}T12:00:00Z`).toLocaleDateString("en-US", 
   <section class="site-shell guide-layout">
     <aside class="guide-nav" aria-label="On this page">
       <h2>Settings</h2>
-      <a href="#minimum">Minimum setup</a>
-      <a href="#radio">Radio settings</a>
-      <a href="#channels">Channels and rooms</a>
-      <a href="#repeaters">Running a repeater</a>
+      <a href="#minimum">Minimum setup</a>{" "}
+      <a href="#radio">Radio settings</a>{" "}
+      <a href="#channels">Channels and rooms</a>{" "}
+      <a href="#repeaters">Running a repeater</a>{" "}
       <a href="#data">Use this data</a>
     </aside>
     <div class="guide-content">
@@ -51,7 +51,7 @@ const updated = new Date(`${rs.updated}T12:00:00Z`).toLocaleDateString("en-US", 
         <p>For a companion radio you pair with your phone:</p>
         <ol>
           <li>
-            Install MeshCore companion firmware with the
+            Install MeshCore companion firmware with the{" "}
             <a href="https://flasher.meshcore.io/" target="_blank" rel="noopener">official flasher</a>.
             Attach the antenna before the radio powers on.
           </li>
@@ -60,11 +60,11 @@ const updated = new Date(`${rs.updated}T12:00:00Z`).toLocaleDateString("en-US", 
           </li>
           <li>Give your node a name people will recognize.</li>
           <li>
-            Add <code>#meshtexas</code> and your region's channels. The
+            Add <code>#meshtexas</code> and your region's channels. The{" "}
             <a href="/channels">channel list</a> has them all.
           </li>
           <li>
-            Say hello on Public or <code>#meshtexas</code>, then use
+            Say hello on Public or <code>#meshtexas</code>, then use{" "}
             <a href="/node-check">Node Check</a> to see which observers heard you.
           </li>
         </ol>
@@ -97,9 +97,9 @@ const updated = new Date(`${rs.updated}T12:00:00Z`).toLocaleDateString("en-US", 
       <article id="channels">
         <h2>Channels and rooms</h2>
         <p>
-          Public is built into every MeshCore radio. Hashtag channels like
+          Public is built into every MeshCore radio. Hashtag channels like{" "}
           <code>#meshtexas</code> are open channels anyone can join by name: the
-          name is the key, so it has to be typed exactly, in lowercase.
+          name is the key, so it has to be typed exactly, in lowercase.{" "}
           <code>#MeshTexas</code> would be a different, empty channel.
         </p>
         <p>
@@ -108,7 +108,7 @@ const updated = new Date(`${rs.updated}T12:00:00Z`).toLocaleDateString("en-US", 
           password if it has one.
         </p>
         <div class="action-row">
-          <a class="btn btn-primary" href="/channels">Browse channels and rooms</a>
+          <a class="btn btn-primary" href="/channels">Browse channels and rooms</a>{" "}
           <a href="/channels/suggest/">Suggest one</a>
         </div>
       </article>
@@ -117,7 +117,7 @@ const updated = new Date(`${rs.updated}T12:00:00Z`).toLocaleDateString("en-US", 
         <h2>Running a repeater</h2>
         <p>
           Use the same radio settings, plus {pathHash.bytes}-byte path hashes and
-          adverts every {zeroHopHours} hours to neighbors (zero-hop) and every
+          adverts every {zeroHopHours} hours to neighbors (zero-hop) and every{" "}
           {adverts.floodHours} hours across the mesh (flood).
         </p>
         <ul>
@@ -128,7 +128,7 @@ const updated = new Date(`${rs.updated}T12:00:00Z`).toLocaleDateString("en-US", 
         <pre><code>{commands.join("\n")}{"\n"}reboot</code></pre>
         <p class="hint">
           The radio change takes effect after the reboot. The firmware accepts
-          zero-hop intervals of {rs.limits.zeroHopMinutes[0]}–{rs.limits.zeroHopMinutes[1]}
+          zero-hop intervals of {rs.limits.zeroHopMinutes[0]}–{rs.limits.zeroHopMinutes[1]}{" "}
           minutes and flood intervals of {rs.limits.floodHours[0]}–{rs.limits.floodHours[1]} hours.
         </p>
         <Callout variant="region-note" icon="!" heading="Back up the key first">
@@ -144,8 +144,8 @@ const updated = new Date(`${rs.updated}T12:00:00Z`).toLocaleDateString("en-US", 
           packet at the same moment and collide.
         </p>
         <div class="inline-notes">
-          <a href="/host-a-node">Host a node</a>
-          <a href="/observers">Add an observer</a>
+          <a href="/host-a-node">Host a node</a>{" "}
+          <a href="/observers">Add an observer</a>{" "}
           <a href={site.discord} target="_blank" rel="noopener">Ask in Discord</a>
         </div>
       </article>
@@ -153,9 +153,9 @@ const updated = new Date(`${rs.updated}T12:00:00Z`).toLocaleDateString("en-US", 
       <article id="data">
         <h2>Use this data</h2>
         <p>
-          These settings are published as
-          <a href="/data/recommended-settings.json">recommended-settings.json</a>
-          for apps and other community sites. Last updated {updated}. See
+          These settings are published as{" "}
+          <a href="/data/recommended-settings.json">recommended-settings.json</a>{" "}
+          for apps and other community sites. Last updated {updated}. See{" "}
           <a href="/data">data use</a> for how to credit it.
         </p>
       </article>
@@ -165,6 +165,7 @@ const updated = new Date(`${rs.updated}T12:00:00Z`).toLocaleDateString("en-US", 
 
 <style>
   .table-scroll { overflow-x: auto; }
+  .guide-content :global(.region-note) { margin-block: 16px 20px; }
   .settings-table {
     width: 100%;
     border-collapse: collapse;
