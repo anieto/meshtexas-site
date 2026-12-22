@@ -247,6 +247,8 @@
   margin: 18px 0 0; font-size: 0.9375rem; color: var(--text-muted);
 }
 #lasso .start-tip svg { flex: none; margin-top: 3px; }
+#lasso .start-tip span { font-style: italic; }
+#lasso .start-tip strong { font-style: normal; color: var(--text); }
 #lasso .start-tip strong { color: var(--text); }
 #lasso .browser-note {
   display: inline-flex; align-items: center; gap: 6px; margin: 0 0 12px; padding: 5px 12px;
