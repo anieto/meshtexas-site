@@ -173,7 +173,6 @@ function mono(text) {
 function applyBoardFilter() {
   const q = $('#board-filter').value.trim().toLowerCase();
   const select = $('#board');
-  const chosen = select.value;
   let shown = 0;
   let total = 0;
   for (const opt of select.options) {
@@ -187,14 +186,9 @@ function applyBoardFilter() {
   if (!q) count.textContent = `${total} boards. Type to search, or pick from the list below.`;
   else if (shown === 0) count.textContent = `Nothing matches "${$('#board-filter').value.trim()}".`;
   else count.textContent = shown === 1 ? '1 board matches. Click it or press Enter.' : `${shown} boards match. Click one, or press Enter for the first.`;
+  // Typing only narrows the choices; picking is a click, Enter, or the
+  // dropdown, so the board never changes behind someone's back.
   renderBoardMatches(q);
-
-  // If the selection was filtered away, fall to the first visible one.
-  const current = [...select.options].find((o) => o.value === chosen);
-  if (q && shown && (!current || current.hidden)) {
-    const first = [...select.options].find((o) => o.value && !o.hidden);
-    if (first) { select.value = first.value; onRadioChoiceChanged(); }
-  }
 }
 
 const MAX_MATCHES = 8;
@@ -212,7 +206,9 @@ function renderBoardMatches(q) {
     button.dataset.board = opt.value;
     const maker = opt.parentElement?.label;
     button.append(Object.assign(document.createElement('strong'), { textContent: opt.textContent }));
-    if (maker) button.append(' ', Object.assign(document.createElement('span'), { className: 'muted', textContent: maker }));
+    if (maker && !opt.textContent.toLowerCase().startsWith(maker.toLowerCase())) {
+      button.append(' ', Object.assign(document.createElement('span'), { className: 'muted', textContent: maker }));
+    }
     if (opt.value === select.value) button.setAttribute('aria-current', 'true');
     li.append(button);
     return li;
