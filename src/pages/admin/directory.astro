@@ -188,7 +188,7 @@ const regions = [...observerRegions].sort((a, b) => a.name.localeCompare(b.name)
         return;
       }
       for (const e of shown) {
-        const nameCell = el('td', {}, el('strong', {}, e.name));
+        const nameCell = el('td', { class: 'dir-name' }, el('strong', {}, e.name));
         if (e.description) nameCell.append(el('div', { class: 'dir-sub' }, e.description));
         if (e.kind === 'room') {
           nameCell.append(el('div', { class: 'dir-sub dir-mono' }, (e.publicKey || '').slice(0, 16) + '…'),
@@ -358,19 +358,22 @@ const regions = [...observerRegions].sort((a, b) => a.name.localeCompare(b.name)
   </script>
 </Layout>
 
-<style>
+<style is:global>
+  /* Global because the table rows, lookup results and hints are built by JS,
+     which Astro's scoped styles don't reach. Every selector is page-specific. */
+  #dir-form-details { margin-bottom: 24px; }
   .dir-heading { margin: 2rem 0 0.75rem; font-size: 1.15rem; }
   .dir-heading:first-of-type { margin-top: 0.5rem; }
-  #dir-form-details { margin-bottom: 24px; }
   .dir-form .form-grid { margin-bottom: 0.75rem; }
   .dir-form > .form-row { margin-bottom: 0.75rem; }
-  .dir-sub { color: var(--text-muted); font-size: 0.8rem; white-space: normal; max-width: 42ch; }
+  #dir-tbody td.dir-name { white-space: normal; min-width: 16rem; max-width: 30rem; }
+  .dir-sub { color: var(--text-muted); font-size: 0.8rem; white-space: normal; }
   .dir-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
   .dir-flag {
     display: inline-block; padding: 0 0.4rem; border: 1px solid var(--amber);
     border-radius: 999px; color: var(--amber); font-size: 0.75rem;
   }
-  .dir-actions { display: flex; gap: 0.4rem; }
+  #dir-tbody .dir-actions { display: flex; gap: 0.4rem; }
   .dir-lookup { margin: 0.5rem 0 1rem; }
   .dir-lookup-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-top: 0.5rem; }
   .dir-unlisted { margin: 0 0 1rem; padding-left: 1.2rem; font-size: 0.9rem; }
