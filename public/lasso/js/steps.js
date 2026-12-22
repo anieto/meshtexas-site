@@ -12,14 +12,28 @@
  * the board, role, version or install mode moved on underneath it.
  */
 
-export const STEP = { radio: 1, firmware: 2, flash: 3, connect: 4, configure: 5, done: 6 };
+export const STEP = { start: 0, radio: 1, firmware: 2, flash: 3, connect: 4, configure: 5, done: 6 };
+
+/* The two ways through. `install` flashes first; `existing` is a radio that
+   already runs MeshCore, so it starts at connect and never sees the
+   board/firmware/flash steps. The start screen asks which. */
+export const PATHS = {
+  install: [STEP.radio, STEP.firmware, STEP.flash, STEP.connect, STEP.configure, STEP.done],
+  existing: [STEP.connect, STEP.configure, STEP.done],
+};
+
+/** The path a step implies when none was chosen (a deep link, a reload). */
+export function impliedPath(step) {
+  if (step === STEP.start) return '';
+  return step < STEP.connect ? 'install' : 'existing';
+}
 
 /* Every step is addressable, so the back button works and a step can be
    linked to. Only `radio` and `connect` mean anything on a cold load: the
    rest need a chosen board, a verified download or a connected radio, and
    `nearestReachable()` sends you to the furthest step your state actually
    supports rather than showing an empty screen. */
-export const SLUG = { radio: 'radio', firmware: 'firmware', flash: 'flash', connect: 'connect', configure: 'configure', done: 'done' };
+export const SLUG = { start: 'start', radio: 'radio', firmware: 'firmware', flash: 'flash', connect: 'connect', configure: 'configure', done: 'done' };
 export const STEP_BY_SLUG = Object.fromEntries(Object.entries(STEP).map(([k, n]) => [SLUG[k], n]));
 export const SLUG_BY_STEP = Object.fromEntries(Object.entries(STEP).map(([k, n]) => [n, SLUG[k]]));
 
@@ -36,6 +50,7 @@ export function downloadIsCurrent(state) {
 
 export function reachable(state, step) {
   switch (step) {
+    case STEP.start:
     case STEP.radio:
     case STEP.connect:
       return true;                              // both are valid entry points
@@ -52,8 +67,17 @@ export function reachable(state, step) {
   }
 }
 
-/** The furthest step we can honor, walking back from the one asked for. */
+/**
+ * The furthest step we can honor, walking back from the one asked for, and
+ * staying on the chosen path: a radio that already runs MeshCore falls back
+ * to connect, never to the board picker.
+ */
 export function nearestReachable(state, step) {
-  for (let n = step; n >= STEP.radio; n -= 1) if (reachable(state, n)) return n;
-  return STEP.radio;
+  if (step === STEP.start) return STEP.start;
+  const path = PATHS[state.path] ?? null;
+  for (let n = step; n >= STEP.radio; n -= 1) {
+    if (path && !path.includes(n)) continue;
+    if (reachable(state, n)) return n;
+  }
+  return path ? path[0] : STEP.radio;
 }

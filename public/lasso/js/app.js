@@ -19,7 +19,7 @@ import { explainNoAnswer } from './diagnose.js';
 import { createDirectoryPicker } from './directory-ui.js';
 import { detect } from './capability.js';
 import {
-  STEP, SLUG, STEP_BY_SLUG, SLUG_BY_STEP, reachable, nearestReachable, downloadIsCurrent,
+  STEP, SLUG, STEP_BY_SLUG, SLUG_BY_STEP, PATHS, impliedPath, reachable, nearestReachable, downloadIsCurrent,
 } from './steps.js';
 import {
   loadBoards, loadReleases, releasesForRole, pickAsset, downloadFirmware, formatBytes,
@@ -52,6 +52,7 @@ const state = {
   role: '',
   configured: false,
   cap: null,
+  path: '',         // 'install' | 'existing', from the start screen
 };
 
 // --- navigation -----------------------------------------------------------
@@ -60,8 +61,16 @@ const state = {
 function render(step) {
   state.step = step;
   $$('.step').forEach((el) => { el.hidden = Number(el.dataset.step) !== step; });
+  // The rail shows only this path's steps (CSS numbers the visible ones),
+  // and nothing on the start screen, where no path is chosen yet.
+  const rail = $('.rail');
+  if (rail) rail.hidden = step === STEP.start;
+  const onPath = PATHS[state.path] ?? PATHS.install;
+  const dfu = $('#connect-dfu-note');
+  if (dfu) dfu.hidden = state.path !== 'existing';
   $$('.rail li').forEach((el) => {
     const n = Number(el.dataset.step);
+    el.hidden = !onPath.includes(n);
     el.classList.toggle('is-current', n === step);
     el.classList.toggle('is-done', n < step);
     el.setAttribute('aria-current', n === step ? 'step' : 'false');
@@ -89,7 +98,9 @@ function gotoReplacing(step) {
 function onRoute() {
   const slug = location.hash.replace(/^#\/?/, '');
   const asked = STEP_BY_SLUG[slug];
-  if (!asked) { gotoReplacing(STEP.radio); return; }
+  if (asked === undefined) { gotoReplacing(STEP.start); return; }
+  if (asked === STEP.start) state.path = '';
+  else if (!state.path) state.path = impliedPath(asked);
   const allowed = nearestReachable(state, asked);
   if (allowed !== asked) { gotoReplacing(allowed); return; }
   render(allowed);
@@ -1190,8 +1201,12 @@ $('#version').addEventListener('change', () => {
   state.release = state.releases.find((r) => r.tag === $('#version').value) ?? null;
 });
 $('#btn-review').addEventListener('click', review);
-$('#btn-skip-flash').addEventListener('click', () => { state.roleKey = state.roleKey || ''; preferConnection(); goto(STEP.connect); });
-$('#btn-goto-flash').addEventListener('click', () => goto(STEP.radio));
+function startExisting() { state.path = 'existing'; state.roleKey = state.roleKey || ''; preferConnection(); goto(STEP.connect); }
+function startInstall() { state.path = 'install'; goto(STEP.radio); }
+$('#btn-start-existing')?.addEventListener('click', startExisting);
+$('#btn-start-install')?.addEventListener('click', startInstall);
+$('#btn-skip-flash').addEventListener('click', startExisting);
+$('#btn-goto-flash').addEventListener('click', startInstall);
 $('#btn-download').addEventListener('click', downloadAndVerify);
 $('#btn-review-back').addEventListener('click', () => goto(STEP.radio));
 $('#btn-flash-go').addEventListener('click', showFlashStep);
@@ -1209,7 +1224,7 @@ $('#progress-retry').addEventListener('click', () => {
   $('#btn-apply').disabled = false;
 });
 $('#btn-restart').addEventListener('click', () => {
-  window.location.href = `${location.pathname}${location.search}#/${SLUG.radio}`;
+  window.location.href = `${location.pathname}${location.search}#/${SLUG.start}`;
   window.location.reload();
 });
 $('#node-name').addEventListener('input', () => { $('#name-error').hidden = true; refreshCommands(); });

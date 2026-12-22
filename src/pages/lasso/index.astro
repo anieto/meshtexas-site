@@ -22,9 +22,9 @@ import "../../styles/lasso.css";
       <p class="eyebrow">Lasso</p>
       <h1>Set up your radio for Texas.</h1>
       <p class="hero-sub">
-        Flash MeshCore if you need to, then give your companion or repeater the
-        settings MeshTexas runs on, plus your region's channels and rooms.
-        Everything is shown before anything is written.
+        Rope your radio into the Texas mesh. Lasso gives your companion or
+        repeater the settings MeshTexas runs on, plus your region's channels
+        and rooms, and shows you everything before it changes a thing.
       </p>
     </div>
   </div>
@@ -54,8 +54,24 @@ import "../../styles/lasso.css";
     <li data-step="6">Done</li>
   </ol>
 
+  <!-- ================= start : which path ================= -->
+  <section class="step" data-step="0" aria-labelledby="h-start" hidden>
+    <h2 id="h-start">Does your radio already run MeshCore?</h2>
+    <div class="start-choices">
+      <button type="button" class="start-choice" id="btn-start-existing">
+        <strong>Yes, set it up for Texas</strong>
+        <small>Connect it and Lasso applies the MeshTexas settings, plus your region's channels and rooms on a companion. Three steps.</small>
+      </button>
+      <button type="button" class="start-choice" id="btn-start-install">
+        <strong>No, or not sure: install MeshCore first</strong>
+        <small>Pick your board, flash MeshCore over USB, then set it up. Six steps.</small>
+      </button>
+    </div>
+    <p class="muted"><strong>Not sure?</strong> If its screen shows MeshCore, or the MeshCore app can pair with it, it already runs MeshCore. Many new radios ship with Meshtastic instead and need the install.</p>
+  </section>
+
   <!-- ================= step 1 : choose board and role ================= -->
-  <section class="step" data-step="1" aria-labelledby="h-radio">
+  <section class="step" data-step="1" aria-labelledby="h-radio" hidden>
     <h2 id="h-radio">Choose your radio</h2>
     <p>Pick the board and the job it will do. Already running MeshCore? <button type="button" class="linklike" id="btn-skip-flash">Skip straight to connecting</button>.</p>
 
@@ -194,12 +210,10 @@ import "../../styles/lasso.css";
   <!-- ================= step 4 : connect ================= -->
   <section class="step" data-step="4" aria-labelledby="h-connect" hidden>
     <h2 id="h-connect">Connect your radio</h2>
-    <p>Not flashed yet? <button type="button" class="linklike" id="btn-goto-flash">Flash it first</button>, or use <a href="https://flasher.meshcore.io/" target="_blank" rel="noopener">flasher.meshcore.io</a> and come back.</p>
 
     <ul class="checklist">
-      <li><strong>No DFU or bootloader mode.</strong> That is only for flashing. The radio should be running MeshCore normally: plugged in, booted, screen showing its name if it has one. If you put it in DFU mode for the flasher, unplug it and plug it back in first.</li>
-      <li><strong>Companion radios: match the button to the firmware.</strong> <em>Companion BLE</em> firmware only talks over Bluetooth, <em>Companion USB</em> only over USB. Repeaters and room servers are always USB.</li>
-      <li><strong>Close anything else using the radio</strong>, such as the MeshCore app, the flasher tab, or a serial monitor.</li>
+      <li><strong>Close anything else using the radio</strong>, such as the MeshCore app, a flasher tab or a serial monitor. Only one program can talk to it at a time.</li>
+      <li id="connect-dfu-note" hidden><strong>Just flashed it with another tool?</strong> Unplug it and plug it back in, so it starts MeshCore instead of staying in flashing (DFU) mode.</li>
     </ul>
 
     <p class="muted" id="connect-preferred" hidden></p>
@@ -212,12 +226,14 @@ import "../../styles/lasso.css";
     <p class="muted" id="connect-partial" hidden><span id="connect-partial-text"></span></p>
 
     <p class="actions">
-      <button id="btn-serial" class="btn primary connect-button" type="button">Connect over USB</button>
-      <button id="btn-ble" class="btn connect-button" type="button">Connect over Bluetooth</button>
+      <button id="btn-serial" class="btn primary connect-button" type="button">Connect over USB <small>Repeaters, room servers, Companion USB</small></button>
+      <button id="btn-ble" class="btn connect-button" type="button">Connect over Bluetooth <small>Companion Bluetooth firmware</small></button>
     </p>
 
     <p id="connect-busy" class="busy" role="status" hidden><span class="spinner" aria-hidden="true"></span> <span id="connect-busy-text"></span></p>
     <div id="connect-error" role="alert" hidden></div>
+
+    <p class="muted connect-switch">Not running MeshCore yet? <button type="button" class="linklike" id="btn-goto-flash">Install it first</button>, or use <a href="https://flasher.meshcore.io/" target="_blank" rel="noopener">flasher.meshcore.io</a> and come back.</p>
   </section>
 
   <!-- ================= step 5 : configure ================= -->
