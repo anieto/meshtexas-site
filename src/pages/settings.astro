@@ -267,7 +267,7 @@ const updated = new Date(`${rs.updated}T12:00:00Z`).toLocaleDateString("en-US", 
         <p>
           These aren't part of the recommended setup. Each one fixes a
           particular problem and has a cost, so only change it if you have that
-          problem. Both are off when a repeater ships.
+          problem.
         </p>
 
         <h3>A repeater that has gone deaf</h3>
@@ -296,6 +296,52 @@ const updated = new Date(`${rs.updated}T12:00:00Z`).toLocaleDateString("en-US", 
         </p>
         <pre><code>set multi.acks 1</code></pre>
         <p class="hint"><code>set multi.acks 0</code> turns it back off.</p>
+
+        <h3>Delay tuning, coordinated with your area</h3>
+        <p>
+          Before passing a message on, a repeater waits a random moment so
+          repeaters that heard the same message don't all transmit at once.{" "}
+          <code>txdelay</code> (default 0.5) sets how long that wait can be for
+          messages sent to everyone, and <code>direct.txdelay</code> (default
+          0.3) does the same for messages sent along a known route. Larger values
+          mean fewer collisions but slower delivery. At Texas settings a short
+          message waits up to about a quarter second per hop at the defaults,
+          and up to a second at 2.
+        </p>
+        <p>
+          Dense meshes such as{" "}
+          <a href="https://meshcore.coloradomesh.org/guides/repeater-setup">Colorado Mesh</a>{" "}and{" "}
+          <a href="https://michmesh.net/docs/MeshCore/Repeater-Setup">MichMesh</a>{" "}pick
+          the delays by how high a site is and how many repeaters it hears, so
+          tall sites wait longer and nearby repeaters handle local traffic first:
+        </p>
+        <div class="table-scroll">
+          <table class="settings-table">
+            <thead>
+              <tr><th scope="col">Site</th><th scope="col"><code>txdelay</code></th><th scope="col"><code>direct.txdelay</code></th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Tower or backbone, 20+ neighbors</td><td>2</td><td>2</td></tr>
+              <tr><td>Elevated, 10–20 neighbors</td><td>1.5</td><td>1</td></tr>
+              <tr><td>Typical rooftop, 5–10 neighbors</td><td>0.8</td><td>0.4</td></tr>
+              <tr><td>Low or indoor, 1–3 neighbors</td><td>0.3</td><td>0.1</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Most of Texas is still sparse, so we recommend the defaults. If your
+          repeater is on a tall site that hears many others, raising its{" "}
+          <code>txdelay</code> lets the local repeaters go first. Changing
+          delays on one repeater alone mostly shifts the load onto its
+          neighbors, so agree on values with the repeaters around you.
+        </p>
+        <p>
+          <code>rxdelay</code> (default 0, marked experimental) makes a repeater
+          hold a weakly received copy for a moment. If a better-placed repeater
+          passes the message on first, the held copy is dropped as a duplicate.
+          Colorado runs <code>rxdelay 3</code> on every Denver repeater. Only
+          turn it on if your area adopts it together.
+        </p>
       </article>
 
       <article id="data">
