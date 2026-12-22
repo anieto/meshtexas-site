@@ -1,0 +1,9 @@
+# Lasso's scripts import each other by relative path, so a browser holding an
+# old copy of one and a new copy of another breaks the page. Revalidate them
+# (a cheap 304 when unchanged) instead of the zone's 4-hour browser cache.
+/lasso/js/*
+  Cache-Control: no-cache
+/lasso/config.json
+  Cache-Control: no-cache
+/lasso/region-scopes/*
+  Cache-Control: no-cache
