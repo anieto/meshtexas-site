@@ -1,7 +1,7 @@
 {
   "name": "meshtexas",
   "description": "MeshTexas articles theme. Renders only the article content: the site's header, footer and stylesheet are injected by the /articles Pages Function (functions/articles/[[path]].js).",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "license": "MIT",
   "author": {
     "name": "MeshTexas",

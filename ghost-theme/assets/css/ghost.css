@@ -109,6 +109,21 @@
 
 .gh-content .kg-gallery-image img { border-radius: calc(var(--radius) - 2px); }
 
+/* A light frame on images, so screenshots don't melt into the page in light
+   mode. Full-width images run edge to edge and stay bare. */
+.gh-content .kg-image-card:not(.kg-width-full) img,
+.gh-content .kg-gallery-image img {
+  border: 1px solid #c9d5e0;
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(16, 35, 55, 0.06), 0 8px 24px rgba(16, 35, 55, 0.10);
+}
+
+html[data-theme="dark"] .gh-content .kg-image-card:not(.kg-width-full) img,
+html[data-theme="dark"] .gh-content .kg-gallery-image img {
+  border-color: #3a5063;
+  box-shadow: none;
+}
+
 /* Ghost's cards ship their own light-themed colors; pull the common ones
    onto the site palette. */
 .gh-content .kg-callout-card {
