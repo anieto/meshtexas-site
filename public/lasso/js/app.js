@@ -871,11 +871,16 @@ async function detectOverSerial(port) {
     await repeater.flushLine();
     const role = await repeater.getRole({ timeout: 3000 });
     const version = await repeater.getVersion();
+    // Both are optional niceties: the current name pre-fills the form (so a
+    // run doesn't rename the node by accident) and the board names the radio.
+    const name = await repeater.getName();
+    const manufacturer = await repeater.getBoard();
     return {
       kind: 'repeater',
       client: repeater,
       role,
-      device: { firmwareVersion: (version.match(/v?\d+\.\d+(\.\d+)?/) ?? [''])[0] },
+      device: { firmwareVersion: (version.match(/v?\d+\.\d+(\.\d+)?/) ?? [''])[0], manufacturer },
+      selfInfo: name ? { name } : {},
     };
   } catch {
     const problem = explainNoAnswer({

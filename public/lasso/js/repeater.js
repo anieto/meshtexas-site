@@ -96,6 +96,27 @@ export class RepeaterClient {
     return match[1].trim();
   }
 
+  /** The node's current name ("get name" replies "> <name>"), or '' if it won't say. */
+  async getName() {
+    try {
+      const reply = await this.send('get name', { timeout: 2000 });
+      return (reply.match(/^>\s*(.*)$/)?.[1] ?? '').trim();
+    } catch {
+      return '';
+    }
+  }
+
+  /** The board's maker and model, from the "board" command (e.g. "Heltec T096"), or ''. */
+  async getBoard() {
+    try {
+      const reply = await this.send('board', { timeout: 2000 });
+      const text = reply.replace(/^>\s*/, '').trim();
+      return /unknown|not found|err/i.test(text) ? '' : text;
+    } catch {
+      return '';
+    }
+  }
+
   async getVersion() {
     try {
       return await this.send('ver', { timeout: 2000 });
