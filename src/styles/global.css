@@ -592,15 +592,14 @@ code {
 
 .tab-pane.active { display: block; }
 
+/* Who a setup tab is for: a plain aside, no box or stripe. */
 .device-compat {
-  font-size: 0.9rem;
+  font-size: 0.9375rem;
+  font-style: italic;
   color: var(--text-muted);
-  margin-bottom: 20px;
-  padding: 12px 16px;
-  background: var(--bg-3);
-  border-radius: var(--radius);
-  border-left: 3px solid var(--accent);
+  margin: 0 0 20px;
 }
+.device-compat strong { font-style: normal; color: var(--text); }
 
 .device-compat strong { color: var(--text); }
 .device-compat a { color: var(--accent); }
