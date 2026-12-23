@@ -40,6 +40,32 @@ function markNext(sel) {
   if (el && !el.hidden) el.classList.add('is-next');
 }
 
+/**
+ * Where the ring sits when a step is first shown (or shown again with
+ * back/forward). Later moves inside a step call markNext() directly.
+ * Steps with two equal choices (the start screen, USB vs Bluetooth on the
+ * "already runs MeshCore" path) get no ring: there's no single right answer.
+ */
+function defaultNext(step) {
+  switch (step) {
+    case STEP.radio: return '#btn-review';
+    case STEP.firmware:
+      return downloadIsCurrent(state) && state.download?.verdict?.ok ? '#btn-flash-go' : '#btn-download';
+    case STEP.flash: {
+      if (!$('#flash-done').hidden) return '#btn-flash-continue';
+      const card = $('#otafix-card');
+      return card && !card.hidden && card.open ? '#btn-otafix-dfu' : '#btn-flash';
+    }
+    case STEP.connect:
+      if (state.path === 'existing' || !state.roleKey) return null;
+      return state.roleKey === 'companionBle' ? '#btn-ble' : '#btn-serial';
+    case STEP.configure:
+      if (!$('#progress-retry').hidden) return '#progress-retry';
+      return wipePending() ? '#btn-reset' : '#btn-apply';
+    default: return null;
+  }
+}
+
 const state = {
   step: 1,
   // flashing
@@ -96,6 +122,7 @@ function render(step) {
     el.classList.toggle('is-done', n < step);
     el.setAttribute('aria-current', n === step ? 'step' : 'false');
   });
+  markNext(defaultNext(step));
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -1000,6 +1027,7 @@ function renderReset() {
   $('#reset-pending-note').hidden = !pending;
   $('#btn-apply').disabled = pending;
   $('#apply-wait-note').hidden = !pending;
+  if (state.step === STEP.configure) markNext(pending ? '#btn-reset' : '#btn-apply');
   if (pending) {
     field.open = true;
     $('#h-configure').after(field);
@@ -1316,6 +1344,7 @@ async function apply() {
     $('#progress-error').hidden = false;
     $('#progress-retry').hidden = false;
     $('#btn-apply').disabled = false;
+    markNext('#progress-retry');
   }
 }
 
@@ -1533,6 +1562,7 @@ $('#progress-retry').addEventListener('click', () => {
   $('#progress-error').hidden = true;
   $('#progress-retry').hidden = true;
   $('#btn-apply').disabled = false;
+  markNext('#btn-apply');
 });
 $('#btn-restart').addEventListener('click', () => {
   window.location.href = `${location.pathname}${location.search}#/${SLUG.start}`;
