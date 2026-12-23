@@ -43,8 +43,29 @@ const regions = [...observerRegions].sort((a, b) => a.name.localeCompare(b.name)
       <p class="small-note">
         Type channel names exactly as shown, in lowercase.{" "}
         <code>#MeshTexas</code> and <code>#meshtexas</code> are different channels.
+        Anyone who knows a channel's name can read it, so don't share anything private.
       </p>
     </div>
+    <details class="hint-collapsible ch-how" id="how">
+      <summary>New to channels and rooms? How to add them</summary>
+      <div class="hint-body">
+        <p>
+          <strong>Hashtag channels.</strong> In the MeshCore app, add a channel,
+          choose a hashtag (public) channel, then type its name. The name is the
+          key, so everyone who types the same name ends up in the same channel.
+        </p>
+        <p>
+          <strong>Room servers.</strong> A room is a shared message board that
+          keeps posts for people who were offline. Tap "Add in the MeshCore app"
+          on a phone, or add the room as a contact by its key, then log in with
+          the guest password shown, if any.
+        </p>
+        <p>
+          <strong>Want them all at once?</strong> <a href="/lasso/">Lasso</a> adds
+          your region's channels and rooms to your radio for you.
+        </p>
+      </div>
+    </details>
     <p id="ch-count" role="status" class="small-note"></p>
     <div id="ch-results"><p class="small-note">Loading channels and rooms…</p></div>
     <noscript>
@@ -54,44 +75,26 @@ const regions = [...observerRegions].sort((a, b) => a.name.localeCompare(b.name)
       </p>
     </noscript>
 
-    <div class="directory-region ch-how" id="how">
-      <div class="directory-region-title"><h2>How channels and rooms work</h2></div>
-      <article class="directory-group">
-        <div>
-          <h3>Hashtag channels</h3>
-          <p>
-            In the MeshCore app, add a channel and choose a hashtag (public)
-            channel, then type its name. The name is the key, so everyone who types
-            the same name ends up in the same channel. They're readable by anyone
-            who knows the name, so don't share anything private there.
-          </p>
-        </div>
-      </article>
-      <article class="directory-group">
-        <div>
-          <h3>Room servers</h3>
-          <p>
-            A room is a shared message board that keeps posts for people who were
-            offline. Use "Add in the MeshCore app" on a phone, or add the room as a
-            contact by its key, then log in with the guest password shown, if any.
-          </p>
-        </div>
-      </article>
-      <article class="directory-group">
-        <div>
-          <h3>Something missing or out of date?</h3>
-          <p>
-            <a href="/channels/suggest/">Suggest a channel or room</a>, or use
-            "Suggest a correction" on any entry. An admin reviews every suggestion.
-            See also the <a href="/settings">recommended radio settings</a>.
-          </p>
-        </div>
-      </article>
-    </div>
+    <p class="small-note ch-missing">
+      Something missing or out of date? <a href="/channels/suggest/">Suggest a channel or room</a>,
+      or use "Suggest a correction" on any entry.
+    </p>
   </section>
 </Layout>
 
 <script>
+  // The hero's "How channels and rooms work" link opens the explainer it points to.
+  function openHow() {
+    if (location.hash !== '#how') return;
+    const how = document.getElementById('how') as HTMLDetailsElement | null;
+    if (how) { how.open = true; how.scrollIntoView({ block: 'start' }); }
+  }
+  window.addEventListener('hashchange', openHow);
+  document.querySelectorAll('a[href="#how"]').forEach((a) => a.addEventListener('click', () => {
+    (document.getElementById('how') as HTMLDetailsElement | null)?.setAttribute('open', '');
+  }));
+  openHow();
+
   type Channel = { id: number; name: string; description: string };
   type Room = { id: number; name: string; description: string; publicKey: string;
     guestPassword: string | null; addLink: string };
@@ -249,7 +252,9 @@ const regions = [...observerRegions].sort((a, b) => a.name.localeCompare(b.name)
   }
   #ch-results details.ch-collapsed[open] > summary .directory-region-title h2::after { content: ' \25BE'; }
   #ch-results .directory-region-title .small-note { margin: 0 0 0 auto; }
-  .ch-how { margin-top: 48px; }
+  .ch-how { margin: 0 0 20px; }
+  .ch-how .hint-body p { margin: 0; }
+  .ch-missing { margin-top: 28px; }
   #ch-toolbar { flex-wrap: wrap; gap: 16px 24px; }
   #ch-toolbar > div { width: auto; flex: 1 1 260px; }
   #ch-toolbar > p { flex: 1 1 100%; margin: 0; }
