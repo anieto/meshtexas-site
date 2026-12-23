@@ -1,6 +1,7 @@
 ---
 import Layout from "../../components/Layout.astro";
 import "../../styles/lasso.css";
+import { site } from "../../data/site";
 
 // Lasso: the radio setup wizard. The engine in public/lasso/ is copied
 // unmodified from the Lasso repo by scripts/sync-lasso.sh (built on
@@ -19,12 +20,15 @@ import "../../styles/lasso.css";
 
   <div class="page-intro">
     <div class="site-shell">
-      <p class="eyebrow">Lasso</p>
+      <p class="eyebrow">Lasso <span class="beta-tag">Beta</span></p>
       <h1>Wrangle your radio onto the mesh.</h1>
       <p class="hero-sub">
         Lasso gives your companion or repeater the settings MeshTexas runs on,
         plus your region's channels and rooms, and shows you everything before
         it changes a thing.
+      </p>
+      <p class="beta-note">
+        Lasso is new. If something doesn't work, tell us on the{" "}<a href={site.discord} target="_blank" rel="noopener">MeshTexas Discord</a>.
       </p>
     </div>
   </div>

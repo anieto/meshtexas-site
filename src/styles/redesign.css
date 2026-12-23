@@ -1807,3 +1807,11 @@ main p a:not(.btn), main li a:not(.btn), .preview-notice a,
 .network-caption-message [data-live-caption] { visibility: hidden; }
 .network-preview[data-live-ready="true"] [data-recording-caption] { visibility: hidden; }
 .network-preview[data-live-ready="true"] [data-live-caption] { visibility: visible; }
+
+/* Small "Beta" tag, for Lasso while it is new */
+.beta-tag {
+  display: inline-block; vertical-align: middle; margin-left: 6px; padding: 1px 7px;
+  border: 1px solid currentColor; border-radius: 999px;
+  font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; line-height: 1.5;
+}
+.beta-note { margin-top: 12px; font-size: 0.9375rem; color: var(--text-muted); }
