@@ -939,6 +939,9 @@ input[type="search"],
   padding: 26px 24px;
   border-bottom: 1px solid var(--border);
 }
+.directory-group-solo {
+  grid-template-columns: minmax(0, 1fr);
+}
 .directory-group:last-child {
   border-bottom: 0;
 }

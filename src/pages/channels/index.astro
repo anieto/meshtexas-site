@@ -130,9 +130,8 @@ const regions = [...observerRegions].sort((a, b) => a.name.localeCompare(b.name)
     el('a', { class: 'small-note', href: `/channels/suggest/?action=edit&entry=${id}` }, 'Suggest a correction');
 
   function channelCard(c: Channel) {
-    return el('article', { class: 'directory-group', 'data-search': `${c.name} ${c.description}`.toLowerCase() },
-      el('div', {}, el('h3', {}, el('code', {}, c.name)), el('p', {}, c.description), fix(c.id)),
-      el('div', { class: 'group-links' }, copyButton(c.name, 'Copy name')));
+    return el('article', { class: 'directory-group directory-group-solo', 'data-search': `${c.name} ${c.description}`.toLowerCase() },
+      el('div', {}, el('h3', {}, el('code', {}, c.name)), el('p', {}, c.description), fix(c.id)));
   }
 
   function roomCard(r: Room) {
