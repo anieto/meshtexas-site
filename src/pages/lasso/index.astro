@@ -215,17 +215,18 @@ import { site } from "../../data/site";
       <p class="hint" id="otafix-file"></p>
       <p class="otafix-warning"><strong>Don't unplug the radio or close this tab while it runs</strong> (about a minute). A bootloader update that's cut off partway is the one way this can leave a radio that needs special tools to recover.</p>
       <ol class="checklist">
-        <li>Put the radio in DFU mode, the same way as below.</li>
+        <li>Put the radio in DFU mode: double-tap its reset button, or press <strong>Enter DFU mode</strong> here if it already runs MeshCore.</li>
         <li>Press <strong>Install OTAFIX bootloader</strong> and pick the radio's port.</li>
         <li>When it's done, put the radio in DFU mode again and press <strong>Flash</strong> to install MeshCore.</li>
       </ol>
       <p class="actions">
+        <button id="btn-otafix-dfu" class="btn" type="button">Enter DFU mode</button>
         <button id="btn-otafix" class="btn" type="button">Install OTAFIX bootloader</button>
         <span id="otafix-status" class="muted" role="status"></span>
       </p>
       <progress id="otafix-progress" max="100" value="0" hidden></progress>
       <div id="otafix-error" role="alert" hidden></div>
-      <p id="otafix-done" hidden><strong>Bootloader updated.</strong> The radio restarted with OTAFIX. Put it back in DFU mode (double-tap reset, or <strong>Enter DFU mode</strong>), then press <strong>Flash</strong> to install MeshCore.</p>
+      <p id="otafix-done" hidden><strong>Bootloader updated.</strong> The radio is now waiting in the new bootloader, and MeshCore isn't running, so it may show up as a Bluetooth update device and <strong>Enter DFU mode</strong> can't reach it. Double-tap its reset button to put it in USB DFU mode, then press <strong>Flash</strong> below to install MeshCore.</p>
     </details>
 
 

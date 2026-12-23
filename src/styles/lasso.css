@@ -334,4 +334,4 @@
 
 #lasso .otafix-card { margin: 16px 0; }
 #lasso .otafix-card .otafix-warning { font-style: italic; }
-#lasso .otafix-card progress { width: 100%; }
+#lasso .otafix-card progress { display: block; width: calc(100% - 44px); }

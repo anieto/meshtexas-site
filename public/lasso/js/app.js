@@ -627,6 +627,7 @@ async function installOtafix() {
   const bar = $('#otafix-progress');
   const status = $('#otafix-status');
   $('#btn-otafix').disabled = true;
+  $('#btn-otafix-dfu').disabled = true;
   try {
     bar.hidden = false;
     bar.value = 0;
@@ -674,28 +675,43 @@ async function installOtafix() {
   } finally {
     bar.hidden = true;
     $('#btn-otafix').disabled = false;
+    $('#btn-otafix-dfu').disabled = false;
   }
 }
 
-async function enterDfu() {
-  $('#flash-error').hidden = true;
+// The OTAFIX card has its own copy of the button, so each part of the step
+// reports in its own place and says what to press next.
+const DFU_TARGETS = {
+  flash: { button: '#btn-dfu', error: '#flash-error', status: '#flash-status', next: 'Flash' },
+  otafix: { button: '#btn-otafix-dfu', error: '#otafix-error', status: '#otafix-status', next: 'Install OTAFIX bootloader' },
+};
+
+async function enterDfu(which = 'flash') {
+  const t = DFU_TARGETS[which];
+  $(t.error).hidden = true;
   let port;
   try {
     port = await navigator.serial.requestPort({ filters: [] });
   } catch (err) {
-    if (err.name !== 'NotFoundError') showProblem($('#flash-error'), err.message);
+    if (err.name !== 'NotFoundError') showProblem($(t.error), err.message);
     return;
   }
-  $('#btn-dfu').disabled = true;
-  $('#flash-status').textContent = 'Rebooting into DFU…';
+  $(t.button).disabled = true;
+  $(t.status).textContent = 'Rebooting into DFU…';
   try {
     const { enterDfuMode } = await import('./flash.js');
     await enterDfuMode(port);
-    $('#flash-status').textContent = 'DFU mode requested. Now press Flash and pick the new port.';
+    $(t.status).textContent = `DFU mode requested. Now press ${t.next} and pick the new port.`;
   } catch (err) {
-    showProblem($('#flash-error'), { message: `Could not put the radio into DFU mode: ${err.message}`, hints: ['Press its reset button twice quickly instead, then press Flash.'] });
+    showProblem($(t.error), {
+      message: `Could not put the radio into DFU mode: ${err.message}`,
+      hints: [
+        `Press its reset button twice quickly instead, then press ${t.next}.`,
+        'This button only works while MeshCore is running. Right after a bootloader update, or on a radio with other firmware, use the reset button.',
+      ],
+    });
   } finally {
-    $('#btn-dfu').disabled = false;
+    $(t.button).disabled = false;
   }
 }
 
@@ -1193,6 +1209,8 @@ function applyCapability(cap) {
   // Flashing needs Web Serial.
   hide('#btn-flash', !cap.canFlash);
   hide('#btn-dfu', !cap.canFlash);
+  hide('#btn-otafix-dfu', !cap.canFlash);
+  hide('#btn-otafix', !cap.canFlash);
   hide('#flash-unsupported', cap.canFlash || banner);
   say('#flash-unsupported-reason', cap.reason);
   say('#flash-unsupported-advice', cap.advice);
@@ -1481,7 +1499,8 @@ $('#btn-goto-flash').addEventListener('click', startInstall);
 $('#btn-download').addEventListener('click', downloadAndVerify);
 $('#btn-review-back').addEventListener('click', () => goto(STEP.radio));
 $('#btn-flash-go').addEventListener('click', showFlashStep);
-$('#btn-dfu').addEventListener('click', enterDfu);
+$('#btn-dfu').addEventListener('click', () => enterDfu('flash'));
+$('#btn-otafix-dfu').addEventListener('click', () => enterDfu('otafix'));
 $('#btn-flash').addEventListener('click', flash);
 $('#btn-otafix')?.addEventListener('click', installOtafix);
 $('#btn-flash-continue').addEventListener('click', () => { preferConnection(); goto(STEP.connect); });
