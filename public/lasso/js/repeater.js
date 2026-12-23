@@ -214,6 +214,18 @@ export class RepeaterClient {
     return this.command(`time ${epochSeconds}`, 'Sync clock');
   }
 
+  /**
+   * Wipes the radio's storage with the serial-only "erase" command, then
+   * reboots it, because erase alone leaves the old settings running in
+   * memory. The firmware answers "File system erase: OK" or "...: Err".
+   */
+  async factoryReset() {
+    const reply = await this.send('erase', { timeout: 20000 });
+    if (!/erase:\s*OK/i.test(reply)) throw new Error(`Factory reset: ${reply}`);
+    await this.reboot();
+    return 'ok';
+  }
+
   /** The radio reboots without replying, so this is fire-and-forget. */
   async reboot() {
     await this.port.sendLine('reboot');

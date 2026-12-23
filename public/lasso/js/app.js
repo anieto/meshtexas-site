@@ -18,6 +18,7 @@ import { planCompanion, planRepeater, runPlan, validateNodeName, pathHashBytes }
 import { explainNoAnswer } from './diagnose.js';
 import { createDirectoryPicker } from './directory-ui.js';
 import { detect } from './capability.js';
+import { factoryReset, resetConfirmed, resetLosses } from './reset.js';
 import {
   STEP, SLUG, STEP_BY_SLUG, SLUG_BY_STEP, PATHS, impliedPath, reachable, nearestReachable, downloadIsCurrent,
 } from './steps.js';
@@ -53,6 +54,9 @@ const state = {
   configured: false,
   cap: null,
   path: '',         // 'install' | 'existing', from the start screen
+  wipe: false,      // the clean-wipe path: erase the radio as part of setup
+  wiped: false,     // the erase has happened (ESP32 fresh flash or factory reset)
+  resetting: false, // a factory reset is running; its disconnect is expected
 };
 
 // --- navigation -----------------------------------------------------------
@@ -68,6 +72,8 @@ function render(step) {
   const onPath = PATHS[state.path] ?? PATHS.install;
   const dfu = $('#connect-dfu-note');
   if (dfu) dfu.hidden = state.path !== 'existing';
+  const installLi = $('.rail li[data-step="3"]');
+  if (installLi) installLi.textContent = state.wipe ? 'Wipe and install' : 'Install';
   $$('.rail li').forEach((el) => {
     const n = Number(el.dataset.step);
     el.hidden = !onPath.includes(n);
@@ -306,9 +312,17 @@ function onRadioChoiceChanged() {
   state.roleKey = selectedRole();
 
   const isEsp = state.board?.type === 'esp32';
-  $('#install-set').hidden = !state.board || !isEsp;
-  $('#install-nrf-note').hidden = !state.board || isEsp;
-  state.fresh = isEsp ? document.querySelector('input[name="install"]:checked')?.value !== 'update' : true;
+  // The clean-wipe path always erases, so there is no install choice to make.
+  $('#install-set').hidden = !state.board || !isEsp || state.wipe;
+  $('#install-nrf-note').hidden = !state.board || isEsp || state.wipe;
+  state.fresh = isEsp ? (state.wipe || document.querySelector('input[name="install"]:checked')?.value !== 'update') : true;
+  const wipeNote = $('#wipe-note');
+  if (wipeNote) {
+    wipeNote.hidden = !state.wipe || !state.board;
+    wipeNote.textContent = isEsp
+      ? 'Clean wipe: Lasso erases the whole radio before installing MeshCore.'
+      : "Clean wipe: this board can't be erased while installing, so Lasso wipes it as soon as it connects, before applying any settings.";
+  }
 
   renderVersions();
   renderOfficialCard();
@@ -598,6 +612,7 @@ async function flash() {
       });
       $('#flash-status').textContent = `Done (${chip}).`;
       state.flashedPort = port;
+      if (state.fresh) state.wiped = true; // the whole flash was erased first
     } else {
       await flashNrf52({ port, zipBytes: state.download.bytes, onProgress });
       $('#flash-status').textContent = 'Done.';
@@ -785,12 +800,76 @@ function adopt(transport, found) {
   const input = $('#node-name');
   if (!input.value && state.selfInfo.name) input.value = state.selfInfo.name;
   refreshCommands();
+  renderReset();
+  const after = $('#connect-after-reset');
+  if (after) after.hidden = true;
   goto(STEP.configure);
   input.focus();
 }
 
+// --- factory reset ------------------------------------------------------------
+
+/** True while the clean-wipe path still owes the radio its wipe. */
+function wipePending() { return state.wipe && !state.wiped; }
+
+/**
+ * The factory-reset panel. Normally a closed "Start over" section at the
+ * bottom of the configure step; on the clean-wipe path, before the wipe has
+ * happened, it opens at the top and the configure button waits for it.
+ */
+function renderReset() {
+  const field = $('#reset-field');
+  if (!field) return;
+  field.hidden = !state.client;
+  const list = $('#reset-losses');
+  list.replaceChildren(...resetLosses(state.kind).map((t) => { const li = document.createElement('li'); li.textContent = t; return li; }));
+  $('#reset-backup-hint').hidden = state.kind !== 'repeater';
+  $('#reset-confirm').value = '';
+  $('#btn-reset').disabled = true;
+  $('#reset-error').hidden = true;
+  const pending = wipePending();
+  $('#reset-pending-note').hidden = !pending;
+  $('#btn-apply').disabled = pending;
+  $('#apply-wait-note').hidden = !pending;
+  if (pending) {
+    field.open = true;
+    $('#h-configure').after(field);
+  } else {
+    field.open = false;
+    $('#reset-home').after(field);
+  }
+}
+
+async function doReset() {
+  if (!resetConfirmed($('#reset-confirm').value) || !state.client) return;
+  $('#btn-reset').disabled = true;
+  $('#reset-error').hidden = true;
+  $('#reset-status').textContent = 'Wiping… keep the radio plugged in.';
+  state.resetting = true;
+  try {
+    await factoryReset(state.client);
+  } catch (err) {
+    state.resetting = false;
+    $('#reset-status').textContent = '';
+    showProblem($('#reset-error'), { message: err.message, hints: ['Nothing was wiped. Check the radio is still connected and try again.'] });
+    $('#btn-reset').disabled = false;
+    return;
+  }
+  // The radio is rebooting into a blank state; let go of the old link.
+  const transport = state.transport;
+  if (transport) transport.onDisconnect = () => {};
+  await transport?.close?.().catch(() => {});
+  Object.assign(state, { transport: null, client: null, flashedPort: null, wiped: true, resetting: false });
+  $('#reset-status').textContent = '';
+  $('#node-name').value = '';
+  const after = $('#connect-after-reset');
+  if (after) after.hidden = false;
+  goto(STEP.connect);
+}
+
 function handleDisconnect() {
   if (state.step === STEP.done) return; // finished; the radio rebooting is expected
+  if (state.resetting) return;          // a factory reset drops the link on purpose
   state.transport = state.client = null;
   fail('The radio disconnected. Plug it back in and start again.');
   goto(STEP.connect);
@@ -1202,10 +1281,14 @@ $('#version').addEventListener('change', () => {
   state.release = state.releases.find((r) => r.tag === $('#version').value) ?? null;
 });
 $('#btn-review').addEventListener('click', review);
-function startExisting() { state.path = 'existing'; state.roleKey = state.roleKey || ''; preferConnection(); goto(STEP.connect); }
-function startInstall() { state.path = 'install'; goto(STEP.radio); }
+function startExisting() { state.path = 'existing'; state.wipe = false; state.roleKey = state.roleKey || ''; preferConnection(); goto(STEP.connect); }
+function startInstall() { state.path = 'install'; state.wipe = false; onRadioChoiceChanged(); goto(STEP.radio); }
 $('#btn-start-existing')?.addEventListener('click', startExisting);
 $('#btn-start-install')?.addEventListener('click', startInstall);
+function startWipe() { state.path = 'install'; state.wipe = true; state.wiped = false; onRadioChoiceChanged(); goto(STEP.radio); }
+$('#btn-start-wipe')?.addEventListener('click', startWipe);
+$('#reset-confirm')?.addEventListener('input', (e) => { $('#btn-reset').disabled = !resetConfirmed(e.target.value); });
+$('#btn-reset')?.addEventListener('click', doReset);
 $('#btn-skip-flash').addEventListener('click', startExisting);
 $('#btn-goto-flash').addEventListener('click', startInstall);
 $('#btn-download').addEventListener('click', downloadAndVerify);

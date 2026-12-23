@@ -25,6 +25,7 @@ export const CMD = {
   SET_CUSTOM_VAR: 41,
   SET_OTHER_PARAMS: 38,
   SET_PATH_HASH_MODE: 61,
+  FACTORY_RESET: 51,
 };
 
 export const RESP = {
@@ -306,6 +307,33 @@ export class CompanionClient {
       ...fixedString(name, NAME_BYTES),
       0, 0, 0, 0,             // last_advert_timestamp
     ], `Add ${name}`);
+  }
+
+  /**
+   * Wipes the radio's storage (identity, contacts, channels, settings) and
+   * reboots it: CMD_FACTORY_RESET followed by the word "reset".
+   *
+   * The firmware turns its own link off before formatting, so over Bluetooth
+   * and usually over USB too the OK never arrives and the radio just drops.
+   * An ERR is the only answer that means it did not happen; silence or a
+   * disconnect is the normal outcome. Resolves 'ok' or 'sent'.
+   */
+  async factoryReset({ wait = 6000 } = {}) {
+    this.transport.clearFrames();
+    const bytes = new TextEncoder().encode('reset');
+    await this.transport.sendPayload(Uint8Array.from([CMD.FACTORY_RESET, ...bytes]));
+    const deadline = Date.now() + wait;
+    for (;;) {
+      const frame = this.transport.takeFrame();
+      if (frame && frame.length && !isPush(frame[0])) {
+        if (frame[0] === RESP.OK) return 'ok';
+        if (frame[0] === RESP.ERR) {
+          throw new Error(`Factory reset: ${ERR_TEXT[frame[1]] ?? `error code ${frame[1]}`}`);
+        }
+      }
+      if (Date.now() > deadline) return 'sent';
+      await new Promise((r) => setTimeout(r, 50));
+    }
   }
 
   /** The radio reboots without replying, so this is fire-and-forget. */

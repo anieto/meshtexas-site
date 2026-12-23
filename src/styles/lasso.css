@@ -262,3 +262,16 @@
 #lasso .connect-button small { display: block; font-size: 0.8125rem; font-weight: 500; opacity: 0.85; margin-top: 2px; }
 #lasso .connect-switch { margin-top: 24px; }
 #lasso .browser-note[hidden] { display: none; }
+
+/* Start over: clean-wipe link and the factory-reset panel */
+#lasso .start-wipe { margin: 10px 0 0 24px; font-size: 0.9375rem; color: var(--text-muted); }
+#lasso .wipe-note { color: var(--text); font-weight: 600; }
+#lasso .notice { padding: 10px 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); }
+#lasso details.reset { border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); padding: 0 16px; }
+#lasso details.reset[open] { padding-bottom: 16px; border-color: #c93c37; }
+#lasso details.reset > summary { cursor: pointer; padding: 12px 0; font-weight: 600; color: var(--text); }
+#lasso details.reset ul { margin: 4px 0 12px; padding-left: 20px; color: var(--text-muted); }
+#lasso .reset-pending { color: var(--text); }
+#lasso .btn.danger { background: #c93c37; border-color: #a2302c; color: #fff; }
+#lasso .btn.danger:hover:not(:disabled) { background: #b23430; }
+#lasso .btn.danger:disabled { opacity: 0.5; }
