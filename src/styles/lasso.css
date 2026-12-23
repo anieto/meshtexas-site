@@ -312,3 +312,4 @@
 #lasso .location .check { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
 /* Same night treatment as Node Check's map. */
 [data-theme="dark"] #lasso .location-map .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9); }
+#lasso .locmode .role-option { margin-top: 8px; }

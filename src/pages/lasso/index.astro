@@ -278,14 +278,23 @@ import { site } from "../../data/site";
       <span id="password-error" class="error-text" role="alert" hidden></span>
     </p>
 
-    <p class="field check">
-      <label for="gps-enabled"><input id="gps-enabled" type="checkbox"> Enable GPS</label>
-      <span class="hint">Turns on the GPS receiver <em>and</em> tells the radio to include its live position each time it announces itself, so it shows up on the mesh map. Leave it off for anything you carry around, or if you'd rather not publish where the node lives: the receiver stays off and adverts carry no position. Radios without GPS hardware just skip this.</span>
+    <p class="field check" id="gps-field">
+      <label for="gps-enabled"><input id="gps-enabled" type="checkbox"> Share this radio's GPS position</label>
+      <span class="hint">Only for radios with a built-in GPS receiver. Turns the receiver on and puts its live position in each advert, so the radio shows up on mesh maps. Leave it off if you'd rather not publish where you are. Radios without GPS just skip this.</span>
     </p>
 
+    <fieldset class="field locmode" id="locmode-field" hidden>
+      <legend>Location in adverts</legend>
+      <p class="hint">What position this node announces. Mesh maps, ours included, show it to everyone.</p>
+      <label class="role-option"><input type="radio" name="locmode" value="keep" checked> <span><strong>Keep what the radio has now</strong> <small>Changes nothing about location or GPS.</small></span></label>
+      <label class="role-option"><input type="radio" name="locmode" value="map"> <span><strong>Pin a fixed spot on the map</strong> <small>For a node that stays put, which is most repeaters. Turns GPS off.</small></span></label>
+      <label class="role-option"><input type="radio" name="locmode" value="gps"> <span><strong>Use the radio's GPS</strong> <small>For radios with a GPS receiver, usually ones that move. Each advert carries the live position.</small></span></label>
+      <label class="role-option"><input type="radio" name="locmode" value="none"> <span><strong>Don't share a location</strong> <small>Turns GPS off. Adverts carry no position, even one saved earlier.</small></span></label>
+    </fieldset>
+
     <fieldset class="field location" id="location-field" hidden>
-      <legend>Location <span class="muted">(optional)</span></legend>
-      <p class="hint">Puts this node on the mesh maps. Click the map or drag the pin, paste coordinates, or use this computer's location. Leave it empty to skip.</p>
+      <legend>Where is it?</legend>
+      <p class="hint">Click the map or drag the pin, paste coordinates, or use this computer's location.</p>
       <p class="hint location-privacy"><strong>Privacy:</strong> the location goes out in every advert and appears on public maps. If the radio is at your home, you may not want to pin the exact spot. A point a few streets away still works for coverage.</p>
       <div id="location-map" class="location-map" role="application" aria-label="Map: click to place the node's location" hidden></div>
       <p class="location-row">

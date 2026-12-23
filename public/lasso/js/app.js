@@ -796,6 +796,14 @@ function adopt(transport, found) {
   picker?.show(state.kind === 'companion');
   const backup = $('#backup-field');
   if (backup) backup.hidden = state.kind !== 'repeater';
+  const gpsField = $('#gps-field');
+  if (gpsField) gpsField.hidden = state.kind !== 'companion';
+  const modeField = $('#locmode-field');
+  if (modeField) {
+    modeField.hidden = state.kind !== 'repeater';
+    const keep = modeField.querySelector('input[value="keep"]');
+    if (keep) keep.checked = true;
+  }
   locationPicker?.reset();
   renderLocationField();
   const pwField = $('#password-field');
@@ -979,8 +987,7 @@ function renderConfigureCommands(kind, name, gps, regions) {
       `set path.hash.mode ${PROFILE.pathHashMode}`,
       `set flood.advert.interval ${PROFILE.floodAdvertHours}`,
       `set advert.interval ${PROFILE.zeroHopAdvertMinutes}`,
-      ...(gps ? ['gps on', 'gps advert share'] : ['gps off']),
-      ...(!gps && locationPicker?.value() ? locationCommands(locationPicker.value()) : []),
+      ...locationPreview(locationMode(), locationPicker?.value()),
       ...regionCommands(regions),
       'set time <this computer\u2019s clock>',
       'reboot',
@@ -1122,7 +1129,17 @@ async function apply() {
   }
   if (pwInput) $('#password-error').hidden = true;
 
-  const inputs = { name, gps: $('#gps-enabled').checked, device: state.device };
+  const mode = locationMode();
+  const location = mode === 'map' ? locationPicker?.value() ?? null : null;
+  if (mode === 'map' && !location) {
+    const err = $('#location-error');
+    err.textContent = 'Pick a spot on the map first, or choose another option under "Location in adverts".';
+    err.hidden = false;
+    $('#location-field').scrollIntoView({ block: 'center', behavior: 'smooth' });
+    return;
+  }
+
+  const inputs = { name, gps: state.kind === 'companion' && $('#gps-enabled').checked, device: state.device };
   $('#progress-error').hidden = true;
   $('#progress-retry').hidden = true;
   $('#progress-list').hidden = false;
@@ -1135,7 +1152,7 @@ async function apply() {
 
   const steps = state.kind === 'companion'
     ? planCompanion(state.client, { ...inputs, selfInfo: state.selfInfo, profile: PROFILE, channels, rooms })
-    : planRepeater(state.client, { ...inputs, profile: PROFILE, regions: selectedRegions(), adminPassword, location: locationPicker?.value() ?? null, onReboot: () => { state.rebooting = true; } });
+    : planRepeater(state.client, { ...inputs, profile: PROFILE, regions: selectedRegions(), adminPassword, locationMode: mode ?? 'keep', location, onReboot: () => { state.rebooting = true; } });
 
   try {
     finish(await runPlan(steps, renderProgress), inputs);
@@ -1283,7 +1300,23 @@ locationPicker = $('#location-field')
   ? createLocationPicker($('#location-field'), PROFILE.map, { onChange: refreshCommands })
   : null;
 function renderLocationField() {
-  locationPicker?.show(state.kind === 'repeater' && !$('#gps-enabled').checked);
+  locationPicker?.show(state.kind === 'repeater' && locationMode() === 'map');
+}
+
+/** The repeater's "Location in adverts" choice, or null for companions. */
+function locationMode() {
+  if (state.kind !== 'repeater') return null;
+  return document.querySelector('input[name="locmode"]:checked')?.value ?? 'keep';
+}
+
+/** The console lines each choice sends, mirroring locationSteps in configure.js. */
+function locationPreview(mode, loc) {
+  if (mode === 'gps') return ['gps on', 'gps advert share'];
+  if (mode === 'none') return ['gps off', 'set advert.loc none'];
+  if (mode === 'map') {
+    return ['gps off', ...(loc ? locationCommands(loc) : ['set lat / set lon <pick a spot on the map>', 'set advert.loc prefs'])];
+  }
+  return [];
 }
 
 /* Only the steps that actually touch hardware are gated. Choosing a board,
@@ -1343,7 +1376,12 @@ $('#btn-restart').addEventListener('click', () => {
   window.location.reload();
 });
 $('#node-name').addEventListener('input', () => { $('#name-error').hidden = true; refreshCommands(); });
-$('#gps-enabled').addEventListener('change', () => { renderLocationField(); refreshCommands(); });
+$('#gps-enabled').addEventListener('change', refreshCommands);
+document.querySelectorAll('input[name="locmode"]').forEach((r) => r.addEventListener('change', () => {
+  $('#location-error').hidden = true;
+  renderLocationField();
+  refreshCommands();
+}));
 $('#regions-enabled').addEventListener('change', refreshCommands);
 $('#admin-password')?.addEventListener('input', refreshCommands);
 

@@ -287,20 +287,47 @@ function regionSteps(client, regions, { legacy = false } = {}) {
   }];
 }
 
+/** What a repeater or room server puts in its adverts; see locationSteps. */
+export const LOCATION_MODES = ['keep', 'map', 'gps', 'none'];
+
 /**
- * Saved position for adverts, only without GPS: with GPS on, the live fix
- * goes out instead and a typed position would just be overwritten.
+ * The "Location in adverts" choice for repeaters and room servers:
+ *   keep: send nothing; whatever the radio has stays (the default)
+ *   map:  GPS off, saved lat/lon, adverts carry them (advert.loc prefs)
+ *   gps:  GPS on, adverts carry the live fix (advert.loc share)
+ *   none: GPS off, adverts carry no position (advert.loc none)
  */
-function locationSteps(client, location, gps) {
-  if (!location || gps) return [];
-  return [{
+function locationSteps(client, mode, location) {
+  if (mode === 'gps') return gpsSteps(client, true);
+  if (mode !== 'map' && mode !== 'none') return [];
+  const gpsOff = {
+    label: 'Turn off GPS receiver',
+    optional: true,
+    run: async () => {
+      try {
+        await client.setGps(false);
+        return 'off';
+      } catch (err) {
+        if (/no GPS receiver/i.test(err.message)) return SKIP;
+        throw err;
+      }
+    },
+  };
+  if (mode === 'none') {
+    return [gpsOff, {
+      label: 'Stop sharing a location',
+      run: async () => { await client.setAdvertLocation('none'); return 'adverts carry no position'; },
+    }];
+  }
+  if (!location) throw new Error('Pick a spot on the map, or choose another location option.');
+  return [gpsOff, {
     label: 'Set location',
     run: async () => {
       const lat = formatCoord(location.lat);
       const lon = formatCoord(location.lon);
       await client.setLocation(lat, lon);
       try {
-        await client.shareSavedLocation();
+        await client.setAdvertLocation('prefs');
       } catch {
         return `${lat}, ${lon} saved; this firmware would not confirm adverts carry it`;
       }
@@ -309,7 +336,7 @@ function locationSteps(client, location, gps) {
   }];
 }
 
-export function planRepeater(client, { name, gps, device, profile, regions = false, adminPassword = '', location = null, onReboot = () => {} }) {
+export function planRepeater(client, { name, device, profile, regions = false, adminPassword = '', locationMode = 'keep', location = null, onReboot = () => {} }) {
   return [
     ...commonSteps(client, { name, device, profile }),
     // Only when one was typed. Never echoed: the result says it changed, not what to.
@@ -329,8 +356,7 @@ export function planRepeater(client, { name, gps, device, profile, regions = fal
     ...regionSteps(client, Array.isArray(regions) ? regions : regions ? profile.regions ?? [] : [], {
       legacy: needsAllowFlood(device?.firmwareVersion),
     }),
-    ...gpsSteps(client, gps),
-    ...locationSteps(client, location, gps),
+    ...locationSteps(client, locationMode, location),
     clockStep(client),
     {
       label: 'Reboot to apply',
