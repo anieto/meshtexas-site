@@ -1815,4 +1815,4 @@ main p a:not(.btn), main li a:not(.btn), .preview-notice a,
   font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; line-height: 1.5;
 }
 .beta-note { margin-top: 12px; font-size: 0.9375rem; color: var(--text-muted); }
-.menu-page span.beta-tag { display: inline-block; width: auto; margin-left: 6px; }
+.menu-page span.beta-tag { display: inline-block; width: auto; margin-left: 6px; font-size: 0.625rem; padding: 0 6px; }
