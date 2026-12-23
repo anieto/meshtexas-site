@@ -137,23 +137,27 @@
   padding: 16px 22px; cursor: pointer; list-style: none; font-weight: 700;
   border-radius: var(--radius);
 }
-#lasso details.card > summary::-webkit-details-marker { display: none; }
+#lasso details.card > summary::-webkit-details-marker,
+#lasso details.settings-preview > summary::-webkit-details-marker { display: none; }
+#lasso details.settings-preview > summary::before,
 #lasso details.card > summary::before {
   content: ""; flex: none; width: 8px; height: 8px; margin-right: 2px;
   border-right: 2px solid var(--accent); border-bottom: 2px solid var(--accent);
   transform: rotate(-45deg); transition: transform 150ms ease;
 }
-#lasso details.card[open] > summary::before { transform: rotate(45deg); }
+#lasso details.card[open] > summary::before,
+#lasso details.settings-preview[open] > summary::before { transform: rotate(45deg); }
 #lasso details.card > summary:hover { background: color-mix(in srgb, var(--bg-2) 55%, transparent); }
 #lasso details.card[open] > summary { border-bottom: 1px solid var(--border); border-radius: var(--radius) var(--radius) 0 0; }
 #lasso details.card > :not(summary) { margin-left: 22px; margin-right: 22px; }
 #lasso details.card > summary + * { margin-top: 16px; }
+#lasso details.card > :is(p, ol, ul, dl, pre):not(.actions) { margin-top: 12px; }
 #lasso details.card[open] { padding-bottom: 20px; }
 @media (prefers-reduced-motion: reduce) { #lasso details.card > summary::before { transition: none; } }
 #lasso .card h3 { margin-top: 0; }
 
 #lasso details.settings-preview { margin: 14px 0; border-top: 1px solid var(--border); padding-top: 12px; }
-#lasso details.settings-preview summary { cursor: pointer; font-weight: 600; color: var(--text); }
+#lasso details.settings-preview > summary { display: flex; align-items: center; gap: 10px; cursor: pointer; list-style: none; font-weight: 600; color: var(--text); }
 #lasso .regions { padding-left: 1.2rem; }
 
 #lasso .checklist { padding-left: 1.3rem; }
