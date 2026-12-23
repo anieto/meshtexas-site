@@ -30,6 +30,23 @@ export class BleTransport {
       && typeof navigator.bluetooth.requestDevice === 'function';
   }
 
+  /**
+   * Explains a requestDevice() failure, or returns '' when the person simply
+   * closed the picker. Chrome uses NotFoundError for both, so the message is
+   * the only way to tell a cancel from Bluetooth being blocked or off.
+   */
+  static explainRequestError(err) {
+    const msg = String(err?.message ?? '');
+    if (err?.name === 'NotFoundError' && /cancel/i.test(msg)) return '';
+    if (/globally disabled|blocked|permission/i.test(msg)) {
+      return 'Chrome is set to block sites from using Bluetooth. Turn it on in Chrome under Settings, Privacy and security, Site settings, Bluetooth devices (chrome://settings/content/bluetoothDevices), then reload this page and try again.';
+    }
+    if (/adapter not available|bluetooth is off|not available/i.test(msg)) {
+      return "This computer's Bluetooth is off, or Chrome isn't allowed to use it. Turn Bluetooth on. On a Mac, also allow Chrome under System Settings, Privacy & Security, Bluetooth.";
+    }
+    return msg || 'Bluetooth could not start.';
+  }
+
   static async request() {
     if (!BleTransport.supported()) {
       throw new Error('This browser has no Web Bluetooth support. Use Chrome, Edge or Opera on desktop or Android.');

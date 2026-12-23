@@ -734,7 +734,8 @@ async function connectBle() {
   try {
     transport = await BleTransport.request();
   } catch (err) {
-    if (err.name !== 'NotFoundError') fail(err.message);
+    const why = BleTransport.explainRequestError(err);
+    if (why) fail(why);
     return;
   }
 
