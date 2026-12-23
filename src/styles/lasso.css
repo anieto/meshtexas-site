@@ -429,3 +429,5 @@
   border: 1px solid color-mix(in srgb, var(--orange-bright) 45%, var(--border));
   background: color-mix(in srgb, var(--orange-bright) 8%, var(--bg));
 }
+#lasso .start-over { display: flex; justify-content: flex-end; margin: 0 0 6px; font-size: 0.875rem; }
+#lasso .start-over .linklike:disabled { opacity: 0.45; cursor: not-allowed; text-decoration: none; }

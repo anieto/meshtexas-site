@@ -68,6 +68,7 @@ function defaultNext(step) {
 
 const state = {
   step: 1,
+  busy: 0,          // > 0 while something writes to the radio
   // flashing
   catalogue: null,   // boards.json
   releases: [],      // from /api/releases
@@ -100,6 +101,30 @@ const state = {
   runningStep: '',  // label of the configure step in progress, for disconnect messages
 };
 
+// --- start over -------------------------------------------------------------
+
+/**
+ * "Start over" sits above the step bar on every step but the first. It's
+ * off while something is writing to the radio: stopping a flash, bootloader
+ * update, configure run or wipe partway can leave the radio half set up.
+ */
+function renderStartOver() {
+  const row = $('#start-over');
+  if (!row) return;
+  row.hidden = state.step === STEP.start;
+  const btn = $('#btn-start-over');
+  btn.disabled = state.busy > 0;
+  btn.title = state.busy > 0 ? 'Wait for this to finish first' : 'Clear everything and go back to the first question';
+}
+
+function whileBusy(fn) {
+  return async (...args) => {
+    state.busy++;
+    renderStartOver();
+    try { return await fn(...args); } finally { state.busy--; renderStartOver(); }
+  };
+}
+
 // --- navigation -----------------------------------------------------------
 
 /** Renders a step. Call goto() instead; this is what the URL triggers. */
@@ -117,6 +142,7 @@ function render(step) {
   if (installLi) installLi.textContent = state.wipe ? 'Wipe and install' : 'Install';
   // The clean-wipe path explains why it asks for a board; the normal intro's
   // "skip straight to connecting" would quietly leave the wipe path.
+  renderStartOver();
   const intro = $('#radio-intro');
   const wipeIntro = $('#radio-intro-wipe');
   if (intro) intro.hidden = state.wipe;
@@ -1557,7 +1583,14 @@ $('#btn-start-install')?.addEventListener('click', startInstall);
 function startWipe() { state.path = 'install'; state.wipe = true; state.wiped = false; onRadioChoiceChanged(); goto(STEP.radio); }
 $('#btn-start-wipe')?.addEventListener('click', startWipe);
 $('#reset-confirm')?.addEventListener('input', (e) => { $('#btn-reset').disabled = !resetConfirmed(e.target.value); });
-$('#btn-reset')?.addEventListener('click', doReset);
+$('#btn-reset')?.addEventListener('click', whileBusy(doReset));
+$('#btn-start-over')?.addEventListener('click', () => {
+  if (state.busy) return;
+  // A reload is the cleanest restart: every choice, download and radio
+  // connection goes, and the page opens on the first question.
+  window.location.href = `${location.pathname}${location.search}#/${SLUG.start}`;
+  window.location.reload();
+});
 $('#btn-skip-flash').addEventListener('click', startExisting);
 $('#btn-goto-flash').addEventListener('click', startInstall);
 $('#btn-download').addEventListener('click', downloadAndVerify);
@@ -1571,12 +1604,12 @@ $('#otafix-card').addEventListener('toggle', (e) => {
   if (state.step !== STEP.flash) return;
   markNext(e.target.open ? '#btn-otafix-dfu' : '#btn-flash');
 });
-$('#btn-flash').addEventListener('click', flash);
-$('#btn-otafix')?.addEventListener('click', installOtafix);
+$('#btn-flash').addEventListener('click', whileBusy(flash));
+$('#btn-otafix')?.addEventListener('click', whileBusy(installOtafix));
 $('#btn-flash-continue').addEventListener('click', () => { preferConnection(); goto(STEP.connect); });
 $('#btn-serial').addEventListener('click', connectSerial);
 $('#btn-ble').addEventListener('click', connectBle);
-$('#btn-apply').addEventListener('click', apply);
+$('#btn-apply').addEventListener('click', whileBusy(apply));
 $('#btn-backup-key')?.addEventListener('click', backupKey);
 $('#progress-retry').addEventListener('click', () => {
   $('#progress-list').hidden = true;
