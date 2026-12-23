@@ -175,7 +175,8 @@ const clockStep = (client) => ({
   optional: true,
   run: async () => {
     await client.setTime(Math.floor(Date.now() / 1000));
-    return new Date().toUTCString();
+    // Shown in the person's own time zone; the radio itself keeps UTC.
+    return new Date().toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
   },
 });
 
@@ -349,7 +350,7 @@ export function planRepeater(client, { name, device, profile, regions = false, a
       run: async () => {
         await client.setFloodAdvertInterval(profile.floodAdvertHours);
         await client.setZeroHopAdvertInterval(profile.zeroHopAdvertMinutes);
-        return `whole mesh every ${profile.floodAdvertHours} h, neighbours every ${profile.zeroHopAdvertMinutes} min`;
+        return `whole mesh every ${profile.floodAdvertHours} h, neighbors every ${profile.zeroHopAdvertMinutes} min`;
       },
     },
     // `regions` is true for the config's fixed list, or the list itself (picked by county).
