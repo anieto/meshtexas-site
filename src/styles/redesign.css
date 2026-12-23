@@ -1812,7 +1812,7 @@ main p a:not(.btn), main li a:not(.btn), .preview-notice a,
 .beta-tag {
   display: inline-block; vertical-align: 1px; margin-left: 6px; padding: 0 6px;
   border: 1px solid currentColor; border-radius: 999px;
-  font-size: 0.625rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; line-height: 1.45;
+  font-size: 0.625rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; line-height: 1.25;
 }
 .beta-note { margin-top: 12px; font-size: 0.9375rem; color: var(--text-muted); }
 .menu-page span.beta-tag { display: inline-block; width: auto; margin-left: 6px; font-size: 0.625rem; padding: 0 6px; }
