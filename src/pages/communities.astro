@@ -91,6 +91,9 @@ const directories = [
             <a class="btn btn-secondary btn-small" href={`/lasso/?region=${region.code}`}>
               Set up a radio
             </a>
+            <a class="btn btn-secondary btn-small" href={`/channels/?region=${region.code}`}>
+              Channels and rooms
+            </a>
           </div>
           {region.groups.map((group) => (
             <article
@@ -160,6 +163,9 @@ const directories = [
             >
               Regional live map
             </a>
+            <a class="btn btn-secondary btn-small" href={`/channels/?region=${region.code}`}>
+              Channels and rooms
+            </a>
           </div>
           <div class="directory-group">
             <p>
@@ -224,6 +230,12 @@ const directories = [
         help or nearby operators. County rooms are planned to make local
         connections easier. County rooms organize people; map region codes
         organize observer reporting.
+      </p>
+      <p class="readable">
+        No group near you yet? You can still say hello on the mesh:
+        <code>#meshtexas</code> is the statewide channel, and the
+        <a href="/channels/">channels and rooms list</a> shows what people use
+        in each region.
       </p>
       <div class="inline-notes">
         <a href="/support#organizing">Get help starting a group</a>
