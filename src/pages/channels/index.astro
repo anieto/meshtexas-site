@@ -155,7 +155,7 @@ const regions = [...observerRegions].sort((a, b) => a.name.localeCompare(b.name)
     const title = el('div', { class: 'directory-region-title' },
       el('span', { class: 'region-abbr' }, region.code === 'TX' ? 'TX' : region.code),
       el('h2', {}, region.code === 'TX' ? 'Statewide' : region.name + (mine ? ' (your region)' : '')),
-      el('span', { class: 'small-note' }, `${count} listed`));
+      el('span', { class: 'small-note region-count', 'data-count': String(count) }, `${count} listed`));
     const body = [...region.channels.map(channelCard), ...region.rooms.map(roomCard)];
     if (open) {
       return el('div', { class: 'directory-region', id: region.code.toLowerCase(),
@@ -196,12 +196,20 @@ const regions = [...observerRegions].sort((a, b) => a.name.localeCompare(b.name)
     let shown = 0;
     results.querySelectorAll<HTMLElement>('[data-region]').forEach((block) => {
       const regionHit = !q || block.dataset.search!.includes(q);
-      let any = false;
+      let hits = 0;
       block.querySelectorAll<HTMLElement>('article.directory-group').forEach((card) => {
         const hit = regionHit || card.dataset.search!.includes(q);
         card.hidden = !hit;
-        if (hit) { any = true; shown++; }
+        if (hit) hits++;
       });
+      shown += hits;
+      const any = hits > 0;
+      // While searching, each region's header counts its matches, not everything it lists.
+      const countNote = block.querySelector<HTMLElement>('.region-count');
+      if (countNote) {
+        const all = countNote.dataset.count!;
+        countNote.textContent = q && String(hits) !== all ? `${hits} of ${all} match` : `${all} listed`;
+      }
       block.hidden = !any;
       if (block instanceof HTMLDetailsElement) block.open = !!q && any;
     });
