@@ -154,7 +154,12 @@ const updated = new Date(`${rs.updated}T12:00:00Z`).toLocaleDateString("en-US", 
             new one (up to 15 characters), or set it in{" "}<a href="/lasso/">Lasso</a>.
           </li>
         </ul>
-        <p>Over the USB command line, that's:</p>
+        <p>
+          Over the USB command line, that's the block below. MeshCore's{" "}
+          <a href="https://config.meshcore.io/" target="_blank" rel="noopener">USB setup console</a>{" "}
+          (config.meshcore.io) gives you that command line in the browser, plus forms for
+          most other repeater and room server settings.
+        </p>
         <pre><code>{commands.join("\n")}{"\n"}reboot</code></pre>
         <p class="hint">
           The radio change takes effect after the reboot. The firmware accepts
