@@ -17,6 +17,29 @@ export const TAG_RE = /^(companion|repeater|room-server)-v(\d+\.\d+\.\d+)$/;
 /** Asset names are board_role-version-hash[.-merged].{bin,zip,uf2}. Nothing else is fetched. */
 export const ASSET_RE = /^[A-Za-z0-9][A-Za-z0-9._+-]{0,150}\.(bin|zip|uf2)$/;
 
+/**
+ * The OTAFIX bootloader for nRF52 boards, the same packages
+ * flasher.meshcore.io offers. Only DFU .zips whose name says bootloader, from
+ * release tags like "0.9.2-OTAFIX2.3-BP1.4"; which ones Lasso installs, and
+ * their SHA-256, is pinned in public/bootloaders.json.
+ */
+export const BOOTLOADER_REPO = 'oltaco/Adafruit_nRF52_Bootloader_OTAFIX';
+const BOOTLOADER_TAG_RE = /^\d+\.\d+\.\d+-OTAFIX\d+\.\d+(-BP\d+\.\d+)?$/;
+const BOOTLOADER_ASSET_RE = /^[a-z0-9_]+_bootloader-[A-Za-z0-9._-]{1,80}\.zip$/;
+
+export function isValidBootloaderTag(tag) {
+  return BOOTLOADER_TAG_RE.test(String(tag));
+}
+
+export function isValidBootloaderAsset(name) {
+  return BOOTLOADER_ASSET_RE.test(String(name)) && !String(name).includes('..');
+}
+
+export function bootloaderAssetUrl(tag, asset) {
+  if (!isValidBootloaderTag(tag) || !isValidBootloaderAsset(asset)) throw new Error('not an OTAFIX bootloader asset');
+  return `https://github.com/${BOOTLOADER_REPO}/releases/download/${tag}/${asset}`;
+}
+
 export function parseTag(tag) {
   const m = TAG_RE.exec(String(tag));
   return m ? { type: m[1], version: `v${m[2]}` } : null;
@@ -82,6 +105,13 @@ export function routeApi(pathname) {
     const tag = decodeURIComponent(m[1]);
     const asset = decodeURIComponent(m[2]);
     if (parseTag(tag) && isValidAssetName(asset)) return { kind: 'firmware', tag, asset };
+    return { kind: 'invalid' };
+  }
+  const b = /^\/api\/bootloader\/([^/]+)\/([^/]+)$/.exec(pathname);
+  if (b) {
+    const tag = decodeURIComponent(b[1]);
+    const asset = decodeURIComponent(b[2]);
+    if (isValidBootloaderTag(tag) && isValidBootloaderAsset(asset)) return { kind: 'bootloader', tag, asset };
     return { kind: 'invalid' };
   }
   if (pathname.startsWith('/api/')) return { kind: 'invalid' };

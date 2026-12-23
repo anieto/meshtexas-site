@@ -5,7 +5,7 @@
 // wait on, or get rate-limited by, GitHub, and a failed refresh keeps the
 // previous copy. If the store is empty a request fetches on demand.
 
-import { routeApi, summarizeReleases, upstreamAssetUrl, FIRMWARE_REPO } from "./upstream/releases.js";
+import { routeApi, summarizeReleases, upstreamAssetUrl, bootloaderAssetUrl, FIRMWARE_REPO } from "./upstream/releases.js";
 import { FLASHER_CONFIG_URL, reduceFlasherConfig } from "./upstream/boards.js";
 
 const FIRMWARE_TTL = 86400 * 7; // a tagged asset never changes
@@ -140,8 +140,8 @@ async function withEdgeCache(request, waitUntil, produce) {
   return response;
 }
 
-async function fetchFirmware({ tag, asset }) {
-  const source = upstreamAssetUrl(tag, asset);
+async function fetchFirmware({ kind, tag, asset }) {
+  const source = kind === "bootloader" ? bootloaderAssetUrl(tag, asset) : upstreamAssetUrl(tag, asset);
   const upstream = await fetch(source, { redirect: "follow", headers: { "user-agent": USER_AGENT } });
   if (!upstream.ok) {
     return problem(upstream.status === 404 ? 404 : 502, `GitHub answered HTTP ${upstream.status} for ${asset}.`, { upstream: source });
@@ -162,7 +162,7 @@ async function fetchFirmware({ tag, asset }) {
 }
 
 /**
- * Answers /api/lasso/{boards,releases,firmware/<tag>/<asset>}. The upstream
+ * Answers /api/lasso/{boards,releases,firmware/<tag>/<asset>,bootloader/<tag>/<asset>}. The upstream
  * router expects /api/..., so the /lasso segment is dropped before routing.
  */
 export async function handleLassoApi(request, store, waitUntil) {
@@ -171,6 +171,6 @@ export async function handleLassoApi(request, store, waitUntil) {
   const route = routeApi(path);
   if (route === null) return problem(404, "Not a Lasso route.");
   if (route.kind in LISTS) return serveList(route.kind, store, waitUntil);
-  if (route.kind === "firmware") return withEdgeCache(request, waitUntil, () => fetchFirmware(route));
-  return problem(404, "Not a firmware route. Only MeshCore release assets are served.");
+  if (route.kind === "firmware" || route.kind === "bootloader") return withEdgeCache(request, waitUntil, () => fetchFirmware(route));
+  return problem(404, "Not a firmware route. Only MeshCore release assets and OTAFIX bootloaders are served.");
 }

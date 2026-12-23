@@ -150,3 +150,53 @@ export function formatBytes(n) {
   if (n < 1024 * 1024) return `${(n / 1024).toFixed(0)} KB`;
   return `${(n / (1024 * 1024)).toFixed(2)} MB`;
 }
+
+// --- OTAFIX bootloader --------------------------------------------------------
+
+/**
+ * Lasso's pinned list of OTAFIX bootloader packages (public/bootloaders.json,
+ * written by scripts/sync-bootloaders.mjs). Static, not live: each file is
+ * tied to a GitHub release asset and its SHA-256 when it is reviewed.
+ */
+export async function loadBootloaders(url = `${BASE}/bootloaders.json`) {
+  try {
+    const res = await fetch(url, { cache: 'no-cache' });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+
+/** "xiao_nrf52840_ble_sense_bootloader-0.9.2-OTAFIX2.2.zip" → "OTAFIX2.2" */
+function otafixVersion(name) {
+  return /OTAFIX\d+(?:\.\d+)*/.exec(name)?.[0] ?? '';
+}
+
+/**
+ * The OTAFIX packages Lasso can install on a board: only files the board
+ * list offers for it AND that bootloaders.json pins to a GitHub asset. A
+ * board with two (the XIAO and XIAO Sense builds) gets both, labelled, so
+ * the person picks. Returns { level, options } or null.
+ */
+export function bootloaderOptions(board, pinned) {
+  const offered = board?.type === 'nrf52' ? (board.bootloader ?? pinned?.boards?.[board.id]) : null;
+  if (!offered || !pinned?.files) return null;
+  const options = offered.files
+    .filter((name) => pinned.files[name])
+    .map((name) => {
+      const pin = pinned.files[name];
+      return {
+        name,
+        variant: name.replace(/_bootloader-.*$/, ''),
+        version: otafixVersion(name),
+        size: pin.size,
+        sha256: pin.sha256,
+        upstream: pin.upstream,
+        tag: pin.tag,
+        proxy: `${API}/bootloader/${encodeURIComponent(pin.tag)}/${encodeURIComponent(pin.asset)}`,
+      };
+    });
+  if (!options.length) return null;
+  return { level: offered.level, options };
+}

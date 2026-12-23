@@ -21,6 +21,25 @@ export const ROLES = {
   roomServer: { title: 'Room server', release: 'room-server', kind: 'repeater', transport: 'usb' },
 };
 
+/** The flasher's notice names for the OTAFIX bootloader, strongest first. */
+const OTAFIX_NOTICES = { otafixNeeded: 'needed', otafixRecommended: 'recommended' };
+
+/**
+ * nRF52 boards the flasher offers an OTAFIX bootloader for: the DFU .zip
+ * names (served by flasher.meshcore.io under /firmware/) and how strongly
+ * it recommends them. null when there is none. Which of those files Lasso
+ * will install is decided by public/bootloaders.json, which pins each one to
+ * a byte-identical GitHub release asset of oltaco's bootloader.
+ */
+function reduceBootloader(device) {
+  if (device.type !== 'nrf52') return null;
+  const files = (device.bootloader ?? []).filter((name) => /\.zip$/.test(name));
+  if (!files.length) return null;
+  const notices = new Set((device.firmware ?? []).map((fw) => OTAFIX_NOTICES[fw.notice]).filter(Boolean));
+  const level = notices.has('needed') ? 'needed' : notices.has('recommended') ? 'recommended' : 'available';
+  return { level, files };
+}
+
 /**
  * Pure: turns the flasher's config.json into this site's board catalogue.
  * Exported so the test can pin the shape without network access.
@@ -64,6 +83,7 @@ export function reduceFlasherConfig(config, source) {
       name: device.name,
       type: device.type,
       roles,
+      ...(reduceBootloader(device) ? { bootloader: reduceBootloader(device) } : {}),
     });
   }
 

@@ -62,6 +62,12 @@
             "download": "ThinkNode_M1_room_server.*?\\.uf2"
           }
         }
+      },
+      "bootloader": {
+        "level": "recommended",
+        "files": [
+          "thinknode_m1_bootloader-0.9.2-OTAFIX2.2.zip"
+        ]
       }
     },
     {
@@ -126,6 +132,12 @@
             "download": "ThinkNode_M3_room_server.*?\\.uf2"
           }
         }
+      },
+      "bootloader": {
+        "level": "available",
+        "files": [
+          "thinknode_m3_bootloader-0.9.2-OTAFIX2.2.zip"
+        ]
       }
     },
     {
@@ -190,6 +202,12 @@
             "download": "ThinkNode_M6_room_server.*?\\.uf2"
           }
         }
+      },
+      "bootloader": {
+        "level": "recommended",
+        "files": [
+          "thinknode_m6_bootloader-0.9.2-OTAFIX2.2.zip"
+        ]
       }
     },
     {
@@ -254,6 +272,12 @@
             "download": "GAT562_Mesh_Tracker_Pro_room_server.*?\\.uf2"
           }
         }
+      },
+      "bootloader": {
+        "level": "available",
+        "files": [
+          "wiscore_rak4631_board_bootloader-0.9.2-OTAFIX2.2.zip"
+        ]
       }
     },
     {
@@ -286,6 +310,12 @@
             "download": "GAT562_Mesh_Tracker_Pro_room_server.*?\\.uf2"
           }
         }
+      },
+      "bootloader": {
+        "level": "available",
+        "files": [
+          "wiscore_rak4631_board_bootloader-0.9.2-OTAFIX2.2.zip"
+        ]
       }
     },
     {
@@ -350,6 +380,12 @@
             "download": "Heltec_t096_room_server.*?\\.uf2"
           }
         }
+      },
+      "bootloader": {
+        "level": "recommended",
+        "files": [
+          "heltec_t096_bootloader-0.9.2-OTAFIX2.3.zip"
+        ]
       }
     },
     {
@@ -382,6 +418,12 @@
             "download": "Heltec_t1_room_server.*?\\.uf2"
           }
         }
+      },
+      "bootloader": {
+        "level": "available",
+        "files": [
+          "heltec_t1_bootloader-0.9.2-OTAFIX2.3.zip"
+        ]
       }
     },
     {
@@ -510,6 +552,12 @@
             "download": "Heltec_t114_room_server.*?\\.uf2"
           }
         }
+      },
+      "bootloader": {
+        "level": "recommended",
+        "files": [
+          "heltec_t114_bootloader-0.9.2-OTAFIX2.2.zip"
+        ]
       }
     },
     {
@@ -830,6 +878,12 @@
             "download": "ikoka_nano_nrf_22dbm_room_server.*?\\.uf2"
           }
         }
+      },
+      "bootloader": {
+        "level": "needed",
+        "files": [
+          "xiao_nrf52840_ble_bootloader-0.9.2-OTAFIX2.2.zip"
+        ]
       }
     },
     {
@@ -862,6 +916,12 @@
             "download": "ikoka_stick_nrf_22dbm_room_server.*?\\.uf2"
           }
         }
+      },
+      "bootloader": {
+        "level": "needed",
+        "files": [
+          "xiao_nrf52840_ble_bootloader-0.9.2-OTAFIX2.2.zip"
+        ]
       }
     },
     {
@@ -894,6 +954,12 @@
             "download": "KeepteenLT1_room_server.*?\\.uf2"
           }
         }
+      },
+      "bootloader": {
+        "level": "available",
+        "files": [
+          "wiscore_rak4631_board_bootloader-0.9.2-OTAFIX2.2.zip"
+        ]
       }
     },
     {
@@ -1118,6 +1184,12 @@
             "download": "LilyGo_T-Echo_room_server.*?\\.uf2"
           }
         }
+      },
+      "bootloader": {
+        "level": "recommended",
+        "files": [
+          "lilygo_techo_bootloader-0.9.2-OTAFIX2.2.zip"
+        ]
       }
     },
     {
@@ -1304,6 +1376,12 @@
             "download": "(?:ProMicro|Faketec)_room_server.*?\\.uf2"
           }
         }
+      },
+      "bootloader": {
+        "level": "recommended",
+        "files": [
+          "promicro_nrf52840_bootloader-0.9.2-OTAFIX2.2.zip"
+        ]
       }
     },
     {
@@ -1336,6 +1414,12 @@
             "download": "RAK_4631_room_server.*?\\.uf2"
           }
         }
+      },
+      "bootloader": {
+        "level": "recommended",
+        "files": [
+          "wiscore_rak4631_board_bootloader-0.9.2-OTAFIX2.2.zip"
+        ]
       }
     },
     {
@@ -1400,6 +1484,12 @@
             "download": "RAK_3401_room_server.*?\\.uf2"
           }
         }
+      },
+      "bootloader": {
+        "level": "recommended",
+        "files": [
+          "wiscore_rak3401_board_bootloader-0.9.2-OTAFIX2.3.zip"
+        ]
       }
     },
     {
@@ -1432,6 +1522,12 @@
             "download": "RAK_WisMesh_Tag_room_server.*?\\.uf2"
           }
         }
+      },
+      "bootloader": {
+        "level": "recommended",
+        "files": [
+          "wismesh_tag_bootloader-0.9.2-OTAFIX2.2.zip"
+        ]
       }
     },
     {
@@ -1496,6 +1592,12 @@
             "download": "SenseCap_Solar_room_server.*?\\.uf2"
           }
         }
+      },
+      "bootloader": {
+        "level": "needed",
+        "files": [
+          "sensecap_solar_p1_bootloader-0.9.2-OTAFIX2.2.zip"
+        ]
       }
     },
     {
@@ -1528,6 +1630,12 @@
             "download": "t1000e_room_server.*?\\.uf2"
           }
         }
+      },
+      "bootloader": {
+        "level": "available",
+        "files": [
+          "t1000_e_bootloader-0.9.2-OTAFIX2.2.zip"
+        ]
       }
     },
     {
@@ -1560,6 +1668,12 @@
             "download": "WioTrackerL1Eink_room_server.*?\\.uf2"
           }
         }
+      },
+      "bootloader": {
+        "level": "needed",
+        "files": [
+          "wio_tracker_l1_bootloader-0.9.2-OTAFIX2.2.zip"
+        ]
       }
     },
     {
@@ -1592,6 +1706,12 @@
             "download": "WioTrackerL1_room_server.*?\\.uf2"
           }
         }
+      },
+      "bootloader": {
+        "level": "needed",
+        "files": [
+          "wio_tracker_l1_bootloader-0.9.2-OTAFIX2.2.zip"
+        ]
       }
     },
     {
@@ -1650,6 +1770,13 @@
             "download": "Xiao_nrf52_room_server.*?\\.uf2"
           }
         }
+      },
+      "bootloader": {
+        "level": "needed",
+        "files": [
+          "xiao_nrf52840_ble_bootloader-0.9.2-OTAFIX2.2.zip",
+          "xiao_nrf52840_ble_sense_bootloader-0.9.2-OTAFIX2.2.zip"
+        ]
       }
     },
     {

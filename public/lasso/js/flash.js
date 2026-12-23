@@ -26,6 +26,7 @@ const delay = (ms) => new Promise((r) => setTimeout(r, ms));
  * @param {number} o.address         0 for a merged image, 0x10000 for app-only
  * @param {boolean} o.eraseAll       wipe the whole flash first (fresh install)
  * @param {(written:number,total:number)=>void} o.onProgress
+ * @param {(text:string)=>void} [o.onStatus]   e.g. "Activating bootloader, do not disconnect"
  * @param {(line:string)=>void} o.onLog   esptool's own chatter, for the log box
  * @returns {Promise<{chip:string}>}
  */
@@ -94,10 +95,10 @@ export async function enterDfuMode(port) {
  * @param {Uint8Array} o.zipBytes    the DFU package, already hash-verified
  * @param {(written:number,total:number)=>void} o.onProgress
  */
-export async function flashNrf52({ port, zipBytes, onProgress = () => {} }) {
+export async function flashNrf52({ port, zipBytes, onProgress = () => {}, onStatus = () => {} }) {
   const dfu = new Dfu(port);
   try {
-    await dfu.dfuUpdate(zipBytes, (percent) => onProgress(percent, 100));
+    await dfu.dfuUpdate(zipBytes, (percent) => onProgress(percent, 100), { onStatus });
   } finally {
     try { await port.close(); } catch { /* the bootloader may already have rebooted */ }
   }

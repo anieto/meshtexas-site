@@ -26,6 +26,7 @@ import {
 } from './steps.js';
 import {
   loadBoards, loadReleases, releasesForRole, pickAsset, downloadFirmware, formatBytes,
+  loadBootloaders, bootloaderOptions,
 } from './firmware.js';
 
 const $ = (sel) => document.querySelector(sel);
@@ -46,6 +47,8 @@ const state = {
   asset: null,
   download: null,    // { bytes, sha256, verdict, upstream }
   flashedPort: null, // SerialPort reused for the connect step on ESP32
+  bootloaders: null, // bootloaders.json: OTAFIX packages pinned to GitHub assets
+  otafix: null,      // bootloaderOptions() for the selected board, or null
   // configuring
   transport: null,  // MeshPort | BleTransport
   kind: null,       // 'companion' | 'repeater'
@@ -551,7 +554,127 @@ function showFlashStep() {
   $('#flash-error').hidden = true;
   $('#flash-done').hidden = true;
   $('#flash-status').textContent = '';
+  renderOtafix();
   goto(STEP.flash);
+}
+
+// --- optional: OTAFIX bootloader (nRF52) ---------------------------------------
+
+const OTAFIX_LEVEL = {
+  needed: 'Needed for Bluetooth updates on this board',
+  recommended: 'Recommended for this board',
+  available: 'Available for this board',
+};
+
+function renderOtafix() {
+  const card = $('#otafix-card');
+  if (!card) return;
+  state.otafix = bootloaderOptions(state.board, state.bootloaders);
+  card.hidden = !state.otafix;
+  if (!state.otafix) return;
+  const { level, options } = state.otafix;
+  card.open = level === 'needed';
+  $('#otafix-level').textContent = OTAFIX_LEVEL[level] ?? OTAFIX_LEVEL.available;
+
+  const many = options.length > 1;
+  $('#otafix-variant-field').hidden = !many;
+  $('#otafix-variants').replaceChildren(...(many ? options.map((o, i) => {
+    const label = document.createElement('label');
+    label.className = 'role-option';
+    const input = Object.assign(document.createElement('input'), { type: 'radio', name: 'otafix-variant', value: String(i) });
+    input.addEventListener('change', renderOtafixFile);
+    const text = document.createElement('span');
+    text.append(Object.assign(document.createElement('strong'), { textContent: /sense/i.test(o.variant) ? 'Sense version' : 'Standard version' }), ' ', mono(o.name));
+    label.append(input, ' ', text);
+    return label;
+  }) : []));
+
+  $('#otafix-status').textContent = '';
+  $('#otafix-error').hidden = true;
+  $('#otafix-done').hidden = true;
+  $('#otafix-progress').hidden = true;
+  $('#btn-otafix').disabled = false;
+  renderOtafixFile();
+}
+
+/** The chosen package: the only one, or the picked variant (none picked yet: null). */
+function otafixChoice() {
+  const { options } = state.otafix ?? {};
+  if (!options?.length) return null;
+  if (options.length === 1) return options[0];
+  const picked = document.querySelector('input[name="otafix-variant"]:checked');
+  return picked ? options[Number(picked.value)] : null;
+}
+
+function renderOtafixFile() {
+  const o = otafixChoice();
+  const out = $('#otafix-file');
+  out.replaceChildren();
+  if (!o) {
+    out.textContent = 'Pick the version above first.';
+    return;
+  }
+  out.append('File: ', mono(o.name), ` · ${formatBytes(o.size)}, ${o.version}, from `, link(o.upstream, 'oltaco\'s GitHub release'), '. Checked against SHA-256 ', mono(`${o.sha256.slice(0, 12)}…`), ' before anything is written.');
+}
+
+async function installOtafix() {
+  const o = otafixChoice();
+  const fail = (message, hints) => showProblem($('#otafix-error'), hints ? { message, hints } : message);
+  $('#otafix-error').hidden = true;
+  $('#otafix-done').hidden = true;
+  if (!o) { fail('Pick which version of the board you have first.'); return; }
+
+  const bar = $('#otafix-progress');
+  const status = $('#otafix-status');
+  $('#btn-otafix').disabled = true;
+  try {
+    bar.hidden = false;
+    bar.value = 0;
+    status.textContent = 'Downloading…';
+    const dl = await downloadFirmware(o, (received, total) => { bar.value = total ? Math.round((received / total) * 100) : 0; });
+    if (!dl.verdict.ok) {
+      fail(dl.verdict.status === 'mismatch'
+        ? 'The bootloader file received does not match its published SHA-256. Nothing was written to the radio.'
+        : dl.verdict.reason, ['Try again. If it fails the same way twice, let us know on Discord.']);
+      return;
+    }
+
+    status.textContent = 'Verified. Pick the radio\'s port (it should be in DFU mode).';
+    let port;
+    try {
+      port = await navigator.serial.requestPort({ filters: [] });
+    } catch (err) {
+      if (err.name !== 'NotFoundError') fail(err.message);
+      status.textContent = '';
+      return;
+    }
+
+    bar.value = 0;
+    status.textContent = 'Writing… don\'t unplug the radio.';
+    const { flashNrf52 } = await import('./flash.js');
+    await flashNrf52({
+      port,
+      zipBytes: dl.bytes,
+      onProgress: (pct) => { bar.value = pct; },
+      onStatus: (text) => {
+        status.textContent = /activating/i.test(text)
+          ? 'Activating the new bootloader. Don\'t unplug the radio…'
+          : `Writing… ${bar.value}%. Don't unplug the radio.`;
+      },
+    });
+    bar.value = 100;
+    status.textContent = '';
+    $('#otafix-done').hidden = false;
+  } catch (err) {
+    status.textContent = '';
+    fail(err.message, [
+      'Make sure the radio is in DFU mode (double-tap reset) and pick the port that appeared after it rebooted.',
+      'If it stopped while writing, before "Activating", the old bootloader is still in place: put the radio in DFU mode again and retry.',
+    ]);
+  } finally {
+    bar.hidden = true;
+    $('#btn-otafix').disabled = false;
+  }
 }
 
 async function enterDfu() {
@@ -1360,6 +1483,7 @@ $('#btn-review-back').addEventListener('click', () => goto(STEP.radio));
 $('#btn-flash-go').addEventListener('click', showFlashStep);
 $('#btn-dfu').addEventListener('click', enterDfu);
 $('#btn-flash').addEventListener('click', flash);
+$('#btn-otafix')?.addEventListener('click', installOtafix);
 $('#btn-flash-continue').addEventListener('click', () => { preferConnection(); goto(STEP.connect); });
 $('#btn-serial').addEventListener('click', connectSerial);
 $('#btn-ble').addEventListener('click', connectBle);
@@ -1402,8 +1526,9 @@ try {
 // The catalogue and releases load after the page is usable; the connect
 // path never depends on them.
 try {
-  const [catalogue, releases] = await Promise.all([loadBoards(), loadReleases()]);
+  const [catalogue, releases, bootloaders] = await Promise.all([loadBoards(), loadReleases(), loadBootloaders()]);
   state.catalogue = catalogue;
+  state.bootloaders = bootloaders;
   state.releases = releases.releases;
   state.releasesSource = releases.source;
   state.releasesNote = releases.fetchedAt ? `List fetched from GitHub ${stamp(releases.fetchedAt)}; it refreshes hourly.` : '';

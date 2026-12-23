@@ -203,6 +203,32 @@ import { site } from "../../data/site";
       </ol>
     </div>
 
+    <details class="card otafix-card" id="otafix-card" hidden>
+      <summary><strong>Optional first step: update the bootloader (OTAFIX)</strong> <span class="badge" id="otafix-level"></span></summary>
+      <p>The bootloader is the small built-in program that installs firmware. <a href="https://github.com/oltaco/Adafruit_nRF52_Bootloader_OTAFIX" target="_blank" rel="noopener">OTAFIX</a>, by MeshCore firmware developer <a href="https://github.com/oltaco" target="_blank" rel="noopener">@oltaco</a>, makes updating over Bluetooth from your phone work reliably and recovers on its own if an update fails partway. That matters most once a repeater is up on a roof. <a href="https://blog.meshcore.io/2026/04/06/otafix-bootloader" target="_blank" rel="noopener">More about OTAFIX</a></p>
+      <p>It's the same file flasher.meshcore.io offers. The bootloader stays when you install or update MeshCore, so you only do this once. If you're not sure whether this radio already has it, installing it again does no harm.</p>
+      <fieldset class="field" id="otafix-variant-field" hidden>
+        <legend>Which version of this board?</legend>
+        <p class="hint">This board comes in two versions that need different files. To check: put the radio in DFU mode (double-tap reset), open <code>INFO_UF2.TXT</code> on the USB drive that appears, and look at the <code>Board-ID</code> line. If it mentions <em>Sense</em>, pick the Sense file.</p>
+        <div id="otafix-variants"></div>
+      </fieldset>
+      <p class="hint" id="otafix-file"></p>
+      <p class="otafix-warning"><strong>Don't unplug the radio or close this tab while it runs</strong> (about a minute). A bootloader update that's cut off partway is the one way this can leave a radio that needs special tools to recover.</p>
+      <ol class="checklist">
+        <li>Put the radio in DFU mode, the same way as below.</li>
+        <li>Press <strong>Install OTAFIX bootloader</strong> and pick the radio's port.</li>
+        <li>When it's done, put the radio in DFU mode again and press <strong>Flash</strong> to install MeshCore.</li>
+      </ol>
+      <p class="actions">
+        <button id="btn-otafix" class="btn" type="button">Install OTAFIX bootloader</button>
+        <span id="otafix-status" class="muted" role="status"></span>
+      </p>
+      <progress id="otafix-progress" max="100" value="0" hidden></progress>
+      <div id="otafix-error" role="alert" hidden></div>
+      <p id="otafix-done" hidden><strong>Bootloader updated.</strong> The radio restarted with OTAFIX. Put it back in DFU mode (double-tap reset, or <strong>Enter DFU mode</strong>), then press <strong>Flash</strong> to install MeshCore.</p>
+    </details>
+
+
     <p class="actions">
       <button class="btn" id="btn-dfu" type="button" hidden>Enter DFU mode</button>
       <button id="btn-flash" class="btn primary big" type="button">Flash</button>

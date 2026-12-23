@@ -313,3 +313,12 @@
 /* Same night treatment as Node Check's map. */
 [data-theme="dark"] #lasso .location-map .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9); }
 #lasso .locmode .role-option { margin-top: 8px; }
+
+#lasso .otafix-card { margin: 16px 0; }
+#lasso .otafix-card > summary { cursor: pointer; list-style: none; }
+#lasso .otafix-card > summary::-webkit-details-marker { display: none; }
+#lasso .otafix-card > summary::after { content: " \25B8"; color: var(--text-muted, #667); }
+#lasso .otafix-card[open] > summary::after { content: " \25BE"; }
+#lasso .otafix-card[open] > summary { margin-bottom: 12px; }
+#lasso .otafix-card .otafix-warning { font-style: italic; }
+#lasso .otafix-card progress { width: 100%; }

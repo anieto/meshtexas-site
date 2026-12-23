@@ -14,7 +14,7 @@ COMMIT=$(git -C "$SRC" rev-parse HEAD)
 rm -rf "$DEST/js" "$DEST/vendor" "$DEST/region-scopes" functions/_shared/lasso/upstream
 mkdir -p "$DEST" functions/_shared/lasso/upstream
 cp -R "$SRC/public/js" "$SRC/public/vendor" "$SRC/public/region-scopes" "$DEST/"
-cp "$SRC/public/boards.json" "$DEST/boards.json"
+cp "$SRC/public/boards.json" "$SRC/public/bootloaders.json" "$DEST/"
 cp "$SRC/src/releases.js" "$SRC/src/boards.js" functions/_shared/lasso/upstream/
 cp "$SRC/LICENSE" "$DEST/LICENSE"
 printf '%s\n' "$COMMIT" > "$DEST/VERSION"
