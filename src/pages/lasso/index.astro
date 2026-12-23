@@ -283,6 +283,23 @@ import { site } from "../../data/site";
       <span class="hint">Turns on the GPS receiver <em>and</em> tells the radio to include its live position each time it announces itself, so it shows up on the mesh map. Leave it off for anything you carry around, or if you'd rather not publish where the node lives: the receiver stays off and adverts carry no position. Radios without GPS hardware just skip this.</span>
     </p>
 
+    <fieldset class="field location" id="location-field" hidden>
+      <legend>Location <span class="muted">(optional)</span></legend>
+      <p class="hint">Puts this node on the mesh maps. Click the map or drag the pin, paste coordinates, or use this computer's location. Leave it empty to skip.</p>
+      <p class="hint location-privacy"><strong>Privacy:</strong> the location goes out in every advert and appears on public maps. If the radio is at your home, you may not want to pin the exact spot. A point a few streets away still works for coverage.</p>
+      <div id="location-map" class="location-map" role="application" aria-label="Map: click to place the node's location" hidden></div>
+      <p class="location-row">
+        <label for="location-input">Latitude, longitude</label>
+        <input id="location-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="30.2672, -97.7431">
+        <button id="btn-location-here" type="button">Use this computer's location</button>
+        <button id="btn-location-clear" class="linklike" type="button" hidden>Clear</button>
+      </p>
+      <span id="location-error" class="error-text" role="alert" hidden></span>
+      <span id="location-warning" class="hint location-warning" role="status" hidden></span>
+      <span id="location-status" class="hint" role="status"></span>
+      <label class="check" for="location-round"><input id="location-round" type="checkbox" checked> Round to about 100 m</label>
+    </fieldset>
+
     <!-- Filled by directory-ui.js when config.json names a directory feed; companions only. -->
     <fieldset class="field directory" id="directory-field" hidden></fieldset>
 

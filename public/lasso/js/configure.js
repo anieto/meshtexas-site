@@ -9,6 +9,7 @@
 
 import { planChannels } from './directory.js';
 import { needsAllowFlood } from './scopes.js';
+import { formatCoord } from './location.js';
 
 /** Sentinel a step returns to mark itself skipped rather than done. */
 export const SKIP = Symbol('skip');
@@ -286,7 +287,29 @@ function regionSteps(client, regions, { legacy = false } = {}) {
   }];
 }
 
-export function planRepeater(client, { name, gps, device, profile, regions = false, adminPassword = '', onReboot = () => {} }) {
+/**
+ * Saved position for adverts, only without GPS: with GPS on, the live fix
+ * goes out instead and a typed position would just be overwritten.
+ */
+function locationSteps(client, location, gps) {
+  if (!location || gps) return [];
+  return [{
+    label: 'Set location',
+    run: async () => {
+      const lat = formatCoord(location.lat);
+      const lon = formatCoord(location.lon);
+      await client.setLocation(lat, lon);
+      try {
+        await client.shareSavedLocation();
+      } catch {
+        return `${lat}, ${lon} saved; this firmware would not confirm adverts carry it`;
+      }
+      return `${lat}, ${lon}, included in adverts`;
+    },
+  }];
+}
+
+export function planRepeater(client, { name, gps, device, profile, regions = false, adminPassword = '', location = null, onReboot = () => {} }) {
   return [
     ...commonSteps(client, { name, device, profile }),
     // Only when one was typed. Never echoed: the result says it changed, not what to.
@@ -307,6 +330,7 @@ export function planRepeater(client, { name, gps, device, profile, regions = fal
       legacy: needsAllowFlood(device?.firmwareVersion),
     }),
     ...gpsSteps(client, gps),
+    ...locationSteps(client, location, gps),
     clockStep(client),
     {
       label: 'Reboot to apply',

@@ -27,6 +27,14 @@ export function GET() {
     // Region scopes come from the county picker (regionScopes), not a fixed list.
     regions: [],
     directory: { url: "/api/directory", browseUrl: "/channels/", suggestUrl: "/channels/suggest/" },
+    // Location picker map: OpenStreetMap tiles, as on Node Check.
+    map: {
+      tiles: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      center: [31.2, -99.3],
+      zoom: 6,
+      bounds: [[25.5, -107.0], [36.8, -93.2]],
+    },
     regionScopes: { url: "/lasso/region-scopes/texas.json" },
     otherRegions: [],
   };

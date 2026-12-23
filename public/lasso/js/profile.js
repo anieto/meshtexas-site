@@ -152,6 +152,33 @@ function validateDirectoryConfig(directory) {
   return out;
 }
 
+/**
+ * Optional `map` for the location picker: an https tile URL with {z}/{x}/{y},
+ * its attribution, where to centre it, and optionally the bounds used to warn
+ * about points outside the network. No map config means no map, just a box.
+ */
+function validateMapConfig(map) {
+  if (map == null) return null;
+  const tiles = map?.tiles;
+  if (typeof tiles !== 'string' || !/^https:\/\//.test(tiles) || !['{z}', '{x}', '{y}'].every((t) => tiles.includes(t))) {
+    throw new ConfigError(`config.json: map.tiles must be an https URL containing {z}, {x} and {y}, got ${JSON.stringify(tiles)}`);
+  }
+  if (typeof map.attribution !== 'string' || !map.attribution.trim()) {
+    throw new ConfigError('config.json: map.attribution is required; tile providers require credit');
+  }
+  const isPoint = (p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite)
+    && Math.abs(p[0]) <= 90 && Math.abs(p[1]) <= 180;
+  if (!isPoint(map.center)) throw new ConfigError(`config.json: map.center must be [lat, lon], got ${JSON.stringify(map.center)}`);
+  if (!Number.isInteger(map.zoom) || map.zoom < 1 || map.zoom > 18) {
+    throw new ConfigError(`config.json: map.zoom must be a whole number from 1 to 18, got ${JSON.stringify(map.zoom)}`);
+  }
+  if (map.bounds != null && !(Array.isArray(map.bounds) && map.bounds.length === 2 && map.bounds.every(isPoint)
+    && map.bounds[0][0] < map.bounds[1][0] && map.bounds[0][1] < map.bounds[1][1])) {
+    throw new ConfigError(`config.json: map.bounds must be [[south, west], [north, east]], got ${JSON.stringify(map.bounds)}`);
+  }
+  return { tiles, attribution: map.attribution, center: map.center, zoom: map.zoom, bounds: map.bounds ?? null };
+}
+
 /** Optional county scope picker: `regionScopes: { url }` naming the data file. */
 function validateRegionScopesConfig(rs) {
   if (rs == null) return null;
@@ -214,6 +241,7 @@ export function validateConfig(raw) {
     regions: validateRegions(raw),
     directory: validateDirectoryConfig(raw.directory),
     regionScopes: validateRegionScopesConfig(raw.regionScopes),
+    map: validateMapConfig(raw.map),
   };
 }
 

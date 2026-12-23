@@ -17,6 +17,8 @@ import { loadScopeData, scopesForCounty, needsAllowFlood } from './scopes.js';
 import { planCompanion, planRepeater, runPlan, validateNodeName, pathHashBytes } from './configure.js';
 import { explainNoAnswer } from './diagnose.js';
 import { createDirectoryPicker } from './directory-ui.js';
+import { createLocationPicker } from './location-ui.js';
+import { locationCommands } from './location.js';
 import { detect } from './capability.js';
 import { factoryReset, resetConfirmed, resetLosses } from './reset.js';
 import {
@@ -794,6 +796,8 @@ function adopt(transport, found) {
   picker?.show(state.kind === 'companion');
   const backup = $('#backup-field');
   if (backup) backup.hidden = state.kind !== 'repeater';
+  locationPicker?.reset();
+  renderLocationField();
   const pwField = $('#password-field');
   if (pwField) {
     pwField.hidden = state.kind !== 'repeater';
@@ -976,6 +980,7 @@ function renderConfigureCommands(kind, name, gps, regions) {
       `set flood.advert.interval ${PROFILE.floodAdvertHours}`,
       `set advert.interval ${PROFILE.zeroHopAdvertMinutes}`,
       ...(gps ? ['gps on', 'gps advert share'] : ['gps off']),
+      ...(!gps && locationPicker?.value() ? locationCommands(locationPicker.value()) : []),
       ...regionCommands(regions),
       'set time <this computer\u2019s clock>',
       'reboot',
@@ -1130,7 +1135,7 @@ async function apply() {
 
   const steps = state.kind === 'companion'
     ? planCompanion(state.client, { ...inputs, selfInfo: state.selfInfo, profile: PROFILE, channels, rooms })
-    : planRepeater(state.client, { ...inputs, profile: PROFILE, regions: selectedRegions(), adminPassword, onReboot: () => { state.rebooting = true; } });
+    : planRepeater(state.client, { ...inputs, profile: PROFILE, regions: selectedRegions(), adminPassword, location: locationPicker?.value() ?? null, onReboot: () => { state.rebooting = true; } });
 
   try {
     finish(await runPlan(steps, renderProgress), inputs);
@@ -1245,6 +1250,8 @@ function renderBranding() {
 }
 
 let PROFILE;
+// Created once the config has loaded; null until then and on pages without the field.
+let locationPicker = null;
 // Loaded by setupScopePicker when config.json names regionScopes.
 let scopeData = null;
 try {
@@ -1269,6 +1276,15 @@ const picker = PROFILE.directory && $('#directory-field')
   : null;
 picker?.load();
 renderOfficialCard();
+
+// Repeaters and room servers only, and only without GPS: with GPS on the
+// live fix goes out in adverts and a picked point would be overwritten.
+locationPicker = $('#location-field')
+  ? createLocationPicker($('#location-field'), PROFILE.map, { onChange: refreshCommands })
+  : null;
+function renderLocationField() {
+  locationPicker?.show(state.kind === 'repeater' && !$('#gps-enabled').checked);
+}
 
 /* Only the steps that actually touch hardware are gated. Choosing a board,
    reviewing the firmware, verifying its hash and reading the settings all
@@ -1327,7 +1343,7 @@ $('#btn-restart').addEventListener('click', () => {
   window.location.reload();
 });
 $('#node-name').addEventListener('input', () => { $('#name-error').hidden = true; refreshCommands(); });
-$('#gps-enabled').addEventListener('change', refreshCommands);
+$('#gps-enabled').addEventListener('change', () => { renderLocationField(); refreshCommands(); });
 $('#regions-enabled').addEventListener('change', refreshCommands);
 $('#admin-password')?.addEventListener('input', refreshCommands);
 

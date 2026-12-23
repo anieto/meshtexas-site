@@ -296,3 +296,19 @@
 #lasso .official-card > summary::after { content: " \25B8"; color: var(--text-muted, #667); }
 #lasso .official-card[open] > summary::after { content: " \25BE"; }
 #lasso .official-card[open] > summary { margin-bottom: 12px; }
+
+/* Location picker (repeaters and room servers) */
+#lasso .location-map {
+  height: 320px;
+  margin: 12px 0;
+  border: 1px solid var(--border);
+  border-radius: var(--field-radius);
+  z-index: 0; /* keep Leaflet's panes under the sticky site header */
+}
+#lasso .location-row { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; margin: 0; }
+#lasso .location-row label { flex: 1 1 100%; margin: 0; }
+#lasso .location-row input { flex: 1 1 220px; max-width: 320px; }
+#lasso .location-warning { color: var(--orange); }
+#lasso .location .check { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+/* Same night treatment as Node Check's map. */
+[data-theme="dark"] #lasso .location-map .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9); }

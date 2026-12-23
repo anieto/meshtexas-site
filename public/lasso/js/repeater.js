@@ -210,6 +210,26 @@ export class RepeaterClient {
     return this.command(`gps advert ${policy}`, 'Share position in adverts');
   }
 
+  /** The saved position adverts carry when advert.loc is prefs. Values as plain decimals. */
+  async setLocation(lat, lon) {
+    await this.command(`set lat ${lat}`, 'Set latitude');
+    await this.command(`set lon ${lon}`, 'Set longitude');
+  }
+
+  /**
+   * Makes adverts carry the saved lat/lon. Newer firmware takes
+   * "set advert.loc prefs"; older builds only had "gps advert prefs", which
+   * exists only on boards with GPS support.
+   */
+  async shareSavedLocation() {
+    try {
+      return await this.command('set advert.loc prefs', 'Share saved location in adverts');
+    } catch (err) {
+      if (!/unknown|not found|err/i.test(err.message)) throw err;
+      return this.setAdvertLocationPolicy('prefs');
+    }
+  }
+
   setTime(epochSeconds) {
     return this.command(`time ${epochSeconds}`, 'Sync clock');
   }
