@@ -613,6 +613,9 @@ function renderOtafix() {
   const { level, options } = state.otafix;
   card.open = level === 'needed';
   $('#otafix-level').textContent = OTAFIX_LEVEL[level] ?? OTAFIX_LEVEL.available;
+  $('#otafix-level').dataset.level = level;
+  // A new board starts the card fresh: buttons back on, no done message.
+  for (const id of ['#btn-otafix', '#btn-otafix-dfu', '#btn-dfu']) $(id).disabled = false;
 
   const many = options.length > 1;
   $('#otafix-variant-field').hidden = !many;
@@ -713,8 +716,13 @@ async function installOtafix() {
     ]);
   } finally {
     bar.hidden = true;
-    $('#btn-otafix').disabled = false;
-    $('#btn-otafix-dfu').disabled = false;
+    // After a successful update only Flash makes sense: MeshCore isn't
+    // running, so both Enter DFU mode buttons can't reach the radio, and
+    // the bootloader is already in place.
+    const done = !$('#otafix-done').hidden;
+    $('#btn-otafix').disabled = done;
+    $('#btn-otafix-dfu').disabled = done;
+    $('#btn-dfu').disabled = done;
   }
 }
 

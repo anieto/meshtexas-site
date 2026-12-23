@@ -357,3 +357,15 @@
   }
 }
 @media (prefers-reduced-motion: reduce) { #lasso .is-next { animation: none; } }
+
+/* OTAFIX level pill: orange when the board gets a real benefit from it. */
+#lasso .badge[data-level="recommended"] {
+  background: color-mix(in srgb, var(--orange-bright) 16%, var(--bg));
+  color: var(--orange);
+  border: 1px solid color-mix(in srgb, var(--orange-bright) 45%, transparent);
+}
+#lasso .badge[data-level="needed"] {
+  background: var(--orange-bright);
+  color: #1b1004;
+  border: 1px solid var(--orange-bright);
+}
