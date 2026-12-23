@@ -32,6 +32,14 @@ import {
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => [...document.querySelectorAll(sel)];
 
+// One orange ring marks the button to press next. It moves as the step
+// changes: Enter DFU mode → Install OTAFIX → Flash → Continue, and so on.
+function markNext(sel) {
+  $$('.is-next').forEach((el) => el.classList.remove('is-next'));
+  const el = sel && $(sel);
+  if (el && !el.hidden) el.classList.add('is-next');
+}
+
 const state = {
   step: 1,
   // flashing
@@ -472,6 +480,7 @@ function review() {
   $('#download-status').textContent = '';
   $('#btn-download').disabled = false;
   $('#btn-flash-go').disabled = true;
+  markNext('#btn-download');
   goto(STEP.firmware);
 }
 
@@ -499,6 +508,7 @@ async function downloadAndVerify() {
 
     if (result.verdict.ok) {
       $('#btn-flash-go').disabled = false;
+      markNext('#btn-flash-go');
     } else {
       showProblem($('#verify-error'), {
         message: result.verdict.reason,
@@ -555,6 +565,7 @@ function showFlashStep() {
   $('#flash-done').hidden = true;
   $('#flash-status').textContent = '';
   renderOtafix();
+  markNext($('#otafix-card').open && !$('#otafix-card').hidden ? '#btn-otafix-dfu' : '#btn-flash');
   goto(STEP.flash);
 }
 
@@ -666,6 +677,7 @@ async function installOtafix() {
     bar.value = 100;
     status.textContent = '';
     $('#otafix-done').hidden = false;
+    markNext('#btn-flash');
   } catch (err) {
     status.textContent = '';
     fail(err.message, [
@@ -702,6 +714,7 @@ async function enterDfu(which = 'flash') {
     const { enterDfuMode } = await import('./flash.js');
     await enterDfuMode(port);
     $(t.status).textContent = `DFU mode requested. Now press ${t.next} and pick the new port.`;
+    markNext(which === 'otafix' ? '#btn-otafix' : '#btn-flash');
   } catch (err) {
     showProblem($(t.error), {
       message: `Could not put the radio into DFU mode: ${err.message}`,
@@ -766,6 +779,7 @@ async function flash() {
     $('#flash-next-usb').hidden = ble;
     $('#flash-next-ble').hidden = !ble;
     $('#flash-done').hidden = false;
+    markNext('#btn-flash-continue');
   } catch (err) {
     showProblem($('#flash-error'), {
       message: err.message,
@@ -1501,6 +1515,12 @@ $('#btn-review-back').addEventListener('click', () => goto(STEP.radio));
 $('#btn-flash-go').addEventListener('click', showFlashStep);
 $('#btn-dfu').addEventListener('click', () => enterDfu('flash'));
 $('#btn-otafix-dfu').addEventListener('click', () => enterDfu('otafix'));
+// Opening the OTAFIX card makes its first button the next thing to press;
+// folding it hands the ring back to Flash.
+$('#otafix-card').addEventListener('toggle', (e) => {
+  if (state.step !== STEP.flash) return;
+  markNext(e.target.open ? '#btn-otafix-dfu' : '#btn-flash');
+});
 $('#btn-flash').addEventListener('click', flash);
 $('#btn-otafix')?.addEventListener('click', installOtafix);
 $('#btn-flash-continue').addEventListener('click', () => { preferConnection(); goto(STEP.connect); });

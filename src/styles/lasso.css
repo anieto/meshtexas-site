@@ -335,3 +335,15 @@
 #lasso .otafix-card { margin: 16px 0; }
 #lasso .otafix-card .otafix-warning { font-style: italic; }
 #lasso .otafix-card progress { display: block; width: calc(100% - 44px); }
+
+/* The button to press next: an orange ring that moves as the step goes on. */
+#lasso .is-next:not(:disabled) {
+  outline: 2px solid var(--orange-bright);
+  outline-offset: 3px;
+  animation: lasso-next-in 900ms ease-out 1;
+}
+@keyframes lasso-next-in {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--orange-bright) 50%, transparent); }
+  100% { box-shadow: 0 0 0 12px transparent; }
+}
+@media (prefers-reduced-motion: reduce) { #lasso .is-next { animation: none; } }
