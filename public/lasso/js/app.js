@@ -734,7 +734,7 @@ async function connectBle() {
   try {
     transport = await BleTransport.request();
   } catch (err) {
-    const why = BleTransport.explainRequestError(err);
+    const why = BleTransport.explainRequestError(err, { ...state.cap, ua: navigator.userAgent });
     if (why) fail(why);
     return;
   }

@@ -34,15 +34,28 @@ export class BleTransport {
    * Explains a requestDevice() failure, or returns '' when the person simply
    * closed the picker. Chrome uses NotFoundError for both, so the message is
    * the only way to tell a cancel from Bluetooth being blocked or off.
+   *
+   * `cap` is capability.js's verdict ({ browser, os }) plus the user agent,
+   * so the steps name the settings page of the browser actually in use.
    */
-  static explainRequestError(err) {
+  static explainRequestError(err, cap = {}) {
     const msg = String(err?.message ?? '');
     if (err?.name === 'NotFoundError' && /cancel/i.test(msg)) return '';
+    const browser = cap.browser ?? 'chrome';
+    const ua = cap.ua ?? '';
     if (/globally disabled|blocked|permission/i.test(msg)) {
-      return 'Chrome is set to block sites from using Bluetooth. Turn it on in Chrome under Settings, Privacy and security, Site settings, Bluetooth devices (chrome://settings/content/bluetoothDevices), then reload this page and try again.';
+      if (browser === 'brave') {
+        return 'Brave turns Web Bluetooth off for every site. Connect over USB instead (Companion USB firmware), or use Chrome or Edge for a Bluetooth radio.';
+      }
+      const scheme = { edge: 'edge', opera: 'opera' }[browser] ?? 'chrome';
+      const name = { edge: 'Edge', opera: 'Opera' }[browser] ?? 'Chrome';
+      return `${name} is set to block sites from using Bluetooth. Open ${scheme}://settings/content/bluetoothDevices, choose "Sites can ask to connect to Bluetooth devices", then reload this page. If that setting is greyed out, your organization manages it: connect over USB instead.`;
     }
     if (/adapter not available|bluetooth is off|not available/i.test(msg)) {
-      return "This computer's Bluetooth is off, or Chrome isn't allowed to use it. Turn Bluetooth on. On a Mac, also allow Chrome under System Settings, Privacy & Security, Bluetooth.";
+      if (cap.os === 'android') return "Bluetooth is off on this phone. Turn it on in the phone's settings, then try again.";
+      if (/Macintosh|Mac OS X/.test(ua)) return 'Bluetooth is off on this Mac, or the browser is not allowed to use it. Turn Bluetooth on, and allow the browser under System Settings, Privacy & Security, Bluetooth.';
+      if (/Windows/.test(ua)) return 'Bluetooth is off on this computer, or it has none. Turn it on in Windows Settings, Bluetooth & devices.';
+      return 'Bluetooth is off on this computer, or it has none. Turn it on, then try again.';
     }
     return msg || 'Bluetooth could not start.';
   }
