@@ -124,9 +124,32 @@
 #lasso code.hash { overflow-wrap: anywhere; }
 
 #lasso .card {
-  margin-top: 28px; background: var(--bg); border: 1px solid var(--border);
+  margin-top: 28px; border: 1px solid var(--border);
   border-radius: var(--radius); padding: 20px 22px;
+  background: linear-gradient(125deg, var(--bg) 45%, var(--bg-2) 140%);
+  box-shadow: 0 1px 2px #14283e0f, 0 6px 18px #14283e12;
 }
+[data-theme="dark"] #lasso .card { box-shadow: none; }
+/* Folding cards: chevron on the left, title, badge after it; the whole row is the target. */
+#lasso details.card { padding: 0; }
+#lasso details.card > summary {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px;
+  padding: 16px 22px; cursor: pointer; list-style: none; font-weight: 700;
+  border-radius: var(--radius);
+}
+#lasso details.card > summary::-webkit-details-marker { display: none; }
+#lasso details.card > summary::before {
+  content: ""; flex: none; width: 8px; height: 8px; margin-right: 2px;
+  border-right: 2px solid var(--accent); border-bottom: 2px solid var(--accent);
+  transform: rotate(-45deg); transition: transform 150ms ease;
+}
+#lasso details.card[open] > summary::before { transform: rotate(45deg); }
+#lasso details.card > summary:hover { background: color-mix(in srgb, var(--bg-2) 55%, transparent); }
+#lasso details.card[open] > summary { border-bottom: 1px solid var(--border); border-radius: var(--radius) var(--radius) 0 0; }
+#lasso details.card > :not(summary) { margin-left: 22px; margin-right: 22px; }
+#lasso details.card > summary + * { margin-top: 16px; }
+#lasso details.card[open] { padding-bottom: 20px; }
+@media (prefers-reduced-motion: reduce) { #lasso details.card > summary::before { transition: none; } }
 #lasso .card h3 { margin-top: 0; }
 
 #lasso details.settings-preview { margin: 14px 0; border-top: 1px solid var(--border); padding-top: 12px; }
@@ -268,8 +291,8 @@
 /* Start over: clean-wipe link and the factory-reset panel */
 #lasso .start-wipe { margin: 10px 0 0 24px; font-size: 0.9375rem; color: var(--text-muted); }
 #lasso .wipe-note { color: var(--text); font-weight: 600; }
-#lasso .notice { padding: 10px 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); }
-#lasso details.reset { border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); padding: 0 16px; }
+#lasso .notice { padding: 10px 14px; border: 1px solid var(--border); border-radius: var(--radius); background: linear-gradient(125deg, var(--bg) 45%, var(--bg-2) 140%); }
+#lasso details.reset { border: 1px solid var(--border); border-radius: var(--radius); background: linear-gradient(125deg, var(--bg) 45%, var(--bg-2) 140%); padding: 0 16px; }
 #lasso details.reset[open] { padding-bottom: 16px; border-color: #c93c37; }
 #lasso details.reset > summary { cursor: pointer; padding: 12px 0; font-weight: 600; color: var(--text); }
 #lasso details.reset ul { margin: 4px 0 12px; padding-left: 20px; color: var(--text-muted); }
@@ -287,15 +310,6 @@
 #lasso details.dir-region[open] { padding-bottom: 8px; }
 
 /* "Prefer the official flasher" starts folded: it's the fallback, not the main path. */
-#lasso .official-card > summary {
-  cursor: pointer;
-  font-weight: 700;
-  list-style: none;
-}
-#lasso .official-card > summary::-webkit-details-marker { display: none; }
-#lasso .official-card > summary::after { content: " \25B8"; color: var(--text-muted, #667); }
-#lasso .official-card[open] > summary::after { content: " \25BE"; }
-#lasso .official-card[open] > summary { margin-bottom: 12px; }
 
 /* Location picker (repeaters and room servers) */
 #lasso .location-map {
@@ -315,10 +329,5 @@
 #lasso .locmode .role-option { margin-top: 8px; }
 
 #lasso .otafix-card { margin: 16px 0; }
-#lasso .otafix-card > summary { cursor: pointer; list-style: none; }
-#lasso .otafix-card > summary::-webkit-details-marker { display: none; }
-#lasso .otafix-card > summary::after { content: " \25B8"; color: var(--text-muted, #667); }
-#lasso .otafix-card[open] > summary::after { content: " \25BE"; }
-#lasso .otafix-card[open] > summary { margin-bottom: 12px; }
 #lasso .otafix-card .otafix-warning { font-style: italic; }
 #lasso .otafix-card progress { width: 100%; }
