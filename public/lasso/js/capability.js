@@ -47,7 +47,7 @@ export function classify({
     return verdict('serial-only', browser, os, {
       reason: 'This browser can reach a radio over USB but not over Bluetooth.',
       advice: brave
-        ? 'Brave turns Web Bluetooth off for every site. Flashing and USB radios work normally; for a Bluetooth companion, use Chrome or Edge.'
+        ? 'Brave turns Web Bluetooth off by default. To turn it on, open brave://flags, search for "Web Bluetooth API", set it to Enabled and relaunch Brave. Flashing and USB radios work without it.'
         : 'Flashing and USB radios work normally. For a Bluetooth companion, use Chrome, Edge or Opera with Bluetooth turned on.',
     });
   }

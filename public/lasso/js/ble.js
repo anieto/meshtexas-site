@@ -45,7 +45,7 @@ export class BleTransport {
     const ua = cap.ua ?? '';
     if (/globally disabled|blocked|permission/i.test(msg)) {
       if (browser === 'brave') {
-        return 'Brave turns Web Bluetooth off for every site. Connect over USB instead (Companion USB firmware), or use Chrome or Edge for a Bluetooth radio.';
+        return 'Brave turns Web Bluetooth off by default. To turn it on, open brave://flags, search for "Web Bluetooth API", set it to Enabled and relaunch Brave. Or connect over USB with Companion USB firmware.';
       }
       const scheme = { edge: 'edge', opera: 'opera' }[browser] ?? 'chrome';
       const name = { edge: 'Edge', opera: 'Opera' }[browser] ?? 'Chrome';
