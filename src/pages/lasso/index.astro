@@ -130,13 +130,13 @@ import { site } from "../../data/site";
       <button id="btn-review" class="btn primary" type="button">Next: get the firmware</button>
     </p>
 
-    <aside class="card" id="official-card">
-      <h3>Prefer the official flasher?</h3>
+    <details class="card official-card" id="official-card">
+      <summary>Prefer the official flasher, or setting it up by hand?</summary>
       <p>That works too. <a id="official-link" href="https://flasher.meshcore.io/" target="_blank" rel="noopener">Open flasher.meshcore.io</a> with this board and role selected, flash there, then come back and use <em>Skip straight to connecting</em> above to apply the settings. Or type them in yourself:</p>
       <dl id="official-settings" class="kv"></dl>
       <p class="muted">Repeater and room server owners can paste these into the serial console:</p>
       <pre id="official-cli" class="cli"></pre>
-    </aside>
+    </details>
   </section>
 
   <!-- ================= step 2 : review ================= -->
@@ -287,7 +287,7 @@ import { site } from "../../data/site";
     <fieldset class="field directory" id="directory-field" hidden></fieldset>
 
     <div class="field backup" id="backup-field" hidden>
-      <p><strong>Back up this repeater's identity first.</strong> Its private key is what makes it the same node to everyone else. Nothing here changes it, but a copy lets you bring the node back after a reflash or a new board.</p>
+      <p><strong>Back up this repeater's identity first.</strong> Its private key is its identity: every other node, app and map knows it by the matching public key. Lasso never changes the key, but with a copy you can restore the same node after a reflash or onto a new board, instead of it showing up as a brand-new node.</p>
       <p class="actions"><button class="btn" id="btn-backup-key" type="button">Download identity backup</button> <span id="backup-status" class="muted" role="status"></span></p>
     </div>
 

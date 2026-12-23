@@ -285,3 +285,14 @@
 #lasso details.dir-region > summary .muted { font-size: 0.875rem; margin-left: 4px; }
 #lasso .dir-ticked { font-size: 0.875rem; font-weight: 600; color: var(--button-blue); }
 #lasso details.dir-region[open] { padding-bottom: 8px; }
+
+/* "Prefer the official flasher" starts folded: it's the fallback, not the main path. */
+#lasso .official-card > summary {
+  cursor: pointer;
+  font-weight: 700;
+  list-style: none;
+}
+#lasso .official-card > summary::-webkit-details-marker { display: none; }
+#lasso .official-card > summary::after { content: " \25B8"; color: var(--text-muted, #667); }
+#lasso .official-card[open] > summary::after { content: " \25BE"; }
+#lasso .official-card[open] > summary { margin-bottom: 12px; }
