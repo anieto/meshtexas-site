@@ -133,7 +133,7 @@
 /* Folding cards: chevron on the left, title, badge after it; the whole row is the target. */
 #lasso details.card { padding: 0; }
 #lasso details.card > summary {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px;
+  display: flex; align-items: flex-start; gap: 12px;
   padding: 16px 22px; cursor: pointer; list-style: none; font-weight: 700;
   border-radius: var(--radius);
 }
@@ -141,7 +141,7 @@
 #lasso details.settings-preview > summary::-webkit-details-marker { display: none; }
 #lasso details.settings-preview > summary::before,
 #lasso details.card > summary::before {
-  content: ""; flex: none; width: 8px; height: 8px; margin-right: 2px;
+  content: ""; flex: none; width: 8px; height: 8px; margin: 0.45em 2px 0 0;
   border-right: 2px solid var(--accent); border-bottom: 2px solid var(--accent);
   transform: rotate(-45deg); transition: transform 150ms ease;
 }
@@ -420,3 +420,6 @@
 #lasso .done-hello h3 { margin-top: 0; }
 #lasso .done-hello p { margin: 8px 0 0; }
 #lasso #done-repeater-note h3, #lasso #done-notes-wrap h3, #lasso #done-rooms-wrap h3 { margin-top: 24px; }
+
+#lasso details.card > summary .summary-text { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+#lasso details.settings-preview > summary::before { margin: 0 2px 0 0; }

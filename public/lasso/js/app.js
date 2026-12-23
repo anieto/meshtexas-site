@@ -507,6 +507,7 @@ function review() {
   $('#download-status').textContent = '';
   $('#btn-download').disabled = false;
   $('#btn-flash-go').disabled = true;
+  $('#download-intro').hidden = false;
   markNext('#btn-download');
   goto(STEP.firmware);
 }
@@ -535,6 +536,7 @@ async function downloadAndVerify() {
 
     if (result.verdict.ok) {
       $('#btn-flash-go').disabled = false;
+      $('#download-intro').hidden = true; // "nothing downloaded yet" is no longer true
       markNext('#btn-flash-go');
     } else {
       showProblem($('#verify-error'), {
