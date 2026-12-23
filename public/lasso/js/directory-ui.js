@@ -41,6 +41,7 @@ export function createDirectoryPicker(root, { url }, { onChange = () => {} } = {
     const box = el('input', { type: 'checkbox', checked: picked.has(key) });
     box.addEventListener('change', () => {
       if (box.checked) picked.add(key); else picked.delete(key);
+      updateCounts();
       onChange();
     });
     const what = kind === 'room'
@@ -57,6 +58,34 @@ export function createDirectoryPicker(root, { url }, { onChange = () => {} } = {
     const items = [...r.channels.map((c) => item('channel', c)), ...r.rooms.map((m) => item('room', m))];
     if (!items.length) return null;
     return el('div', { class: 'dir-group' }, el('h4', {}, title), ...items);
+  }
+
+  const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+  const ticked = (r) => r.channels.filter((c) => picked.has(keyOf('channel', c))).length
+    + r.rooms.filter((m) => picked.has(keyOf('room', m))).length;
+
+  /**
+   * Another region, folded to one line: its name, what it has, and how many
+   * of its entries are ticked, so nothing picked hides inside a closed fold.
+   */
+  function foldedGroup(r) {
+    const items = [...r.channels.map((c) => item('channel', c)), ...r.rooms.map((m) => item('room', m))];
+    if (!items.length) return null;
+    const has = [r.channels.length && plural(r.channels.length, 'channel'), r.rooms.length && plural(r.rooms.length, 'room')]
+      .filter(Boolean).join(', ');
+    const count = el('span', { class: 'dir-ticked', 'data-region': r.code });
+    const fold = el('details', { class: 'dir-region' },
+      el('summary', {}, el('strong', {}, `${r.name} (${r.code})`), ' ', el('span', { class: 'muted' }, has), count),
+      ...items);
+    fold._region = r;
+    return fold;
+  }
+
+  function updateCounts() {
+    for (const fold of root.querySelectorAll('details.dir-region')) {
+      const n = ticked(fold._region);
+      fold.querySelector('.dir-ticked').textContent = n ? ` · ${n} picked` : '';
+    }
   }
 
   function render() {
@@ -76,7 +105,7 @@ export function createDirectoryPicker(root, { url }, { onChange = () => {} } = {
 
     const statewide = directory.regions.find((r) => r.code === directory.statewide);
     const mine = regions.find((r) => r.code === region);
-    const others = regions.filter((r) => r !== mine).map((r) => group(r)).filter(Boolean);
+    const others = regions.filter((r) => r !== mine).map((r) => foldedGroup(r)).filter(Boolean);
 
     root.append(
       el('legend', {}, 'Channels and rooms'),
@@ -91,6 +120,7 @@ export function createDirectoryPicker(root, { url }, { onChange = () => {} } = {
         'Channels only go into empty slots, so anything already on your radio stays. '
         + 'Rooms are saved as contacts; log in from the app afterwards.'),
     );
+    updateCounts();
   }
 
   return {

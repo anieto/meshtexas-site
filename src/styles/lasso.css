@@ -277,3 +277,11 @@
 #lasso .btn.danger { background: #c93c37; border-color: #a2302c; color: #fff; }
 #lasso .btn.danger:hover:not(:disabled) { background: #b23430; }
 #lasso .btn.danger:disabled { opacity: 0.5; }
+
+/* Other regions, one fold each */
+#lasso details.dir-region { border-top: 1px solid var(--border); padding: 0 0 0 4px; }
+#lasso details.dir-region:last-of-type { border-bottom: 1px solid var(--border); }
+#lasso details.dir-region > summary { cursor: pointer; padding: 10px 0; color: var(--text); }
+#lasso details.dir-region > summary .muted { font-size: 0.875rem; margin-left: 4px; }
+#lasso .dir-ticked { font-size: 0.875rem; font-weight: 600; color: var(--button-blue); }
+#lasso details.dir-region[open] { padding-bottom: 8px; }
