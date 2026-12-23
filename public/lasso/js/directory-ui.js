@@ -85,7 +85,7 @@ export function createDirectoryPicker(root, { url }, { onChange = () => {} } = {
       mine ? (group(mine) ?? el('p', { class: 'muted' }, `Nothing is listed for ${mine.name} yet.`)) : null,
       others.length
         ? el('details', { class: 'dir-others' },
-          el('summary', {}, `Other regions (${others.length})`), ...others)
+          el('summary', {}, `Channels and rooms in other regions (${others.length})`), ...others)
         : null,
       el('p', { class: 'hint' },
         'Channels only go into empty slots, so anything already on your radio stays. '

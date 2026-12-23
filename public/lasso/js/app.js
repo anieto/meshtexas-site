@@ -986,7 +986,10 @@ function renderConfigureCommands(kind, name, gps, regions) {
 }
 
 function renderRegions() {
-  $('#region-others').innerHTML = PROFILE.otherRegions
+  // Nothing to compare against when the network runs one set of settings.
+  const wrap = $('#region-others')?.closest('details');
+  if (wrap) wrap.hidden = !PROFILE.otherRegions?.length;
+  $('#region-others').innerHTML = (PROFILE.otherRegions ?? [])
     .map((r) => `<li><span>${escapeHtml(r.label)}</span> <span class="muted">${escapeHtml(r.summary)}</span></li>`)
     .join('');
 }
