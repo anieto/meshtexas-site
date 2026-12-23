@@ -69,6 +69,7 @@ function defaultNext(step) {
 const state = {
   step: 1,
   busy: 0,          // > 0 while something writes to the radio
+  wipedFromKey: '', // public key before a wipe, to check the wipe took
   // flashing
   catalogue: null,   // boards.json
   releases: [],      // from /api/releases
@@ -907,12 +908,13 @@ async function detectOverSerial(port) {
     // run doesn't rename the node by accident) and the board names the radio.
     const name = await repeater.getName();
     const manufacturer = await repeater.getBoard();
+    const publicKey = await repeater.getPublicKey(); // to confirm a wipe really happened
     return {
       kind: 'repeater',
       client: repeater,
       role,
       device: { firmwareVersion: (version.match(/v?\d+\.\d+(\.\d+)?/) ?? [''])[0], manufacturer },
-      selfInfo: name ? { name } : {},
+      selfInfo: { ...(name ? { name } : {}), ...(publicKey ? { publicKey } : {}) },
     };
   } catch {
     const problem = explainNoAnswer({
@@ -1017,6 +1019,16 @@ function adopt(transport, found) {
     role: found.role ?? '',
   });
 
+  // Right after a wipe, a radio with its old key wasn't really wiped (the
+  // reboot never happened). Say so and put the wipe back on the to-do list,
+  // instead of quietly re-applying the old name.
+  let wipeFailed = false;
+  if (state.wipedFromKey && state.selfInfo.publicKey) {
+    wipeFailed = state.selfInfo.publicKey.toLowerCase() === state.wipedFromKey;
+    if (wipeFailed) { state.wiped = false; state.selfInfo = { ...state.selfInfo, name: '' }; }
+  }
+  state.wipedFromKey = '';
+
   renderDevice();
   renderSettingsInto($('#settings-list'), state.kind);
   renderRegionField(state.kind);
@@ -1044,6 +1056,14 @@ function adopt(transport, found) {
   if (!input.value && state.selfInfo.name) input.value = state.selfInfo.name;
   refreshCommands();
   renderReset();
+  if (wipeFailed) {
+    const field = $('#reset-field');
+    if (field) field.open = true;
+    showProblem($('#reset-error'), {
+      message: "The wipe didn't finish: this radio still has its old identity and settings.",
+      hints: ['Unplug the radio, plug it back in, connect again, and wipe it once more.'],
+    });
+  }
   const after = $('#connect-after-reset');
   if (after) after.hidden = true;
   goto(STEP.configure);
@@ -1090,6 +1110,7 @@ async function doReset() {
   $('#reset-error').hidden = true;
   $('#reset-status').textContent = 'Wiping… keep the radio plugged in.';
   state.resetting = true;
+  const keyBefore = (state.selfInfo.publicKey ?? '').toLowerCase();
   try {
     await factoryReset(state.client);
   } catch (err) {
@@ -1099,11 +1120,18 @@ async function doReset() {
     $('#btn-reset').disabled = false;
     return;
   }
-  // The radio is rebooting into a blank state; let go of the old link.
+  // The radio is rebooting into a blank state. Wait for it to drop off USB
+  // (or a few seconds, for boards whose USB chip stays up) before letting go:
+  // closing at once can lose the reboot command, and then the radio keeps
+  // running on the old name and key it still has in memory.
   const transport = state.transport;
+  await new Promise((resolve) => {
+    const timer = setTimeout(resolve, 4000);
+    if (transport) transport.onDisconnect = () => { clearTimeout(timer); resolve(); };
+  });
   if (transport) transport.onDisconnect = () => {};
   await transport?.close?.().catch(() => {});
-  Object.assign(state, { transport: null, client: null, flashedPort: null, wiped: true, resetting: false });
+  Object.assign(state, { transport: null, client: null, flashedPort: null, wiped: true, resetting: false, wipedFromKey: keyBefore });
   $('#reset-status').textContent = '';
   $('#node-name').value = '';
   const after = $('#connect-after-reset');

@@ -106,6 +106,16 @@ export class RepeaterClient {
     }
   }
 
+  /** The node's public key as lowercase hex ("get public.key" replies "> <64 hex>"), or ''. */
+  async getPublicKey() {
+    try {
+      const reply = await this.send('get public.key', { timeout: 2000 });
+      return (reply.match(/^>\s*([0-9a-fA-F]{64})/)?.[1] ?? '').toLowerCase();
+    } catch {
+      return '';
+    }
+  }
+
   /** The board's maker and model, from the "board" command (e.g. "Heltec T096"), or ''. */
   async getBoard() {
     try {
