@@ -80,22 +80,19 @@ const links = [
       >
         Analyzer<span class="sr-only"> (opens a new tab)</span>
       </a>
-      <button
-        class="theme-button"
-        type="button"
-        id="theme-toggle"
-        role="switch"
-        aria-checked="false"
-        aria-label="Dark mode"
-        title="Switch to dark mode"
-      >
-        <span class="theme-track" aria-hidden="true">
-          <span class="theme-thumb">
-            <span class="theme-sun">☀</span>
-            <span class="theme-moon">☾</span>
-          </span>
-        </span>
-      </button>
+      <div class="theme-picker">
+        <button class="theme-button" type="button" id="theme-toggle"
+          aria-expanded="false" aria-controls="theme-options"
+          aria-label="Appearance: System. Choose theme" title="Appearance: System">
+          <span id="theme-icon" aria-hidden="true">◐</span>
+        </button>
+        <fieldset id="theme-options" class="theme-options" hidden>
+          <legend>Appearance</legend>
+          <label><input type="radio" name="site-theme" value="system" checked /> System</label>
+          <label><input type="radio" name="site-theme" value="light" /> Light</label>
+          <label><input type="radio" name="site-theme" value="dark" /> Dark</label>
+        </fieldset>
+      </div>
     </div>
   </div>
   <div class="site-shell site-menu" id="site-menu" hidden>
@@ -234,8 +231,15 @@ const links = [
         }
       });
     if (themeButton) {
-      themeButton.setAttribute("aria-checked", String(dark));
-      themeButton.title = dark ? "Switch to light mode" : "Switch to dark mode";
+      const preference = document.documentElement.dataset.themePreference || "system";
+      const label = preference.charAt(0).toUpperCase() + preference.slice(1);
+      themeButton.setAttribute("aria-label", `Appearance: ${label}. Choose theme`);
+      themeButton.title = `Appearance: ${label}`;
+      const icon = document.getElementById("theme-icon");
+      if (icon) icon.textContent = preference === "system" ? "◐" : dark ? "☾" : "☀";
+      document.querySelectorAll<HTMLInputElement>('input[name="site-theme"]').forEach((input) => {
+        input.checked = input.value === preference;
+      });
     }
   }
   updateThemeLabel();
@@ -258,13 +262,33 @@ const links = [
     },
     true,
   );
+  const themeOptions = document.getElementById("theme-options");
+  const closeThemeOptions = () => {
+    if (themeOptions) themeOptions.hidden = true;
+    themeButton?.setAttribute("aria-expanded", "false");
+  };
   themeButton?.addEventListener("click", () => {
-    const theme =
-      document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-    document.documentElement.dataset.theme = theme;
-    try {
-      localStorage.setItem("meshtexas-theme", theme);
-    } catch {}
-    updateThemeLabel();
+    if (!themeOptions) return;
+    themeOptions.hidden = !themeOptions.hidden;
+    themeButton.setAttribute("aria-expanded", String(!themeOptions.hidden));
+    if (!themeOptions.hidden) themeOptions.querySelector<HTMLInputElement>("input:checked")?.focus();
+  });
+  themeOptions?.addEventListener("change", (event) => {
+    const input = event.target;
+    if (!(input instanceof HTMLInputElement)) return;
+    const themeWindow = window as typeof window & {
+      MeshTexasTheme?: {setPreference: (value: string) => void};
+    };
+    themeWindow.MeshTexasTheme?.setPreference(input.value);
+  });
+  document.addEventListener("meshtexas:themechange", updateThemeLabel);
+  document.addEventListener("click", (event) => {
+    if (event.target instanceof Node && !document.querySelector(".theme-picker")?.contains(event.target)) closeThemeOptions();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && themeOptions && !themeOptions.hidden) {
+      closeThemeOptions();
+      themeButton?.focus();
+    }
   });
 </script>
