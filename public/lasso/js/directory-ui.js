@@ -107,7 +107,8 @@ export function createDirectoryPicker(root, { url }, { onChange = () => {} } = {
     const mine = regions.find((r) => r.code === region);
     const others = regions.filter((r) => r !== mine).map((r) => foldedGroup(r)).filter(Boolean);
 
-    root.append(
+    // append() writes a null as the text "null", so drop the empty parts.
+    root.append(...[
       el('legend', {}, 'Channels and rooms'),
       el('p', { class: 'field' }, el('label', { for: 'directory-region' }, 'Your region'), select),
       statewide ? group(statewide, 'Statewide') : null,
@@ -119,7 +120,7 @@ export function createDirectoryPicker(root, { url }, { onChange = () => {} } = {
       el('p', { class: 'hint' },
         'Channels only go into empty slots, so anything already on your radio stays. '
         + 'Rooms are saved as contacts; log in from the app afterwards.'),
-    );
+    ].filter(Boolean));
     updateCounts();
   }
 
