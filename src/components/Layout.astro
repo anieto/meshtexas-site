@@ -1,5 +1,6 @@
 ---
 import Header from "./Header.astro";
+import themeInit from "../scripts/theme-init.js?raw";
 import Footer from "./Footer.astro";
 import "../styles/global.css";
 import "../styles/redesign.css";
@@ -54,12 +55,10 @@ const ogImage = new URL(image, preview ? "https://new.meshtexas.org" : Astro.sit
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content={ogImage} />
     <meta name="theme-color" content="#dde3ea" />
+    <script is:inline set:html={themeInit} />
     <script is:inline>
       (function () {
         try {
-          var t = localStorage.getItem("meshtexas-theme");
-          if (t === "light" || t === "dark")
-            document.documentElement.setAttribute("data-theme", t);
           var font = localStorage.getItem("meshtexas-reading-font");
           if (font === "monospace")
             document.documentElement.setAttribute("data-reading-font", font);

@@ -230,49 +230,52 @@ nav.site-nav {
   background: transparent;
   cursor: pointer;
 }
-.theme-track {
+.theme-picker {
   position: relative;
-  display: block;
-  width: 42px;
-  height: 25px;
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  background: var(--bg-3);
-  transition: background 160ms ease;
+  flex-shrink: 0;
 }
-.theme-thumb {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  width: 19px;
-  height: 19px;
-  top: 2px;
-  left: 2px;
+.theme-button {
+  color: var(--text);
+  background: var(--bg-3);
+  border: 1px solid var(--border);
   border-radius: 50%;
+  font: 24px/1 system-ui, sans-serif;
+}
+.theme-options {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(100% + 10px);
+  z-index: 20;
+  width: 172px;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
   background: var(--bg);
   color: var(--text);
-  box-shadow: 0 1px 3px #14283e30;
-  transition: transform 160ms ease;
-  font:
-    15px/1 system-ui,
-    sans-serif;
+  box-shadow: 0 8px 24px var(--border);
 }
-.theme-moon {
-  display: none;
+.theme-options legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 6px;
+  font-size: .8rem;
+  font-weight: 600;
+  color: var(--text-muted);
 }
-.theme-button[aria-checked="true"] .theme-track {
-  background: var(--accent-dim);
-  border-color: var(--accent-dim);
+.theme-options label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding-inline: 8px;
+  border-radius: 8px;
+  cursor: pointer;
 }
-.theme-button[aria-checked="true"] .theme-thumb {
-  transform: translateX(17px);
+.theme-options label:has(input:checked) {
+  background: var(--bg-3);
 }
-.theme-button[aria-checked="true"] .theme-sun {
-  display: none;
-}
-.theme-button[aria-checked="true"] .theme-moon {
-  display: inline;
-}
+.theme-options input { accent-color: var(--accent); }
 .site-nav a:hover {
   border-bottom-color: var(--border);
   color: var(--accent);
@@ -1639,7 +1642,7 @@ html.search-is-open {
   .header-analyzer {
     order: 2;
   }
-  .theme-button {
+  .theme-picker {
     order: 3;
   }
   .menu-button {
@@ -1664,7 +1667,7 @@ html.search-is-open {
     grid-row: 1;
     justify-self: end;
   }
-  .theme-button {
+  .theme-picker {
     grid-column: 3;
     grid-row: 1;
   }
@@ -1721,7 +1724,7 @@ select {
   border-radius: var(--field-radius);
 }
 
-.header-tools .theme-button {
+.header-tools .theme-picker {
   margin-inline-start: 12px;
 }
 a[href*="discord.gg/"]:not(.menu-page)::after,
@@ -1737,7 +1740,7 @@ a[href*="discord.gg/"]:not(.menu-page)::after,
     center / contain no-repeat;
 }
 @media (max-width: 640px) {
-  .header-tools .theme-button {
+  .header-tools .theme-picker {
     margin-inline-start: 0;
   }
 }

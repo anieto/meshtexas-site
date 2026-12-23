@@ -60,7 +60,7 @@
     padding-inline: 8px;
     font-size: 0.75rem;
   }
-  .site-header .theme-button {
+  .site-header .theme-picker {
     grid-column: 3;
     grid-row: 1;
   }
