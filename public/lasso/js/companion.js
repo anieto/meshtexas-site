@@ -296,7 +296,13 @@ export class CompanionClient {
    * existing contact with the same key would be overwritten, so callers check
    * hasContact() first.
    */
-  async addContact({ publicKey, name, type = CONTACT_TYPE.ROOM }) {
+  async addContact({ publicKey, name, type = CONTACT_TYPE.ROOM, now = Math.floor(Date.now() / 1000) }) {
+    // The optional tail (lat, lon, lastmod) is sent so lastmod is this
+    // computer's time. Left out, the radio stamps the contact with its own
+    // clock, which on a freshly booted companion is far in the past, and the
+    // app's "contacts changed since my last sync" download then skips it.
+    const tail = new Uint8Array(12);
+    new DataView(tail.buffer).setUint32(8, now, true);
     return this.command([
       CMD.ADD_UPDATE_CONTACT,
       ...fromHex(publicKey, 32),
@@ -306,6 +312,7 @@ export class CompanionClient {
       ...new Uint8Array(MAX_PATH_SIZE),
       ...fixedString(name, NAME_BYTES),
       0, 0, 0, 0,             // last_advert_timestamp
+      ...tail,                // gps_lat, gps_lon (0, 0), lastmod
     ], `Add ${name}`);
   }
 

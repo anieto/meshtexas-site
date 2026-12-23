@@ -240,9 +240,11 @@ function directorySteps(client, { channels = [], rooms = [], maxChannels = 0 }) 
 export function planCompanion(client, { name, gps, device, selfInfo, profile, channels = [], rooms = [] }) {
   return [
     ...commonSteps(client, { name, device, maxTxPower: selfInfo.maxTxPower, profile }),
+    // Clock before contacts: a room is stamped with the radio's time, and the
+    // app only downloads contacts changed since its last sync.
+    clockStep(client),
     ...directorySteps(client, { channels, rooms, maxChannels: device.maxChannels }),
     ...gpsSteps(client, gps, { selfInfo }),
-    clockStep(client),
     {
       label: 'Announce to the mesh',
       optional: true,
