@@ -284,7 +284,7 @@ function regionSteps(client, regions, { legacy = false } = {}) {
   }];
 }
 
-export function planRepeater(client, { name, gps, device, profile, regions = false, adminPassword = '' }) {
+export function planRepeater(client, { name, gps, device, profile, regions = false, adminPassword = '', onReboot = () => {} }) {
   return [
     ...commonSteps(client, { name, device, profile }),
     // Only when one was typed. Never echoed: the result says it changed, not what to.
@@ -313,7 +313,8 @@ export function planRepeater(client, { name, gps, device, profile, regions = fal
       // "advert" issued now would be queued 1.5 s out; the reboot would
       // discard it, and it would go out on the old frequency anyway. The
       // radio sends a zero-hop advert itself ~16 s after boot.
-      run: async () => { await client.reboot(); return 'restarting now; it will announce itself shortly after'; },
+      // onReboot runs first so the page knows the drop that follows is expected.
+      run: async () => { onReboot(); await client.reboot(); return 'restarting now; it will announce itself shortly after'; },
     },
   ];
 }

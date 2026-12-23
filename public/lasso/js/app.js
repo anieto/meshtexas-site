@@ -57,6 +57,8 @@ const state = {
   wipe: false,      // the clean-wipe path: erase the radio as part of setup
   wiped: false,     // the erase has happened (ESP32 fresh flash or factory reset)
   resetting: false, // a factory reset is running; its disconnect is expected
+  rebooting: false, // the configure run sent its final reboot
+  runningStep: '',  // label of the configure step in progress, for disconnect messages
 };
 
 // --- navigation -----------------------------------------------------------
@@ -870,8 +872,12 @@ async function doReset() {
 function handleDisconnect() {
   if (state.step === STEP.done) return; // finished; the radio rebooting is expected
   if (state.resetting) return;          // a factory reset drops the link on purpose
+  if (state.rebooting) return;          // the configure run's own final reboot
+  const during = state.step === STEP.configure && state.runningStep;
   state.transport = state.client = null;
-  fail('The radio disconnected. Plug it back in and start again.');
+  fail(during
+    ? `The radio disconnected during "${state.runningStep}". Anything before that step was saved. Plug it back in, reconnect and press Configure again; steps already done are harmless to repeat.`
+    : 'The radio disconnected. Plug it back in and start again.');
   goto(STEP.connect);
 }
 
@@ -1067,6 +1073,7 @@ function applyCapability(cap) {
 }
 
 function renderProgress(results) {
+  state.runningStep = results.find((r) => r.status === 'running')?.label ?? '';
   $('#progress-list').innerHTML = results
     .map((r) => `
       <li class="is-${r.status}">
@@ -1121,7 +1128,7 @@ async function apply() {
 
   const steps = state.kind === 'companion'
     ? planCompanion(state.client, { ...inputs, selfInfo: state.selfInfo, profile: PROFILE, channels, rooms })
-    : planRepeater(state.client, { ...inputs, profile: PROFILE, regions: selectedRegions(), adminPassword });
+    : planRepeater(state.client, { ...inputs, profile: PROFILE, regions: selectedRegions(), adminPassword, onReboot: () => { state.rebooting = true; } });
 
   try {
     finish(await runPlan(steps, renderProgress), inputs);

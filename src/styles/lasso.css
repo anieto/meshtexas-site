@@ -163,7 +163,9 @@
   border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg);
   padding: 16px 18px;
 }
-#lasso fieldset.directory > legend { padding: 0 6px; margin-bottom: 0; }
+/* Float the legend so it sits inside the box as a title, not on its border. */
+#lasso fieldset.directory > legend { float: left; width: 100%; padding: 0; margin: 0 0 4px; font-size: 1.0625rem; font-weight: 700; }
+#lasso fieldset.directory > legend + * { clear: both; }
 #lasso .dir-group { margin: 16px 0; }
 #lasso .dir-item { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; cursor: pointer; }
 #lasso .dir-item input { margin-top: 3px; }
