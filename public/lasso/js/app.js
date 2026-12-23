@@ -1640,16 +1640,28 @@ function renderScopeResult() {
   out.hidden = !fips;
   if (fips) {
     const r = scopesForCounty(scopeData, fips);
-    const strong = document.createElement('strong');
-    strong.textContent = `${r.county.name} County: ${r.local.label} (${r.local.name})`;
-    out.append(strong, document.createElement('br'),
-      `Carries ${r.carried.map((s) => s.name).join(' \u00b7 ')}.`);
-    if (r.crossesRegions) {
-      out.append(' ', `This county is in ${r.region.label} but on the edge of ${r.metro.label}, so it carries both.`);
+    const head = document.createElement('p');
+    head.className = 'scope-head';
+    head.innerHTML = '<span class="scope-label">Scopes for</span> ';
+    head.append(Object.assign(document.createElement('strong'), { textContent: `${r.county.name} County` }),
+      ` \u2192 ${r.local.label}`);
+    // Broadest first, the county's own scope last and highlighted.
+    const chips = document.createElement('ul');
+    chips.className = 'scope-chips';
+    chips.setAttribute('aria-label', 'Scopes this repeater will carry');
+    for (const s of r.carried) {
+      const li = document.createElement('li');
+      const code = document.createElement('code');
+      code.textContent = s.name;
+      if (s.name === r.local.name) li.className = 'is-local';
+      li.append(code);
+      chips.append(li);
     }
-    if (needsAllowFlood(state.device?.firmwareVersion)) {
-      out.append(' ', `Firmware ${state.device.firmwareVersion} also gets region allowf for each scope.`);
-    }
+    out.append(head, chips);
+    const notes = [];
+    if (r.crossesRegions) notes.push(`This county is in ${r.region.label} but on the edge of ${r.metro.label}, so it carries both.`);
+    if (needsAllowFlood(state.device?.firmwareVersion)) notes.push(`Firmware ${state.device.firmwareVersion} also gets region allowf for each scope.`);
+    if (notes.length) out.append(Object.assign(document.createElement('p'), { className: 'scope-note', textContent: notes.join(' ') }));
   }
   refreshCommands();
 }

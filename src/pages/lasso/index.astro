@@ -348,7 +348,7 @@ import { site } from "../../data/site";
       <label for="scope-county">Region scopes <span class="muted">(optional)</span></label>
       <select id="scope-county"><option value="">Don't set region scopes</option></select>
       <span class="hint" id="scope-hint"></span>
-      <p class="scope-result" id="scope-result" role="status" hidden></p>
+      <div class="scope-result" id="scope-result" role="status" hidden></div>
     </div>
 
     <p class="field check" id="regions-field" hidden>
@@ -412,9 +412,21 @@ import { site } from "../../data/site";
       <ul id="done-rooms"></ul>
     </div>
 
-    <p id="done-repeater-note" hidden><strong>Your repeater is restarting</strong> to pick up the new radio settings. It announces itself to its neighbors about 16 seconds after boot and to the whole mesh on the flood interval, so it should appear as a contact on your companion within a minute. If not, log in to it from the app and send a flood advert.</p>
+    <div id="done-repeater-note" hidden>
+      <h3>What happens next</h3>
+      <ol class="done-timeline">
+        <li><strong>Now</strong><span>It restarts to pick up the new radio settings.</span></li>
+        <li><strong>About 16 seconds after boot</strong><span>It announces itself to the nodes it can hear directly.</span></li>
+        <li><strong>Within a minute</strong><span>It should show up as a contact on your companion. If not, log in to it from the app and send a flood advert.</span></li>
+        <li><strong>On its next flood advert</strong><span>The rest of the mesh hears it.</span></li>
+      </ol>
+    </div>
 
-    <p>Contacts can take 24–48 hours to fill in. Say hello on <strong>#meshtexas</strong> or the <strong>Public</strong> channel. If it comes back with “Heard <em>x</em> repeat(s)”, you're on the mesh.</p>
+    <div class="done-hello">
+      <h3>Say hello</h3>
+      <p>Send a message on <strong>#meshtexas</strong> or the <strong>Public</strong> channel. If it comes back with “Heard <em>x</em> repeat(s)”, you're on the mesh.</p>
+      <p class="muted">Contacts can take 24–48 hours to fill in.</p>
+    </div>
 
     <p class="actions">
       <button class="btn" id="btn-restart" type="button">Set up another radio</button>

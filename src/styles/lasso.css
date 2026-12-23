@@ -378,3 +378,45 @@
   100% { box-shadow: 0 0 0 0 transparent; }
 }
 @media (prefers-reduced-motion: reduce) { #lasso #location-field.is-arriving .location-map { animation: none; } }
+
+/* County scope result: a tinted panel with one chip per scope. */
+#lasso .scope-result {
+  margin-top: 12px; padding: 14px 16px;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--accent) 7%, var(--bg));
+}
+#lasso .scope-head { margin: 0; color: var(--text); }
+#lasso .scope-label { display: block; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 2px; }
+#lasso .scope-chips { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; padding: 0; }
+#lasso .scope-chips code {
+  display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.875rem;
+  background: var(--bg); border: 1px solid var(--border); color: var(--text);
+}
+#lasso .scope-chips .is-local code {
+  background: color-mix(in srgb, var(--orange-bright) 16%, var(--bg));
+  border-color: color-mix(in srgb, var(--orange-bright) 55%, transparent);
+  color: var(--orange); font-weight: 700;
+}
+#lasso .scope-note { margin: 10px 0 0; font-size: 0.875rem; color: var(--text-muted); }
+
+/* Done step: a numbered timeline for repeaters, then a "say hello" box. */
+#lasso .done-timeline { list-style: none; counter-reset: done; margin: 12px 0 0; padding: 0; display: grid; gap: 14px; }
+#lasso .done-timeline li {
+  counter-increment: done; display: grid; grid-template-columns: 32px 1fr; column-gap: 14px; align-items: start;
+}
+#lasso .done-timeline li::before {
+  content: counter(done); grid-row: span 2; display: grid; place-items: center;
+  width: 32px; height: 32px; border-radius: 50%;
+  border: 1px solid var(--border); background: var(--bg);
+  font-weight: 700; font-size: 0.875rem; color: var(--accent);
+}
+#lasso .done-timeline li strong { color: var(--text); padding-top: 4px; }
+#lasso .done-timeline li span { color: var(--text-muted); }
+#lasso .done-hello {
+  margin-top: 24px; padding: 16px 20px; border: 1px solid var(--border); border-radius: var(--radius);
+  background: linear-gradient(125deg, var(--bg) 45%, var(--bg-2) 140%);
+}
+#lasso .done-hello h3 { margin-top: 0; }
+#lasso .done-hello p { margin: 8px 0 0; }
+#lasso #done-repeater-note h3, #lasso #done-notes-wrap h3, #lasso #done-rooms-wrap h3 { margin-top: 24px; }
