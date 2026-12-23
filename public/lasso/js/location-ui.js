@@ -138,7 +138,7 @@ export function createLocationPicker(root, mapConfig, { onChange = () => {} } = 
       // Plain scrolling keeps moving the page. A trackpad pinch (and
       // Ctrl + scroll wheel) arrives as a wheel event with ctrlKey set:
       // that one zooms the map. Touch pinch is Leaflet's own touchZoom.
-      map = L.map(mapEl, { scrollWheelZoom: false, zoomSnap: 0.25 }).setView(mapConfig.center, mapConfig.zoom);
+      map = L.map(mapEl, { scrollWheelZoom: false, zoomSnap: 0 }) // 0: pinch steps are tiny and would round away.setView(mapConfig.center, mapConfig.zoom);
       mapEl.addEventListener('wheel', (e) => {
         if (!e.ctrlKey) return;
         e.preventDefault(); // otherwise the browser zooms the whole page
