@@ -1582,6 +1582,16 @@ document.querySelectorAll('input[name="locmode"]').forEach((r) => r.addEventList
   $('#location-error').hidden = true;
   renderLocationField();
   refreshCommands();
+  // The map opens below the four options, often under the fold: bring it
+  // up and glow it once so it's clear where to click.
+  if (r.value === 'map' && r.checked) {
+    const field = $('#location-field');
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    requestAnimationFrame(() => field.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' }));
+    field.classList.remove('is-arriving');
+    void field.offsetWidth; // restart the animation if it's picked again
+    field.classList.add('is-arriving');
+  }
 }));
 $('#regions-enabled').addEventListener('change', refreshCommands);
 $('#admin-password')?.addEventListener('input', refreshCommands);

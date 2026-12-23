@@ -369,3 +369,12 @@
   color: #1b1004;
   border: 1px solid var(--orange-bright);
 }
+
+/* Arriving at the map after picking "Pin a fixed spot": one orange glow. */
+#lasso #location-field { scroll-margin-top: 96px; }
+#lasso #location-field.is-arriving .location-map { animation: lasso-map-arrive 1.6s ease-out 1; }
+@keyframes lasso-map-arrive {
+  0%, 30% { box-shadow: 0 0 0 2px var(--orange-bright), 0 0 18px 4px color-mix(in srgb, var(--orange-bright) 40%, transparent); }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+@media (prefers-reduced-motion: reduce) { #lasso #location-field.is-arriving .location-map { animation: none; } }

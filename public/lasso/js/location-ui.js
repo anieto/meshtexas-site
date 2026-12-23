@@ -135,7 +135,17 @@ export function createLocationPicker(root, mapConfig, { onChange = () => {} } = 
     try {
       const L = await loadLeaflet();
       mapEl.hidden = false;
-      map = L.map(mapEl, { scrollWheelZoom: false }).setView(mapConfig.center, mapConfig.zoom);
+      // Plain scrolling keeps moving the page. A trackpad pinch (and
+      // Ctrl + scroll wheel) arrives as a wheel event with ctrlKey set:
+      // that one zooms the map. Touch pinch is Leaflet's own touchZoom.
+      map = L.map(mapEl, { scrollWheelZoom: false, zoomSnap: 0.25 }).setView(mapConfig.center, mapConfig.zoom);
+      mapEl.addEventListener('wheel', (e) => {
+        if (!e.ctrlKey) return;
+        e.preventDefault(); // otherwise the browser zooms the whole page
+        const step = Math.max(-1, Math.min(1, -e.deltaY * 0.02));
+        const zoom = Math.max(map.getMinZoom(), Math.min(map.getMaxZoom(), map.getZoom() + step));
+        map.setZoomAround(map.mouseEventToContainerPoint(e), zoom, { animate: false });
+      }, { passive: false });
       L.tileLayer(mapConfig.tiles, { maxZoom: 19, attribution: mapConfig.attribution }).addTo(map);
       map.on('click', (e) => set({ lat: e.latlng.lat, lon: e.latlng.lng }, { pan: false }));
       placeMarker(true);
