@@ -977,7 +977,7 @@ input[type="search"],
 }
 .guide-layout {
   display: grid;
-  grid-template-columns: 230px 1fr;
+  grid-template-columns: 230px minmax(0, 1fr);
   gap: 60px;
 }
 .guide-nav {
@@ -1199,7 +1199,7 @@ input[type="search"],
     margin-left: 0;
   }
   .guide-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr); /* lets wide tables scroll instead of widening the page */
     gap: 32px;
   }
   .guide-nav {
