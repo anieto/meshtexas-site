@@ -129,14 +129,27 @@ function validateRegions(raw) {
   });
 }
 
-/** Optional `directory`: where the channel and room feed lives. A relative path or an http(s) URL. */
+/**
+ * Optional `directory`: where the channel and room feed lives (`url`), plus
+ * optional `browseUrl` and `suggestUrl` pages the picker links to. Each is a
+ * relative path or an http(s) URL.
+ */
 function validateDirectoryConfig(directory) {
   if (directory == null) return null;
+  const ok = (v) => typeof v === 'string' && /^(https?:\/\/|\/)/.test(v);
   const url = directory?.url;
-  if (typeof url !== 'string' || !/^(https?:\/\/|\/)/.test(url)) {
+  if (!ok(url)) {
     throw new ConfigError(`config.json: directory.url must be a path starting with / or an http(s) URL, got ${JSON.stringify(url)}`);
   }
-  return { url };
+  const out = { url };
+  for (const key of ['browseUrl', 'suggestUrl']) {
+    if (directory[key] == null) continue;
+    if (!ok(directory[key])) {
+      throw new ConfigError(`config.json: directory.${key} must be a path starting with / or an http(s) URL, got ${JSON.stringify(directory[key])}`);
+    }
+    out[key] = directory[key];
+  }
+  return out;
 }
 
 /** Optional county scope picker: `regionScopes: { url }` naming the data file. */

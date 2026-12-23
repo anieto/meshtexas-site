@@ -28,7 +28,7 @@ function savedRegion() {
   try { return localStorage.getItem(REGION_KEY) ?? ''; } catch { return ''; }
 }
 
-export function createDirectoryPicker(root, { url }, { onChange = () => {} } = {}) {
+export function createDirectoryPicker(root, { url, browseUrl, suggestUrl }, { onChange = () => {} } = {}) {
   let directory = null;
   let region = savedRegion();
   let picked = new Set();
@@ -52,6 +52,16 @@ export function createDirectoryPicker(root, { url }, { onChange = () => {} } = {
         el('strong', {}, entry.name),
         what ? el('small', { class: 'dir-kind' }, ' ', what) : null,
         entry.description ? el('small', { class: 'dir-desc' }, entry.description) : null));
+  }
+
+  // "See the full list · Suggest one", opening in a new tab so the radio stays connected.
+  function moreLinks() {
+    const link = (href, text) => el('a', { href, target: '_blank', rel: 'noopener' }, text);
+    const parts = [];
+    if (browseUrl) parts.push(link(browseUrl, 'See the full list of channels and rooms'));
+    if (browseUrl && suggestUrl) parts.push(' \u00b7 ');
+    if (suggestUrl) parts.push(link(suggestUrl, 'Suggest one'));
+    return el('p', { class: 'hint dir-more' }, ...parts);
   }
 
   function group(r, title = r.name) {
@@ -120,6 +130,7 @@ export function createDirectoryPicker(root, { url }, { onChange = () => {} } = {
       el('p', { class: 'hint' },
         'Channels only go into empty slots, so anything already on your radio stays. '
         + 'Rooms are saved as contacts; log in from the app afterwards.'),
+      browseUrl || suggestUrl ? moreLinks() : null,
     ].filter(Boolean));
     updateCounts();
   }

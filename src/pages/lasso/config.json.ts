@@ -26,7 +26,7 @@ export function GET() {
     },
     // Region scopes come from the county picker (regionScopes), not a fixed list.
     regions: [],
-    directory: { url: "/api/directory" },
+    directory: { url: "/api/directory", browseUrl: "/channels/", suggestUrl: "/channels/suggest/" },
     regionScopes: { url: "/lasso/region-scopes/texas.json" },
     otherRegions: [],
   };
