@@ -778,6 +778,8 @@ async function connectBle() {
 
 function adopt(transport, found) {
   Object.assign(state, {
+    configured: false, // a new connection starts a new run
+    rebooting: false,
     transport,
     kind: found.kind,
     client: found.client,
@@ -870,7 +872,7 @@ async function doReset() {
 }
 
 function handleDisconnect() {
-  if (state.step === STEP.done) return; // finished; the radio rebooting is expected
+  if (state.step === STEP.done || state.configured) return; // finished; our own hang-up or reboot
   if (state.resetting) return;          // a factory reset drops the link on purpose
   if (state.rebooting) return;          // the configure run's own final reboot
   const during = state.step === STEP.configure && state.runningStep;
@@ -1173,6 +1175,9 @@ function finish(results, inputs) {
   state.configured = true;
   goto(STEP.done);
   // Release the port so the MeshCore app can connect to the radio next.
+  // goto() renders on the next hashchange, so the step is not "done" yet
+  // when Bluetooth reports this hang-up; silence the handler first.
+  if (state.transport) state.transport.onDisconnect = () => {};
   state.transport?.close().catch(() => {});
 }
 
