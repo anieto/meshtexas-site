@@ -115,6 +115,12 @@ function render(step) {
   if (dfu) dfu.hidden = state.path !== 'existing';
   const installLi = $('.rail li[data-step="3"]');
   if (installLi) installLi.textContent = state.wipe ? 'Wipe and install' : 'Install';
+  // The clean-wipe path explains why it asks for a board; the normal intro's
+  // "skip straight to connecting" would quietly leave the wipe path.
+  const intro = $('#radio-intro');
+  const wipeIntro = $('#radio-intro-wipe');
+  if (intro) intro.hidden = state.wipe;
+  if (wipeIntro) wipeIntro.hidden = !state.wipe;
   $$('.rail li').forEach((el) => {
     const n = Number(el.dataset.step);
     el.hidden = !onPath.includes(n);

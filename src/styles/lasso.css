@@ -424,3 +424,8 @@
 #lasso details.card > summary .summary-text { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
 #lasso details.settings-preview > summary::before { margin: 0 2px 0 0; }
 #lasso #done-repeater-note > p { margin-top: 14px; }
+#lasso .wipe-intro {
+  padding: 12px 16px; border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--orange-bright) 45%, var(--border));
+  background: color-mix(in srgb, var(--orange-bright) 8%, var(--bg));
+}
