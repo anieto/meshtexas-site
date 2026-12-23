@@ -88,6 +88,8 @@ export function createLocationPicker(root, mapConfig, { onChange = () => {} } = 
   /** The one way the point changes, from the map, the box or the button. */
   function set(next, { pan = true, fromInput = false } = {}) {
     point = next;
+    // The map glows until there's a pin, then stops.
+    root.classList.toggle('is-awaiting-pin', !point);
     if (!fromInput) input.value = point ? formatLatLon(value(), decimals()) : '';
     placeMarker(pan);
     showMessages();
@@ -138,7 +140,8 @@ export function createLocationPicker(root, mapConfig, { onChange = () => {} } = 
       // Plain scrolling keeps moving the page. A trackpad pinch (and
       // Ctrl + scroll wheel) arrives as a wheel event with ctrlKey set:
       // that one zooms the map. Touch pinch is Leaflet's own touchZoom.
-      map = L.map(mapEl, { scrollWheelZoom: false, zoomSnap: 0 }) // 0: pinch steps are tiny and would round away.setView(mapConfig.center, mapConfig.zoom);
+      // zoomSnap 0: pinch steps are tiny and would otherwise round away.
+      map = L.map(mapEl, { scrollWheelZoom: false, zoomSnap: 0 }).setView(mapConfig.center, mapConfig.zoom);
       mapEl.addEventListener('wheel', (e) => {
         if (!e.ctrlKey) return;
         e.preventDefault(); // otherwise the browser zooms the whole page
@@ -159,6 +162,7 @@ export function createLocationPicker(root, mapConfig, { onChange = () => {} } = 
   return {
     show(on) {
       root.hidden = !on;
+      root.classList.toggle('is-awaiting-pin', on && !point);
       if (on) drawMap();
     },
     value,
