@@ -39,6 +39,16 @@ export const regions = [
         multiTech: true,
         links: [{ label: "Discord", href: "https://discord.gg/QmxBtkmct7" }],
       },
+      {
+        name: "The Woodlands Mesh Projects",
+        desc: "Building a LoRa mesh backbone for The Woodlands area, reachable with inexpensive Bluetooth-connected devices.",
+        area: "The Woodlands, Conroe and Montgomery County",
+        links: [
+          { label: "Website", href: "https://thewoodlandsmesh.net/" },
+          { label: "Join", href: "https://thewoodlandsmesh.net/join/#get-involved" },
+          { label: "Discord", href: "https://discord.gg/hPK5tA6m2s" },
+        ],
+      },
     ],
   },
   {
