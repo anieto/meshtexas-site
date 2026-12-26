@@ -113,6 +113,7 @@ import { site } from "../../data/site";
       <label class="role-option"><input type="radio" name="role" value="companionBle"> <span><strong>Companion, Bluetooth</strong> <small>Chat from the phone app. Cannot use USB, so this tool configures it over Bluetooth.</small></span></label>
       <label class="role-option"><input type="radio" name="role" value="roomServer"> <span><strong>Room server</strong> <small>Hosts a shared room. Set up over USB.</small></span></label>
     </fieldset>
+    <p class="hint ble-handoff" id="role-ble-handoff" hidden><span class="ble-handoff-why"></span> Bluetooth companion firmware can only be set up over Bluetooth, so flash it from here, then open <strong>lasso.meshtexas.org</strong> in Chrome on an Android phone, choose <em>Yes, just set it up</em> and connect over Bluetooth. On an iPhone, pair it in the MeshCore app and set it up there instead.</p>
 
     <fieldset class="field roles" id="install-set">
       <legend>Install type</legend>
@@ -245,6 +246,7 @@ import { site } from "../../data/site";
       <p><strong>Flashed.</strong> The radio is restarting into MeshCore.</p>
       <p id="flash-next-usb" hidden>Give it a few seconds, then continue and connect over USB to apply the settings.</p>
       <p id="flash-next-ble" hidden>Bluetooth companion firmware does not talk over USB. Continue, then use <em>Connect over Bluetooth</em> and pair with the radio.</p>
+      <p class="ble-handoff" id="flash-next-ble-handoff" hidden><span class="ble-handoff-why"></span> Bluetooth companion firmware can only be set up over Bluetooth, so flash it from here, then open <strong>lasso.meshtexas.org</strong> in Chrome on an Android phone, choose <em>Yes, just set it up</em> and connect over Bluetooth. On an iPhone, pair it in the MeshCore app and set it up there instead.</p>
       <p class="actions">
         <button id="btn-flash-continue" class="btn primary big" type="button">Continue to connect</button>
       </p>
@@ -273,6 +275,8 @@ import { site } from "../../data/site";
       <button id="btn-serial" class="btn primary connect-button" type="button">Connect over USB <small>Repeaters, room servers, Companion USB</small></button>
       <button id="btn-ble" class="btn connect-button" type="button">Connect over Bluetooth <small>Companion Bluetooth firmware</small></button>
     </p>
+    <p class="hint" id="ble-pin-hint" hidden><strong>Pairing PIN:</strong> radios with a screen show a new 6-digit PIN on the screen each time they start up. Press the radio's button to wake the screen if it has gone dark. Radios without a screen use 123456.</p>
+    <p class="notice ble-handoff" id="connect-ble-handoff" hidden><span class="ble-handoff-why"></span> Bluetooth companion firmware can only be set up over Bluetooth, so flash it from here, then open <strong>lasso.meshtexas.org</strong> in Chrome on an Android phone, choose <em>Yes, just set it up</em> and connect over Bluetooth. On an iPhone, pair it in the MeshCore app and set it up there instead.</p>
 
     <p class="notice" id="connect-after-reset" role="status" hidden><strong>Wiped.</strong> The radio is restarting. Give it about 10 seconds, then connect it again to apply the settings.</p>
 

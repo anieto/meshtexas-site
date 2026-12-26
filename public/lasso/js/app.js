@@ -385,6 +385,7 @@ function onRadioChoiceChanged() {
     if (!available && input.checked) input.checked = false;
   }
   state.roleKey = selectedRole();
+  updateBleNotes();
 
   const isEsp = state.board?.type === 'esp32';
   // The clean-wipe path always erases, so there is no install choice to make.
@@ -847,7 +848,8 @@ async function flash() {
     bar.value = 100;
     const ble = state.roleKey === 'companionBle';
     $('#flash-next-usb').hidden = ble;
-    $('#flash-next-ble').hidden = !ble;
+    $('#flash-next-ble').hidden = !ble || noBleHere();
+    $('#flash-next-ble-handoff').hidden = !ble || !noBleHere();
     $('#flash-done').hidden = false;
     markNext('#btn-flash-continue');
   } catch (err) {
@@ -1157,6 +1159,7 @@ function handleDisconnect() {
  * Lead with the one that can work.
  */
 function preferConnection() {
+  updateBleNotes();
   const cap = state.cap;
   const note = $('#connect-preferred');
   if (cap && !(cap.canSerial && cap.canBle)) { if (note) note.hidden = true; return; }
@@ -1305,6 +1308,35 @@ function refreshCommands() {
  * Hides what this browser cannot do and says why in its place, so nobody
  * clicks a control that was never going to work.
  */
+/**
+ * True when Bluetooth can't work from here: the browser has no Web Bluetooth,
+ * or it reports no usable adapter (none fitted, or switched off).
+ */
+function noBleHere() {
+  return !!state.cap && (!state.cap.canBle || state.bleAdapter === false);
+}
+
+/**
+ * A Bluetooth companion can be flashed over USB but only configured over
+ * Bluetooth. When this computer can't do Bluetooth, say how to finish from a
+ * phone instead of leaving a USB button that can't work. Also explain the
+ * pairing PIN wherever the Bluetooth button is offered.
+ */
+function updateBleNotes() {
+  const cap = state.cap;
+  if (!cap) return;
+  const stuck = state.roleKey === 'companionBle' && noBleHere();
+  const why = !cap.canBle ? "This browser can't connect over Bluetooth." : "This computer's Bluetooth is off or missing.";
+  document.querySelectorAll('.ble-handoff-why').forEach((el) => { el.textContent = why; });
+  $('#role-ble-handoff').hidden = !stuck;
+  $('#connect-ble-handoff').hidden = !stuck;
+  // The USB button is a dead end for Bluetooth firmware; with no Bluetooth
+  // either, the note above is the only useful thing on the step.
+  $('#btn-serial').hidden = !cap.canSerial || stuck;
+  const usbRole = ['companionUsb', 'repeater', 'roomServer'].includes(state.roleKey);
+  $('#ble-pin-hint').hidden = !cap.canBle || stuck || usbRole;
+}
+
 function applyCapability(cap) {
   // Every lookup is guarded. This runs against whatever HTML the browser has
   // cached, which is not always the HTML this file shipped with, and a missing
@@ -1677,6 +1709,10 @@ onRoute();   // honour a deep link, or fall back to the first step
 try {
   state.cap = await detect();
   applyCapability(state.cap);
+  try {
+    if (state.cap.canBle && navigator.bluetooth?.getAvailability) state.bleAdapter = await navigator.bluetooth.getAvailability();
+  } catch { /* unknown counts as available */ }
+  updateBleNotes();
 } catch (err) {
   // Worst case the browser warning stays as the markup left it, which errs
   // towards telling someone their browser cannot do this. The wizard itself
