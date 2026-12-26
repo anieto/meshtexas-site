@@ -275,7 +275,7 @@ import { site } from "../../data/site";
       <button id="btn-serial" class="btn primary connect-button" type="button">Connect over USB <small>Repeaters, room servers, Companion USB</small></button>
       <button id="btn-ble" class="btn connect-button" type="button">Connect over Bluetooth <small>Companion Bluetooth firmware</small></button>
     </p>
-    <p class="hint" id="ble-pin-hint" hidden><strong>Pairing PIN:</strong> radios with a screen show a new 6-digit PIN on the screen each time they start up. Press the radio's button to wake the screen if it has gone dark. Radios without a screen use 123456.</p>
+    <p class="hint" id="ble-pin-hint" hidden><strong>Pairing PIN:</strong> radios with a screen show it as <em>Pin:</em> on the first home screen. Press the radio's button to wake the screen or step back to that page. It only shows while nothing is connected, so close the MeshCore app on your phone first, or it reads <em>&lt; Connected &gt;</em> instead. The PIN changes each time the radio starts. Radios without a screen use 123456.</p>
     <p class="notice ble-handoff" id="connect-ble-handoff" hidden><span class="ble-handoff-why"></span> Bluetooth companion firmware can only be set up over Bluetooth, so flash it from here, then open <strong>lasso.meshtexas.org</strong> in Chrome on an Android phone, choose <em>Yes, just set it up</em> and connect over Bluetooth. On an iPhone, pair it in the MeshCore app and set it up there instead.</p>
 
     <p class="notice" id="connect-after-reset" role="status" hidden><strong>Wiped.</strong> The radio is restarting. Give it about 10 seconds, then connect it again to apply the settings.</p>
