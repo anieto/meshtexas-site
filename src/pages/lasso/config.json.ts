@@ -1,4 +1,5 @@
 import { recommendedSettings as rs, pathHashMode } from "../../data/recommended-settings.mjs";
+import { observerRegions } from "../../data/observer-regions.mjs";
 
 // Lasso's config.json (format: public/lasso/js/profile.js), built from the
 // same data as /settings so the two can never disagree. Lasso validates it
@@ -37,6 +38,13 @@ export function GET() {
     },
     regionScopes: { url: "/lasso/region-scopes/texas.json" },
     otherRegions: [],
+    // Radios running agessaman's MQTT Observer firmware get a Wi-Fi, region
+    // code and broker step; the preset is built into that firmware.
+    observer: {
+      preset: "meshtexas",
+      guide: "https://meshtexas.org/connect/",
+      regions: observerRegions.map(({ code, name }) => ({ code, name })),
+    },
   };
   return new Response(JSON.stringify(config, null, 2), {
     headers: { "Content-Type": "application/json; charset=utf-8" },

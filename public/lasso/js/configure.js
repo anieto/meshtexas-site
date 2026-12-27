@@ -337,7 +337,67 @@ function locationSteps(client, mode, location) {
   }];
 }
 
-export function planRepeater(client, { name, device, profile, regions = false, adminPassword = '', locationMode = 'keep', location = null, onReboot = () => {} }) {
+/**
+ * Choosing the broker slot. A slot that already has the preset is reused;
+ * otherwise "free" takes the first empty one and keeps whatever else is set
+ * up, and a number replaces that slot. Pure, for the tests.
+ *   presets: what get mqtt1..6.preset said, in order
+ */
+export function chooseBrokerSlot(presets, preset, mode = 'free') {
+  const existing = presets.indexOf(preset);
+  if (existing >= 0) return { slot: existing + 1, reuse: true };
+  if (mode !== 'free') {
+    const n = Number(mode);
+    if (!Number.isInteger(n) || n < 1 || n > presets.length) throw new Error(`no broker slot ${mode}`);
+    return { slot: n, reuse: false, replaces: presets[n - 1] && presets[n - 1] !== 'none' ? presets[n - 1] : '' };
+  }
+  const free = presets.findIndex((p) => !p || p === 'none');
+  if (free < 0) throw new Error('all broker slots are in use; free one (set mqttN.preset none) or pick a slot to replace');
+  return { slot: free + 1, reuse: false, replaces: '' };
+}
+
+/**
+ * Wi-Fi, region code and broker for the MQTT Observer firmware. The Wi-Fi
+ * password goes to the radio and nowhere else: results say it was set, not
+ * what it is. Wi-Fi is skipped when no network was typed, so a re-run on a
+ * working observer keeps its connection.
+ */
+export function observerSteps(client, { ssid = '', password = '', iata, preset, slotMode = 'free', networkName = 'network' }) {
+  const steps = [];
+  if (ssid) {
+    steps.push({
+      label: 'Set Wi-Fi',
+      run: async () => {
+        await client.setWifiSsid(ssid);
+        if (password) await client.setWifiPassword(password);
+        return password ? `${ssid}, password saved` : `${ssid}, no password (open network)`;
+      },
+    });
+  }
+  steps.push({
+    label: 'Set observer region code',
+    run: async () => { await client.setMqttIata(iata); return iata.toUpperCase(); },
+  });
+  steps.push({
+    label: `Connect to the ${networkName} broker`,
+    optional: true,
+    run: async () => {
+      const presets = [];
+      for (let n = 1; n <= 6; n++) presets.push(await client.getMqttSlotPreset(n));
+      const pick = chooseBrokerSlot(presets, preset, slotMode);
+      if (pick.reuse) return `already set up in slot ${pick.slot}`;
+      const reply = await client.setMqttSlotPreset(pick.slot, preset);
+      const warning = /won't connect|inactive on this hardware/i.test(reply) ? reply.replace(/^.*?\(/, '(') : '';
+      if (warning) {
+        throw new Error(`saved in slot ${pick.slot}, but this board can't run that many brokers at once ${warning}. Run setup again and choose to replace slot 2.`);
+      }
+      return `slot ${pick.slot}${pick.replaces ? `, replacing ${pick.replaces}` : ''}`;
+    },
+  });
+  return steps;
+}
+
+export function planRepeater(client, { name, device, profile, regions = false, adminPassword = '', locationMode = 'keep', location = null, observer = null, onReboot = () => {} }) {
   return [
     ...commonSteps(client, { name, device, profile }),
     // Only when one was typed. Never echoed: the result says it changed, not what to.
@@ -358,6 +418,7 @@ export function planRepeater(client, { name, device, profile, regions = false, a
       legacy: needsAllowFlood(device?.firmwareVersion),
     }),
     ...locationSteps(client, locationMode, location),
+    ...(observer ? observerSteps(client, observer) : []),
     clockStep(client),
     {
       label: 'Reboot to apply',

@@ -202,6 +202,67 @@ export class RepeaterClient {
     throw new Error('Admin password: the radio did not confirm the change');
   }
 
+  // --- agessaman MQTT Observer firmware -----------------------------------
+
+  /**
+   * The shared MQTT region code ("> AUS", "> not set"), or null when the
+   * firmware has no such setting, which is how stock MeshCore answers. Used
+   * to tell an observer from a plain repeater.
+   */
+  async getObserverIata({ timeout = 1500 } = {}) {
+    let reply;
+    try {
+      reply = await this.send('get mqtt.iata', { timeout });
+    } catch {
+      return null;
+    }
+    const m = reply.match(/^>\s*(.*)$/);
+    return m ? m[1].trim() : null;
+  }
+
+  /** The preset in one of the six broker slots ("> meshtexas"), '' when empty. */
+  async getMqttSlotPreset(slot) {
+    const reply = await this.send(`get mqtt${slot}.preset`);
+    const m = reply.match(/^>\s*(.*)$/);
+    if (!m) throw new Error(`Read broker slot ${slot}: ${reply}`);
+    return m[1].trim();
+  }
+
+  /** The firmware takes the rest of the line, spaces included (31 bytes max). */
+  setWifiSsid(ssid) {
+    if (!ssid || /[\r\n]/.test(ssid) || new TextEncoder().encode(ssid).length > 31) {
+      return Promise.reject(new Error('Wi-Fi network: 1 to 31 characters, on one line'));
+    }
+    return this.command(`set wifi.ssid ${ssid}`, 'Set Wi-Fi network');
+  }
+
+  /**
+   * The reply never contains the password, but the error text must not
+   * either, so a failure names the setting and the radio's answer only.
+   */
+  async setWifiPassword(password) {
+    if (!password || /[\r\n]/.test(password) || new TextEncoder().encode(password).length > 63) {
+      throw new Error('Wi-Fi password: up to 63 characters, on one line');
+    }
+    const reply = await this.send(`set wifi.pwd ${password}`);
+    if (!SUCCESS.test(reply)) throw new Error(`Set Wi-Fi password: ${reply.split(password).join('…')}`);
+    return reply;
+  }
+
+  /** Exactly three letters or digits; the firmware upper-cases it. */
+  setMqttIata(code) {
+    if (!/^[A-Za-z0-9]{3}$/.test(code)) return Promise.reject(new Error('Region code: three letters or digits'));
+    return this.command(`set mqtt.iata ${code.toUpperCase()}`, 'Set region code');
+  }
+
+  /**
+   * Puts a preset in a slot. The OK reply can carry a warning, such as
+   * "(won't connect: 2-slot limit on this hardware)", so it is returned.
+   */
+  setMqttSlotPreset(slot, preset) {
+    return this.command(`set mqtt${slot}.preset ${preset}`, `Set broker slot ${slot}`);
+  }
+
   /** Lets one region flood; only needed on firmware 1.14.x and older. */
   allowRegionFlood(name) {
     return this.command(`region allowf ${name}`, `Allow flood on ${name}`);

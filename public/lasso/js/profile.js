@@ -242,7 +242,34 @@ export function validateConfig(raw) {
     directory: validateDirectoryConfig(raw.directory),
     regionScopes: validateRegionScopesConfig(raw.regionScopes),
     map: validateMapConfig(raw.map),
+    observer: validateObserverConfig(raw.observer),
   };
+}
+
+/**
+ * Optional `observer` block, for radios running agessaman's MQTT Observer
+ * firmware: which broker preset is this network's, the region codes it
+ * reports under, and a page that explains observers.
+ *   { preset: "meshtexas", regions: [{ code: "AUS", name: "Austin" }], guide }
+ */
+function validateObserverConfig(observer) {
+  if (observer === undefined || observer === null) return null;
+  if (typeof observer !== 'object' || Array.isArray(observer)) throw new ConfigError('config.json: observer must be an object');
+  const preset = String(observer.preset ?? '');
+  if (!/^[a-z0-9][a-z0-9.-]{0,22}$/.test(preset)) {
+    throw new ConfigError(`config.json: observer.preset must be a firmware preset name like "meshtexas", got ${JSON.stringify(observer.preset)}`);
+  }
+  const regions = observer.regions ?? [];
+  if (!Array.isArray(regions) || !regions.length) throw new ConfigError('config.json: observer.regions must be a non-empty array');
+  const seen = new Set();
+  const list = regions.map((r, i) => {
+    const code = String(r?.code ?? '');
+    if (!/^[A-Z0-9]{3}$/.test(code)) throw new ConfigError(`config.json: observer.regions[${i}].code must be 3 capital letters or digits, got ${JSON.stringify(r?.code)}`);
+    if (seen.has(code)) throw new ConfigError(`config.json: observer.regions repeats ${code}`);
+    seen.add(code);
+    return { code, name: nonEmptyString(r.name, `observer.regions[${i}].name`) };
+  });
+  return { preset, regions: list, guide: optionalUrl(observer.guide, 'observer.guide') };
 }
 
 /** Fetches and validates config.json. */

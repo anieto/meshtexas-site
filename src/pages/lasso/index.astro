@@ -321,6 +321,35 @@ import { site } from "../../data/site";
       <span id="password-error" class="error-text" role="alert" hidden></span>
     </p>
 
+    <fieldset class="field observer" id="observer-field" hidden>
+      <legend>Observer reporting</legend>
+      <p class="hint">This radio runs the MQTT Observer firmware, so it can report what it hears to <span data-config="network.name" data-config-text>MeshTexas</span>'s maps over Wi-Fi. Lasso sets the Wi-Fi network, your region code and the broker connection. <a id="observer-guide" href="#" target="_blank" rel="noopener" hidden>How observers work</a></p>
+      <p class="field check"><label for="observer-enabled"><input id="observer-enabled" type="checkbox" checked> Set up observer reporting</label></p>
+      <div id="observer-inputs">
+        <p class="field">
+          <label for="observer-ssid">Wi-Fi network</label>
+          <input id="observer-ssid" type="text" maxlength="31" autocomplete="off" spellcheck="false">
+          <span class="hint">These radios use 2.4 GHz Wi-Fi only. Leave it blank to keep the Wi-Fi the radio already has.</span>
+        </p>
+        <p class="field">
+          <label for="observer-password">Wi-Fi password</label>
+          <input id="observer-password" type="password" maxlength="63" autocomplete="new-password" spellcheck="false">
+          <span class="hint">Goes straight to the radio; this page doesn't keep it. Leave it blank for an open network.</span>
+        </p>
+        <p class="field">
+          <label for="observer-region">Region code</label>
+          <select id="observer-region"><option value="">Pick your region</option></select>
+          <span class="hint">The area this observer reports under on the maps.</span>
+        </p>
+        <fieldset class="field roles" id="observer-slot-set">
+          <legend>Broker slot</legend>
+          <label class="role-option"><input type="radio" name="observer-slot" value="free" checked> <span><strong>First free slot</strong> <small>Keeps any other maps it already reports to. Out of the box that's LetsMesh US and EU, in slots 1 and 2.</small></span></label>
+          <label class="role-option"><input type="radio" name="observer-slot" value="2"> <span><strong>Slot 2, replacing what's there</strong> <small>For boards that can only hold two broker connections at once, such as the Heltec V3. Out of the box this replaces LetsMesh EU.</small></span></label>
+        </fieldset>
+        <span id="observer-error" class="error-text" role="alert" hidden></span>
+      </div>
+    </fieldset>
+
     <p class="field check" id="gps-field">
       <label for="gps-enabled"><input id="gps-enabled" type="checkbox"> Share this radio's GPS position</label>
       <span class="hint">Only for radios with a built-in GPS receiver. Turns the receiver on and puts its live position in each advert, so the radio shows up on mesh maps. Leave it off if you'd rather not publish where you are. Radios without GPS just skip this.</span>
@@ -431,6 +460,7 @@ import { site } from "../../data/site";
         <li><strong>Within a minute</strong><span>It should show up as a contact on your companion. If not, log in to it from the app and send a flood advert.</span></li>
         <li><strong>On its next flood advert</strong><span>The rest of the mesh hears it.</span></li>
       </ol>
+      <p id="done-observer-note" hidden><strong>Observer:</strong> give it a minute after the restart to join Wi-Fi and the broker, then look for it on the network's observer list. From a serial console, <code>get mqtt.status</code> shows each broker slot.</p>
       <p class="muted">To change other settings later, run Lasso again or use MeshCore's <a href="https://config.meshcore.io/" target="_blank" rel="noopener">USB setup console</a> (config.meshcore.io).</p>
     </div>
 

@@ -8,7 +8,7 @@
 import { routeApi, summarizeReleases, upstreamAssetUrl, bootloaderAssetUrl, FIRMWARE_REPO } from "./upstream/releases.js";
 import { FLASHER_CONFIG_URL, reduceFlasherConfig } from "./upstream/boards.js";
 import {
-  SOURCES, sourceById, sourceListKey, sourceReleasesApi, summarizeSourceReleases,
+  enabledSources, sourceById, sourceListKey, sourceReleasesApi, summarizeSourceReleases,
   sourceAssetUrl, isValidSourceTag, isValidSourceAsset,
 } from "./upstream/sources.js";
 
@@ -42,7 +42,7 @@ export const LISTS = {
   releases: { upstream: RELEASES_API, load: loadReleases },
   // One release list per other firmware project (upstream/sources.js),
   // stored as "releases:<id>" and refreshed with the rest.
-  ...Object.fromEntries(SOURCES.map((s) => [
+  ...Object.fromEntries(enabledSources().map((s) => [
     sourceListKey(s),
     { upstream: sourceReleasesApi(s), load: () => loadSourceReleases(s) },
   ])),

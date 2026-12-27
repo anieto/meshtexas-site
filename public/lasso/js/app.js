@@ -9,6 +9,7 @@
  */
 
 import { loadProfile } from './profile.js';
+import { REGION_KEY } from './paths.js';
 import { MeshPort } from './port.js';
 import { BleTransport } from './ble.js';
 import { CompanionClient } from './companion.js';
@@ -495,13 +496,13 @@ function renderVersions() {
   const list = currentReleases();
   for (const r of list) {
     const opt = document.createElement('option');
-    opt.value = r.tag;
+    opt.value = r.id ?? r.tag;
     const name = source ? releaseTitle(r) : r.version;
     opt.textContent = `${name}${r === list[0] ? ' (latest)' : ''} · ${(r.publishedAt ?? '').slice(0, 10)}`;
     select.append(opt);
   }
   select.disabled = list.length === 0;
-  state.release = list.find((r) => r.tag === select.value) ?? list[0] ?? null;
+  state.release = list.find((r) => (r.id ?? r.tag) === select.value) ?? list[0] ?? null;
 
   let hint;
   if (!state.roleKey) hint = 'Pick a role to see versions.';
@@ -592,7 +593,7 @@ function renderReviewTable() {
     ['File', (() => { const f = document.createDocumentFragment();
       f.append(mono(asset.name), ` · ${formatBytes(asset.size)}`); return f; })()],
     ['Version', (() => { const f = document.createDocumentFragment();
-      f.append(release.publishedAt ? `${release.version}, published ${release.publishedAt.slice(0, 10)} · ` : `${release.version} · `);
+      f.append(release.publishedAt ? `${releaseTitle(release)}, published ${release.publishedAt.slice(0, 10)} · ` : `${releaseTitle(release)} · `);
       f.append(link(release.url, 'release page')); return f; })()],
     ['Install', state.install],
     ['Integrity', integrity],
@@ -1009,10 +1010,14 @@ async function detectOverSerial(port) {
     const name = await repeater.getName();
     const manufacturer = await repeater.getBoard();
     const publicKey = await repeater.getPublicKey(); // to confirm a wipe really happened
+    // agessaman's MQTT Observer firmware answers this; stock MeshCore says "??".
+    const observerIata = await repeater.getObserverIata();
     return {
       kind: 'repeater',
       client: repeater,
       role,
+      observer: observerIata !== null,
+      observerIata: observerIata && observerIata !== 'not set' ? observerIata : '',
       device: { firmwareVersion: (version.match(/v?\d+\.\d+(\.\d+)?/) ?? [''])[0], manufacturer },
       selfInfo: { ...(name ? { name } : {}), ...(publicKey ? { publicKey } : {}) },
     };
@@ -1117,6 +1122,8 @@ function adopt(transport, found) {
     device: found.device ?? {},
     selfInfo: found.selfInfo ?? {},
     role: found.role ?? '',
+    observer: !!found.observer,
+    observerIata: found.observerIata ?? '',
   });
 
   // Right after a wipe, a radio with its old key wasn't really wiped (the
@@ -1151,6 +1158,7 @@ function adopt(transport, found) {
     $('#admin-password').value = '';
     $('#password-error').hidden = true;
   }
+  renderObserverField();
 
   const input = $('#node-name');
   if (!input.value && state.selfInfo.name) input.value = state.selfInfo.name;
@@ -1332,6 +1340,66 @@ function regionCommands(regions) {
   return regionLines(regions, { legacy: needsAllowFlood(state.device?.firmwareVersion) });
 }
 
+/** True when this run should set Wi-Fi, region code and broker. */
+function observerWanted() {
+  return state.kind === 'repeater' && state.observer && !!PROFILE?.observer && !!$('#observer-enabled')?.checked;
+}
+
+/**
+ * The Observer section: only for a repeater or room server that answered
+ * like the MQTT Observer firmware, and only when the config names a broker.
+ * The region defaults to what the radio already reports, else the region
+ * picked elsewhere on the site.
+ */
+function renderObserverField() {
+  const field = $('#observer-field');
+  if (!field) return;
+  const show = state.kind === 'repeater' && state.observer && !!PROFILE?.observer;
+  field.hidden = !show;
+  if (!show) return;
+  const select = $('#observer-region');
+  select.replaceChildren(new Option('Pick your region', ''));
+  for (const r of PROFILE.observer.regions) select.append(new Option(`${r.code} · ${r.name}`, r.code));
+  let preferred = state.observerIata;
+  if (!preferred) { try { preferred = localStorage.getItem(REGION_KEY) ?? ''; } catch { preferred = ''; } }
+  if (PROFILE.observer.regions.some((r) => r.code === preferred)) select.value = preferred;
+  const guide = $('#observer-guide');
+  if (guide && PROFILE.observer.guide) { guide.href = PROFILE.observer.guide; guide.hidden = false; }
+  $('#observer-ssid').value = '';
+  $('#observer-password').value = '';
+  $('#observer-error').hidden = true;
+  $('#observer-enabled').checked = true;
+  $('#observer-inputs').hidden = false;
+}
+
+/** What the page would send, without the password. */
+function observerPreview() {
+  if (!observerWanted()) return [];
+  const ssid = $('#observer-ssid').value;
+  const slot = document.querySelector('input[name="observer-slot"]:checked')?.value ?? 'free';
+  return [
+    ...(ssid ? [`set wifi.ssid ${ssid}`] : []),
+    ...(ssid && $('#observer-password').value ? ['set wifi.pwd <your Wi-Fi password>'] : []),
+    `set mqtt.iata ${$('#observer-region').value || '<your region>'}`,
+    `set mqtt${slot === 'free' ? '<first free slot>' : slot}.preset ${PROFILE.observer.preset}`,
+  ];
+}
+
+/** Inputs for observerSteps(), or { problem } to show instead of applying. */
+function observerInputs() {
+  if (!observerWanted()) return { observer: null };
+  const ssid = $('#observer-ssid').value;
+  const password = $('#observer-password').value;
+  const iata = $('#observer-region').value;
+  const bytes = (t) => new TextEncoder().encode(t).length;
+  if (!iata) return { problem: 'Pick the region this observer reports under.', focus: '#observer-region' };
+  if (ssid && (bytes(ssid) > 31 || /[\r\n]/.test(ssid))) return { problem: 'The Wi-Fi network name can be at most 31 characters.', focus: '#observer-ssid' };
+  if (password && !ssid) return { problem: 'Type the Wi-Fi network name too, or clear the password.', focus: '#observer-ssid' };
+  if (password && bytes(password) > 63) return { problem: 'The Wi-Fi password can be at most 63 characters.', focus: '#observer-password' };
+  const slotMode = document.querySelector('input[name="observer-slot"]:checked')?.value ?? 'free';
+  return { observer: { ssid, password, iata, preset: PROFILE.observer.preset, slotMode, networkName: PROFILE.network.name } };
+}
+
 function renderConfigureCommands(kind, name, gps, regions) {
   const pre = $('#configure-commands');
   const label = name || '<your node name>';
@@ -1346,6 +1414,7 @@ function renderConfigureCommands(kind, name, gps, regions) {
       `set advert.interval ${PROFILE.zeroHopAdvertMinutes}`,
       ...locationPreview(locationMode(), locationPicker?.value()),
       ...regionCommands(regions),
+      ...observerPreview(),
       'set time <this computer\u2019s clock>',
       'reboot',
     ].join('\n');
@@ -1527,7 +1596,17 @@ async function apply() {
     return;
   }
 
-  const inputs = { name, gps: state.kind === 'companion' && $('#gps-enabled').checked, device: state.device };
+  const obs = observerInputs();
+  if (obs.problem) {
+    const err = $('#observer-error');
+    err.textContent = obs.problem;
+    err.hidden = false;
+    $(obs.focus)?.focus();
+    return;
+  }
+  if ($('#observer-error')) $('#observer-error').hidden = true;
+
+  const inputs = { name, gps: state.kind === 'companion' && $('#gps-enabled').checked, device: state.device, observer: !!obs.observer };
   $('#progress-error').hidden = true;
   $('#progress-retry').hidden = true;
   $('#progress-list').hidden = false;
@@ -1540,7 +1619,7 @@ async function apply() {
 
   const steps = state.kind === 'companion'
     ? planCompanion(state.client, { ...inputs, selfInfo: state.selfInfo, profile: PROFILE, channels, rooms })
-    : planRepeater(state.client, { ...inputs, profile: PROFILE, regions: selectedRegions(), adminPassword, locationMode: mode ?? 'keep', location, onReboot: () => { state.rebooting = true; } });
+    : planRepeater(state.client, { ...inputs, profile: PROFILE, regions: selectedRegions(), adminPassword, locationMode: mode ?? 'keep', location, observer: obs.observer, onReboot: () => { state.rebooting = true; } });
 
   try {
     finish(await runPlan(steps, renderProgress), inputs);
@@ -1582,6 +1661,10 @@ function finish(results, inputs) {
 
   const pwInput = $('#admin-password');
   if (pwInput) pwInput.value = '';
+  const wifiPw = $('#observer-password');
+  if (wifiPw) wifiPw.value = '';
+  const obsNote = $('#done-observer-note');
+  if (obsNote) obsNote.hidden = !inputs.observer;
 
   state.configured = true;
   goto(STEP.done);
@@ -1731,7 +1814,7 @@ $('#board-matches')?.addEventListener('click', (e) => {
 $('#board').addEventListener('change', () => renderBoardMatches($('#board-filter').value.trim().toLowerCase()));
 $$('input[name="role"], input[name="install"]').forEach((el) => el.addEventListener('change', onRadioChoiceChanged));
 $('#version').addEventListener('change', () => {
-  state.release = currentReleases().find((r) => r.tag === $('#version').value) ?? null;
+  state.release = currentReleases().find((r) => (r.id ?? r.tag) === $('#version').value) ?? null;
 });
 $('#source-options')?.addEventListener('change', (e) => {
   if (e.target?.name !== 'source') return;
@@ -1807,6 +1890,15 @@ document.querySelectorAll('input[name="locmode"]').forEach((r) => r.addEventList
 }));
 $('#regions-enabled').addEventListener('change', refreshCommands);
 $('#admin-password')?.addEventListener('input', refreshCommands);
+for (const id of ['#observer-ssid', '#observer-password', '#observer-region']) {
+  $(id)?.addEventListener('input', refreshCommands);
+  $(id)?.addEventListener('change', refreshCommands);
+}
+$('#observer-enabled')?.addEventListener('change', () => {
+  $('#observer-inputs').hidden = !$('#observer-enabled').checked;
+  refreshCommands();
+});
+document.querySelectorAll('input[name="observer-slot"]').forEach((r) => r.addEventListener('change', refreshCommands));
 
 $('#btn-review').disabled = true;
 window.addEventListener('hashchange', onRoute);
