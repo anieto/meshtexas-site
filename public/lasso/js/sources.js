@@ -222,6 +222,7 @@ export function summarizeSourceReleases(source, apiReleases) {
         name: a.name,
         size: a.size ?? null,
         sha256: digestHex(a.digest),
+        updatedAt: a.updated_at ?? null,
         upstream: sourceAssetUrl(source, r.tag_name, a.name),
       }));
     if (!assets.length) continue;
@@ -243,8 +244,12 @@ export function summarizeSourceReleases(source, apiReleases) {
         byVersion.get(v).push(a);
       }
       for (const v of [...byVersion.keys()].sort(compareVersionsDesc)) {
+        // A tag rebuilt in place keeps its old release date; the files say
+        // when this version was really published.
+        const dates = byVersion.get(v).map((a) => a.updatedAt).filter(Boolean).sort();
         out.push({
           ...common,
+          publishedAt: dates.at(-1) ?? common.publishedAt,
           id: `${r.tag_name}@${v}`,
           version: v,
           baseVersion: source.baseFromVersion ? v.split('.').slice(0, 3).join('.') : null,
