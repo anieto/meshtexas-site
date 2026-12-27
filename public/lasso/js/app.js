@@ -25,9 +25,10 @@ import {
   STEP, SLUG, STEP_BY_SLUG, SLUG_BY_STEP, PATHS, impliedPath, reachable, nearestReachable, downloadIsCurrent,
 } from './steps.js';
 import {
-  loadBoards, loadReleases, releasesForRole, pickAsset, downloadFirmware, formatBytes,
+  loadBoards, loadReleases, loadSourceReleases, releasesForRole, pickAsset, downloadFirmware, formatBytes,
   loadBootloaders, bootloaderOptions,
 } from './firmware.js';
+import { OFFICIAL_SOURCE, sourceById, sourcesFor, sourceReleasesApi } from './sources.js';
 
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => [...document.querySelectorAll(sel)];
@@ -75,6 +76,9 @@ const state = {
   releases: [],      // from /api/releases
   releasesSource: '',
   releasesNote: '',
+  sourceId: OFFICIAL_SOURCE, // which firmware project (public/js/sources.js)
+  sourceReleases: {},        // id -> { releases, fetchedAt } or { error }
+  sourceLoading: new Set(),
   board: null,
   roleKey: '',
   fresh: true,
@@ -400,6 +404,7 @@ function onRadioChoiceChanged() {
       : "Clean wipe: this board can't be erased while installing, so Lasso wipes it as soon as it connects, before applying any settings.";
   }
 
+  renderSources();
   renderVersions();
   renderOfficialCard();
   // Reviewing needs no hardware, only a board, a role and a version. Web Serial
@@ -407,21 +412,112 @@ function onRadioChoiceChanged() {
   $('#btn-review').disabled = !(state.board && state.roleKey && state.release);
 }
 
+/**
+ * Offers other firmware projects (public/js/sources.js) when one has a build
+ * for the chosen board and role. Stock MeshCore stays the default, and the
+ * choice is hidden entirely when there is nothing else to pick.
+ */
+function renderSources() {
+  const alts = state.board && state.roleKey ? sourcesFor(state.board.id, state.roleKey) : [];
+  if (!alts.some((s) => s.id === state.sourceId)) state.sourceId = OFFICIAL_SOURCE;
+  const set = $('#source-set');
+  const box = $('#source-options');
+  if (!set || !box) return;
+  set.hidden = !alts.length;
+  box.replaceChildren();
+  if (!alts.length) return;
+  const options = [
+    { id: OFFICIAL_SOURCE, name: 'MeshCore', note: 'The official firmware. Pick this unless you want one of the others.' },
+    ...alts.map((s) => ({ id: s.id, name: s.name, note: s.summary, source: s })),
+  ];
+  for (const o of options) {
+    const label = document.createElement('label');
+    label.className = 'role-option';
+    const input = document.createElement('input');
+    input.type = 'radio';
+    input.name = 'source';
+    input.value = o.id;
+    input.checked = o.id === state.sourceId;
+    const text = document.createElement('span');
+    const strong = document.createElement('strong');
+    strong.textContent = o.name;
+    const small = document.createElement('small');
+    small.append(o.note);
+    if (o.source) {
+      small.append(' By ');
+      small.append(link(`https://github.com/${o.source.repo}`, o.source.author));
+      small.append(`, ${o.source.license} license. Not made by MeshCore or MeshTexas.`);
+    }
+    text.append(strong, ' ', small);
+    label.append(input, ' ', text);
+    box.append(label);
+  }
+  if (state.sourceId !== OFFICIAL_SOURCE) ensureSourceReleases(state.sourceId);
+}
+
+/** Fetches a source's release list once; re-renders when it arrives. */
+async function ensureSourceReleases(id) {
+  if (state.sourceReleases[id] || state.sourceLoading.has(id)) return;
+  state.sourceLoading.add(id);
+  try {
+    state.sourceReleases[id] = await loadSourceReleases(id);
+  } catch (err) {
+    state.sourceReleases[id] = { error: err.message };
+  } finally {
+    state.sourceLoading.delete(id);
+  }
+  if (state.sourceId === id) {
+    renderVersions();
+    $('#btn-review').disabled = !(state.board && state.roleKey && state.release);
+  }
+}
+
+/** The releases the version list offers for the current firmware choice. */
+function currentReleases() {
+  const source = sourceById(state.sourceId);
+  if (!source) return releasesForRole(state.releases, state.catalogue?.roles ?? {}, state.roleKey);
+  return state.sourceReleases[source.id]?.releases ?? [];
+}
+
+/** "MeshCore v1.19.0" or "mishmesh v1.7.0 (MeshCore v1.18.0)". */
+function releaseTitle(release) {
+  const source = sourceById(release?.source);
+  if (!source) return `MeshCore ${release?.version ?? ''}`;
+  return `${source.name} ${release.version}${release.baseVersion ? ` (MeshCore ${release.baseVersion})` : ''}`;
+}
+
 function renderVersions() {
   const select = $('#version');
   select.replaceChildren();
-  const list = releasesForRole(state.releases, state.catalogue?.roles ?? {}, state.roleKey);
+  const source = sourceById(state.sourceId);
+  const list = currentReleases();
   for (const r of list) {
     const opt = document.createElement('option');
     opt.value = r.tag;
-    opt.textContent = `${r.version}${r === list[0] ? ' (latest)' : ''} · ${(r.publishedAt ?? '').slice(0, 10)}`;
+    const name = source ? releaseTitle(r) : r.version;
+    opt.textContent = `${name}${r === list[0] ? ' (latest)' : ''} · ${(r.publishedAt ?? '').slice(0, 10)}`;
     select.append(opt);
   }
   select.disabled = list.length === 0;
   state.release = list.find((r) => r.tag === select.value) ?? list[0] ?? null;
-  $('#version-hint').textContent = (state.roleKey
-    ? (list.length ? `${list.length} releases of this firmware on GitHub.` : 'No releases found for this role.')
-    : 'Pick a role to see versions.') + (state.releasesNote ? ` ${state.releasesNote}` : '');
+
+  let hint;
+  if (!state.roleKey) hint = 'Pick a role to see versions.';
+  else if (source) {
+    const got = state.sourceReleases[source.id];
+    if (!got) hint = `Loading ${source.name} releases from GitHub…`;
+    else if (got.error) hint = `Could not load the ${source.name} releases: ${got.error}`;
+    else {
+      hint = list.length
+        ? `${list.length} releases of ${source.name} on GitHub (${source.repo}).`
+        : `No ${source.name} releases found for this board.`;
+      if (got.fetchedAt) hint += ` List fetched from GitHub ${stamp(got.fetchedAt)}; it refreshes hourly.`;
+    }
+  } else {
+    hint = (list.length ? `${list.length} releases of this firmware on GitHub.` : 'No releases found for this role.')
+      + (state.releasesNote ? ` ${state.releasesNote}` : '');
+  }
+  $('#version-hint').textContent = hint;
 }
 
 /** flasher.meshcore.io routes as /<board-slug>/<role-slug>/, using the same slug rule as boards.json ids. */
@@ -510,13 +606,13 @@ function renderReviewTable() {
     ...(download?.finalUrl ? [['Served by', new URL(download.finalUrl).host]] : []),
     ['Published SHA-256', asset.sha256 ? mono(asset.sha256) : 'not published by GitHub for this file'],
     ...(download ? [['Computed SHA-256', mono(download.sha256)]] : []),
-    ['Hash published at', link(state.releasesSource, 'GitHub releases API')],
+    ['Hash published at', link(sourceById(release.source) ? sourceReleasesApi(sourceById(release.source)) : state.releasesSource, 'GitHub releases API')],
     ['Board list', boardList],
   ]);
 }
 
 function review() {
-  state.asset = pickAsset(state.board, state.roleKey, state.release, { fresh: state.fresh });
+  state.asset = pickAsset(state.board, state.roleKey, state.release, { fresh: state.fresh, source: sourceById(state.release?.source) });
   state.download = null;
   if (!state.asset) {
     showProblem($('#catalogue-error'), `${state.release.version} has no ${roleTitle(state.roleKey)} image for ${state.board.name}. Try another version.`);
@@ -527,7 +623,7 @@ function review() {
   const { asset, board, release } = state;
   $('#review-role').textContent = roleTitle(state.roleKey);
   $('#review-board').textContent = board.name;
-  $('#review-version').textContent = `MeshCore ${release.version}`;
+  $('#review-version').textContent = releaseTitle(release);
 
   state.install = board.type === 'esp32'
     ? (state.fresh ? 'Fresh install: full image at address 0x0, erasing the whole flash first' : 'Update: app image at address 0x10000, flash not erased')
@@ -1633,7 +1729,15 @@ $('#board-matches')?.addEventListener('click', (e) => {
 $('#board').addEventListener('change', () => renderBoardMatches($('#board-filter').value.trim().toLowerCase()));
 $$('input[name="role"], input[name="install"]').forEach((el) => el.addEventListener('change', onRadioChoiceChanged));
 $('#version').addEventListener('change', () => {
-  state.release = state.releases.find((r) => r.tag === $('#version').value) ?? null;
+  state.release = currentReleases().find((r) => r.tag === $('#version').value) ?? null;
+});
+$('#source-options')?.addEventListener('change', (e) => {
+  if (e.target?.name !== 'source') return;
+  state.sourceId = e.target.value;
+  state.asset = null;
+  if (state.sourceId !== OFFICIAL_SOURCE) ensureSourceReleases(state.sourceId);
+  renderVersions();
+  $('#btn-review').disabled = !(state.board && state.roleKey && state.release);
 });
 $('#btn-review').addEventListener('click', review);
 function startExisting() { state.path = 'existing'; state.wipe = false; state.roleKey = state.roleKey || ''; preferConnection(); goto(STEP.connect); }

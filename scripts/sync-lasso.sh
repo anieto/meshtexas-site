@@ -16,6 +16,7 @@ mkdir -p "$DEST" functions/_shared/lasso/upstream
 cp -R "$SRC/public/js" "$SRC/public/vendor" "$SRC/public/region-scopes" "$DEST/"
 cp "$SRC/public/boards.json" "$SRC/public/bootloaders.json" "$DEST/"
 cp "$SRC/src/releases.js" "$SRC/src/boards.js" functions/_shared/lasso/upstream/
+cp "$SRC/public/js/sources.js" functions/_shared/lasso/upstream/
 cp "$SRC/LICENSE" "$DEST/LICENSE"
 printf '%s\n' "$COMMIT" > "$DEST/VERSION"
 echo "Lasso $COMMIT copied to $DEST"

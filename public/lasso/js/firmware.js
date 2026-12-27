@@ -18,6 +18,7 @@
  */
 
 import { API, BASE } from './paths.js';
+import { sourceFiles } from './sources.js';
 
 export const ESP32_APP_OFFSET = 0x10000;
 
@@ -41,6 +42,17 @@ export async function loadReleases(url = `${API}/releases`) {
   return body;
 }
 
+/**
+ * Releases of another firmware project (public/js/sources.js), from the
+ * relay's stored copy of that repo's GitHub releases.
+ */
+export async function loadSourceReleases(sourceId, url = `${API}/releases/${encodeURIComponent(sourceId)}`) {
+  const res = await fetch(url);
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body.error ?? `Could not load the ${sourceId} releases (HTTP ${res.status}).`);
+  return body;
+}
+
 /** Releases of the type a role is built from, newest first. */
 export function releasesForRole(releases, roles, roleKey) {
   const type = roles[roleKey]?.release;
@@ -57,8 +69,11 @@ export function releasesForRole(releases, roles, roleKey) {
  *
  * Returns null when the release has no matching file for this board.
  */
-export function pickAsset(board, roleKey, release, { fresh = true } = {}) {
-  const files = board?.roles?.[roleKey]?.files;
+export function pickAsset(board, roleKey, release, { fresh = true, source = null } = {}) {
+  // Another project's build: its own file patterns, and its own relay route,
+  // which carries the expected SHA-256 so a tag rebuilt in place is never
+  // answered from a stale cached copy.
+  const files = source ? sourceFiles(source, board?.id, roleKey) : board?.roles?.[roleKey]?.files;
   if (!files || !release) return null;
 
   let kind;
@@ -83,7 +98,9 @@ export function pickAsset(board, roleKey, release, { fresh = true } = {}) {
     size: asset.size,
     sha256: asset.sha256,
     upstream: asset.upstream,
-    proxy: `${API}/firmware/${encodeURIComponent(release.tag)}/${encodeURIComponent(asset.name)}`,
+    proxy: source
+      ? `${API}/source-firmware/${encodeURIComponent(source.id)}/${encodeURIComponent(release.tag)}/${encodeURIComponent(asset.name)}?sha256=${asset.sha256 ?? ''}`
+      : `${API}/firmware/${encodeURIComponent(release.tag)}/${encodeURIComponent(asset.name)}`,
     release,
   };
 }

@@ -7,8 +7,15 @@
 
 import { routeApi, summarizeReleases, upstreamAssetUrl, bootloaderAssetUrl, FIRMWARE_REPO } from "./upstream/releases.js";
 import { FLASHER_CONFIG_URL, reduceFlasherConfig } from "./upstream/boards.js";
+import {
+  SOURCES, sourceById, sourceListKey, sourceReleasesApi, summarizeSourceReleases,
+  sourceAssetUrl, isValidSourceTag, isValidSourceAsset,
+} from "./upstream/sources.js";
 
 const FIRMWARE_TTL = 86400 * 7; // a tagged asset never changes
+// Other projects sometimes rebuild a tag in place. Their cache key includes
+// the SHA-256 the page expects, and the copy is kept for an hour, not a week.
+const SOURCE_FIRMWARE_TTL = 3600;
 const LIST_EDGE_TTL = 60;
 const REFRESH_AFTER = 3 * 3600 * 1000; // older than this: refresh in the background
 const MAX_ASSET_BYTES = 16 * 1024 * 1024;
@@ -33,6 +40,12 @@ class UpstreamError extends Error {
 export const LISTS = {
   boards: { upstream: FLASHER_CONFIG_URL, load: loadBoards },
   releases: { upstream: RELEASES_API, load: loadReleases },
+  // One release list per other firmware project (upstream/sources.js),
+  // stored as "releases:<id>" and refreshed with the rest.
+  ...Object.fromEntries(SOURCES.map((s) => [
+    sourceListKey(s),
+    { upstream: sourceReleasesApi(s), load: () => loadSourceReleases(s) },
+  ])),
 };
 
 function problem(status, message, extra = {}) {
@@ -105,6 +118,32 @@ async function loadBoards() {
   };
 }
 
+async function fetchGithubReleases(url, label) {
+  const upstream = await fetch(url, {
+    headers: {
+      accept: "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28",
+      "user-agent": USER_AGENT,
+    },
+  });
+  if (!upstream.ok) {
+    let why = "";
+    if (upstream.headers.get("x-ratelimit-remaining") === "0") why = " GitHub's rate limit is used up.";
+    throw new UpstreamError(`GitHub answered HTTP ${upstream.status} for the ${label} releases list.${why}`, url);
+  }
+  return upstream.json();
+}
+
+async function loadSourceReleases(source) {
+  const url = sourceReleasesApi(source);
+  return {
+    source: url,
+    project: { id: source.id, name: source.name, repo: source.repo },
+    fetchedAt: new Date().toISOString(),
+    releases: summarizeSourceReleases(source, await fetchGithubReleases(url, source.name)),
+  };
+}
+
 async function loadReleases() {
   const upstream = await fetch(RELEASES_API, {
     headers: {
@@ -140,8 +179,11 @@ async function withEdgeCache(request, waitUntil, produce) {
   return response;
 }
 
-async function fetchFirmware({ kind, tag, asset }) {
-  const source = kind === "bootloader" ? bootloaderAssetUrl(tag, asset) : upstreamAssetUrl(tag, asset);
+async function fetchFirmware({ kind, tag, asset, project }) {
+  const source = kind === "bootloader" ? bootloaderAssetUrl(tag, asset)
+    : kind === "source-firmware" ? sourceAssetUrl(project, tag, asset)
+    : upstreamAssetUrl(tag, asset);
+  const ttl = kind === "source-firmware" ? `public, max-age=${SOURCE_FIRMWARE_TTL}` : `public, max-age=${FIRMWARE_TTL}, immutable`;
   const upstream = await fetch(source, { redirect: "follow", headers: { "user-agent": USER_AGENT } });
   if (!upstream.ok) {
     return problem(upstream.status === 404 ? 404 : 502, `GitHub answered HTTP ${upstream.status} for ${asset}.`, { upstream: source });
@@ -152,7 +194,7 @@ async function fetchFirmware({ kind, tag, asset }) {
   }
   const headers = {
     "content-type": "application/octet-stream",
-    "cache-control": `public, max-age=${FIRMWARE_TTL}, immutable`,
+    "cache-control": ttl,
     "x-upstream-url": source,
     "x-upstream-final-url": upstream.url,
     ...COMMON_HEADERS,
@@ -168,9 +210,37 @@ async function fetchFirmware({ kind, tag, asset }) {
 export async function handleLassoApi(request, store, waitUntil) {
   if (request.method !== "GET" && request.method !== "HEAD") return problem(405, "Only GET is supported here.");
   const path = new URL(request.url).pathname.replace(/^\/api\/lasso\//, "/api/");
-  const route = routeApi(path);
+  const route = routeSourceApi(path) ?? routeApi(path);
   if (route === null) return problem(404, "Not a Lasso route.");
   if (route.kind in LISTS) return serveList(route.kind, store, waitUntil);
-  if (route.kind === "firmware" || route.kind === "bootloader") return withEdgeCache(request, waitUntil, () => fetchFirmware(route));
-  return problem(404, "Not a firmware route. Only MeshCore release assets and OTAFIX bootloaders are served.");
+  if (route.kind === "firmware" || route.kind === "bootloader" || route.kind === "source-firmware") {
+    return withEdgeCache(request, waitUntil, () => fetchFirmware(route));
+  }
+  return problem(404, "Not a firmware route. Only MeshCore release assets, listed firmware projects and OTAFIX bootloaders are served.");
+}
+
+/**
+ * Routes for other firmware projects, checked before the MeshCore routes:
+ *   /api/releases/<id>                         that project's release list
+ *   /api/source-firmware/<id>/<tag>/<asset>    one of its release assets
+ * Anything naming an unknown project, a tag it doesn't use or a file it
+ * doesn't publish is refused. Returns null for every other path.
+ */
+export function routeSourceApi(path) {
+  const list = /^\/api\/releases\/([^/]+)$/.exec(path);
+  if (list) {
+    const project = sourceById(decodeURIComponent(list[1]));
+    return project ? { kind: sourceListKey(project) } : { kind: "invalid" };
+  }
+  const fw = /^\/api\/source-firmware\/([^/]+)\/([^/]+)\/([^/]+)$/.exec(path);
+  if (fw) {
+    const project = sourceById(decodeURIComponent(fw[1]));
+    const tag = decodeURIComponent(fw[2]);
+    const asset = decodeURIComponent(fw[3]);
+    if (project && isValidSourceTag(project, tag) && isValidSourceAsset(project, asset)) {
+      return { kind: "source-firmware", project, tag, asset };
+    }
+    return { kind: "invalid" };
+  }
+  return null;
 }
