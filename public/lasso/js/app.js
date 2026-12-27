@@ -476,7 +476,9 @@ async function ensureSourceReleases(id) {
 function currentReleases() {
   const source = sourceById(state.sourceId);
   if (!source) return releasesForRole(state.releases, state.catalogue?.roles ?? {}, state.roleKey);
-  return state.sourceReleases[source.id]?.releases ?? [];
+  // Only releases that carry a build for this board: projects add boards over time.
+  return (state.sourceReleases[source.id]?.releases ?? [])
+    .filter((r) => pickAsset(state.board, state.roleKey, r, { fresh: state.fresh, source }));
 }
 
 /** "MeshCore v1.19.0" or "mishmesh v1.7.0 (MeshCore v1.18.0)". */
