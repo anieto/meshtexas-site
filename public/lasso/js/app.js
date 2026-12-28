@@ -2008,7 +2008,9 @@ const doRestore = whileBusy(async () => {
       }
       await state.client.sendFloodAdvert().catch(() => {});
       state.restored = true;
-      status.textContent = `Restored. This radio is ${info.name || 'the node'} again, with key ${shortKey(info.publicKey)}, and it has announced itself to the mesh.${settingsNote()} Contacts and messages aren't in a backup, so they come back as the radio hears other nodes.`;
+      status.textContent = backup.same
+        ? `Done. The identity was already right (key ${shortKey(info.publicKey)}).${settingsNote()}`
+        : `Restored. This radio is ${info.name || 'the node'} again, with key ${shortKey(info.publicKey)}, and it has announced itself to the mesh.${settingsNote()} Contacts and messages aren't in a backup, so they come back as the radio hears other nodes.`;
       $('#btn-restore-setup').hidden = false;
     } else {
       status.textContent = backup.same ? 'Restoring settings…' : 'Restoring the key…';
@@ -2021,7 +2023,9 @@ const doRestore = whileBusy(async () => {
       await restoreSettings(state.client);
       state.restored = true;
       await state.client.reboot();
-      status.textContent = `Restored. It's restarting as key ${shortKey(pub)}${wantName ? `, named ${wantName}` : ''}.${settingsNote()} To change its settings too, reconnect with "already runs MeshCore".`;
+      status.textContent = backup.same
+        ? `Done. The identity was already right (key ${shortKey(pub)}); it's restarting.${settingsNote()}`
+        : `Restored. It's restarting as key ${shortKey(pub)}${wantName ? `, named ${wantName}` : ''}.${settingsNote()} To change its settings too, reconnect with "already runs MeshCore".`;
       $('#btn-restore-setup').hidden = true;
     }
     // Show the radio as it is now, not as it was before the restore.
