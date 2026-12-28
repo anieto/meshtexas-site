@@ -448,3 +448,17 @@
 #lasso input[type="file"]:disabled::file-selector-button { opacity: 0.5; cursor: not-allowed; }
 #lasso input[type="file"]:focus-visible { outline: none; }
 #lasso input[type="file"]:focus-visible::file-selector-button { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* The browser clips a file input to its own box; leave room for the
+   button's hover lift and the next-step glow. */
+#lasso input[type="file"] { padding: 4px 6px 4px 4px; margin: -4px -6px -4px -4px; overflow: visible; }
+/* Next-step glow on the file picker's button and on a checkbox row. */
+#lasso input[type="file"].is-next:not(:disabled)::file-selector-button {
+  box-shadow:
+    0 0 0 1.5px color-mix(in srgb, var(--orange-bright, #f28c28) 85%, transparent),
+    0 0 10px 2px color-mix(in srgb, var(--orange-bright, #f28c28) 35%, transparent);
+  animation: lasso-next-glow 2.4s ease-in-out infinite alternate;
+}
+#lasso input[type="file"].is-next { box-shadow: none; animation: none; }
+#lasso .field.check.is-next { border-radius: 10px; padding: 6px 10px; margin-inline: -10px; }
+@media (prefers-reduced-motion: reduce) { #lasso input[type="file"].is-next::file-selector-button { animation: none; } }

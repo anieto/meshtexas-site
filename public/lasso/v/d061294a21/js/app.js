@@ -66,9 +66,9 @@ function defaultNext(step) {
       if (!$('#progress-retry').hidden) return '#progress-retry';
       return wipePending() ? '#btn-reset' : '#btn-apply';
     case STEP.backup:
-      return $('#backup-only-after').hidden ? '#btn-backup-only' : null;
+      return $('#backup-only-after').hidden ? '#btn-backup-only' : '#btn-backup-finish';
     case STEP.restore:
-      return null;
+      return restoreNext();
     default: return null;
   }
 }
@@ -195,7 +195,7 @@ function onRoute() {
   const slug = location.hash.replace(/^#\/?/, '');
   const asked = STEP_BY_SLUG[slug];
   if (asked === undefined) { gotoReplacing(STEP.start); return; }
-  if (asked === STEP.start) state.path = '';
+  if (asked === STEP.start) { state.path = ''; hangUp(); const w = $('#connect-after-reset'); if (w) w.hidden = true; }
   else if (!state.path) state.path = impliedPath(asked);
   const allowed = nearestReachable(state, asked);
   if (allowed !== asked) { gotoReplacing(allowed); return; }
@@ -830,7 +830,7 @@ async function installOtafix() {
     status.textContent = 'Verified. Pick the radio\'s port (it should be in DFU mode).';
     let port;
     try {
-      port = await navigator.serial.requestPort({ filters: [] });
+      port = await pickFlashPort();
     } catch (err) {
       if (err.name !== 'NotFoundError') fail(err.message);
       status.textContent = '';
@@ -884,7 +884,7 @@ async function enterDfu(which = 'flash') {
   $(t.error).hidden = true;
   let port;
   try {
-    port = await navigator.serial.requestPort({ filters: [] });
+    port = await pickFlashPort();
   } catch (err) {
     if (err.name !== 'NotFoundError') showProblem($(t.error), err.message);
     return;
@@ -917,7 +917,7 @@ async function flash() {
   $('#flash-error').hidden = true;
   let port;
   try {
-    port = await navigator.serial.requestPort({ filters: [] });
+    port = await pickFlashPort();
   } catch (err) {
     if (err.name !== 'NotFoundError') showProblem($('#flash-error'), err.message);
     return;
@@ -1291,6 +1291,9 @@ function handleDisconnect() {
   if (state.step === STEP.done || state.configured) return; // finished; our own hang-up or reboot
   if (state.step === STEP.backup && state.backedUp) { state.transport = state.client = null; return; } // unplugged after saving
   if (state.step === STEP.restore && state.restored) { state.transport = state.client = null; return; } // the restore's own reboot
+  // Picking a board, downloading or flashing: an old link going away (the radio
+  // rebooting into DFU) is expected and must not pull the page back to Connect.
+  if ([STEP.start, STEP.radio, STEP.firmware, STEP.flash].includes(state.step)) { state.transport = state.client = null; return; }
   if (state.resetting) return;          // a factory reset drops the link on purpose
   if (state.rebooting) return;          // the configure run's own final reboot
   const during = state.step === STEP.configure && state.runningStep;
@@ -1824,7 +1827,7 @@ async function backupOnly() {
     state.backedUp = true;
     status.textContent = `Saved ${file} to your downloads. Keep it somewhere private.`;
     $('#backup-only-after').hidden = false;
-    markNext(null);
+    markNext('#btn-backup-finish');
   } catch (err) {
     status.textContent = `Could not read the key: ${err.message}`;
   } finally {
@@ -1832,11 +1835,28 @@ async function backupOnly() {
   }
 }
 
+/** Closes any open connection to the radio, without treating it as an unplug. */
+async function hangUp() {
+  const t = state.transport;
+  state.transport = state.client = null;
+  if (!t) return;
+  t.onDisconnect = () => {};
+  await t.close().catch(() => {});
+}
+
+/**
+ * The port picker for flashing and DFU. A connection left open from a backup,
+ * restore or setup would make the flasher fail with "port is already open",
+ * so it is closed first.
+ */
+async function pickFlashPort() {
+  await hangUp();
+  return navigator.serial.requestPort({ filters: [] });
+}
+
 /** Hangs up cleanly so the MeshCore app (or a flasher) can have the radio. */
 function backupFinish() {
-  if (state.transport) state.transport.onDisconnect = () => {};
-  state.transport?.close().catch(() => {});
-  state.transport = state.client = null;
+  hangUp();
   goto(STEP.start);
 }
 
@@ -1930,7 +1950,21 @@ function renderRestoreButton() {
     ? (!$('#restore-name-row').hidden && $('#restore-name').checked) || (!$('#restore-settings-row').hidden && $('#restore-settings').checked)
     : $('#restore-ack').checked);
   btn.disabled = !ok || state.restored;
-  markNext(btn.disabled ? null : '#btn-restore');
+  markNext(restoreNext());
+}
+
+/**
+ * The restore step's next thing: choose the file, tick the "I understand"
+ * box, press Restore, then set the radio up (a restore brings back the
+ * identity, not channels). Nothing while the file is for other firmware.
+ */
+function restoreNext() {
+  if (state.restored) return '#btn-restore-setup';
+  const f = state.restoreFile;
+  if (!f) return '#restore-file';
+  if (!$('#restore-problem').hidden) return null;
+  if (!$('#btn-restore').disabled) return '#btn-restore';
+  return f.same ? null : '#restore-ack-row';
 }
 
 async function backupBeforeRestore() {
@@ -1988,7 +2022,9 @@ const doRestore = whileBusy(async () => {
       }
       await state.client.sendFloodAdvert().catch(() => {});
       state.restored = true;
-      status.textContent = `Restored. This radio is ${info.name || 'the node'} again, with key ${shortKey(info.publicKey)}, and it has announced itself to the mesh.${settingsNote()} Contacts and messages aren't in a backup, so they come back as the radio hears other nodes.`;
+      status.textContent = backup.same
+        ? `Done. The identity was already right (key ${shortKey(info.publicKey)}).${settingsNote()}`
+        : `Restored. This radio is ${info.name || 'the node'} again, with key ${shortKey(info.publicKey)}, and it has announced itself to the mesh.${settingsNote()} Contacts and messages aren't in a backup, so they come back as the radio hears other nodes.`;
       $('#btn-restore-setup').hidden = false;
     } else {
       status.textContent = backup.same ? 'Restoring settings…' : 'Restoring the key…';
@@ -2001,7 +2037,9 @@ const doRestore = whileBusy(async () => {
       await restoreSettings(state.client);
       state.restored = true;
       await state.client.reboot();
-      status.textContent = `Restored. It's restarting as key ${shortKey(pub)}${wantName ? `, named ${wantName}` : ''}.${settingsNote()} To change its settings too, reconnect with "already runs MeshCore".`;
+      status.textContent = backup.same
+        ? `Done. The identity was already right (key ${shortKey(pub)}); it's restarting.${settingsNote()}`
+        : `Restored. It's restarting as key ${shortKey(pub)}${wantName ? `, named ${wantName}` : ''}.${settingsNote()} To change its settings too, reconnect with "already runs MeshCore".`;
       $('#btn-restore-setup').hidden = true;
     }
     // Show the radio as it is now, not as it was before the restore.
@@ -2012,7 +2050,7 @@ const doRestore = whileBusy(async () => {
     $('#restore-file').disabled = true;
     $('#restore-confirm').hidden = true;
     $('#restore-after').hidden = false;
-    markNext(null);
+    markNext(restoreNext());
   } catch (err) {
     problemBox.textContent = `The restore didn't finish: ${err.message}`;
     problemBox.hidden = false;
@@ -2198,7 +2236,7 @@ $('#btn-start-wipe')?.addEventListener('click', startWipe);
 $('#btn-start-backup')?.addEventListener('click', startBackup);
 $('#btn-start-restore')?.addEventListener('click', startRestore);
 $('#btn-restore-install')?.addEventListener('click', startInstall);
-$('#restore-file')?.addEventListener('change', onRestoreFile);
+$('#restore-file')?.addEventListener('change', () => onRestoreFile().finally(() => markNext(restoreNext())));
 $('#restore-ack')?.addEventListener('change', renderRestoreButton);
 $('#restore-name')?.addEventListener('change', renderRestoreButton);
 $('#restore-settings')?.addEventListener('change', renderRestoreButton);
