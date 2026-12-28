@@ -57,6 +57,7 @@ import { site } from "../../data/site";
     <li data-step="4">Connect radio</li>
     <li data-step="5">Apply settings</li>
     <li data-step="6">Done</li>
+    <li data-step="7">Back up</li>
   </ol>
 
   <!-- ================= start : which path ================= -->
@@ -83,6 +84,7 @@ import { site } from "../../data/site";
     </div>
     <p class="start-tip"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01"/></svg><span><strong>Not sure which?</strong> If the screen says MeshCore, or the MeshCore app pairs with it, you're set. New radios often ship with Meshtastic and need the install.</span></p>
     <p class="start-wipe">Radio acting up, or not sure what's on it? <button type="button" class="linklike" id="btn-start-wipe">Start over with a clean wipe</button>: Lasso erases it and reinstalls MeshCore.</p>
+    <p class="start-wipe">Just want a copy of a radio's identity first? <button type="button" class="linklike" id="btn-start-backup">Back up a radio</button>: connect it and save its key to a file. Nothing on the radio changes.</p>
   </section>
 
   <!-- ================= step 1 : choose board and role ================= -->
@@ -211,6 +213,14 @@ import { site } from "../../data/site";
       </ol>
     </div>
 
+    <details class="card otafix-card" id="prebackup-card" hidden>
+      <summary><span class="summary-text"><strong>Optional: back up this radio first</strong></span></summary>
+      <p>A fresh install erases everything on the radio, including its identity: the private key every other node, app and map knows it by. If this radio already runs MeshCore and should stay the same node, save its key first. Lasso only reads it; nothing on the radio changes.</p>
+      <p class="hint">Works over USB for repeaters, room servers and USB companions. A Bluetooth companion only talks over Bluetooth: back it up with <strong>Back up a radio</strong> on the first screen instead. To keep everything on the radio, go back and pick <strong>Update</strong> rather than a fresh install.</p>
+      <p class="actions"><button id="btn-prebackup" type="button">Connect and back up</button></p>
+      <p id="prebackup-status" class="muted" role="status"></p>
+    </details>
+
     <details class="card otafix-card" id="otafix-card" hidden>
       <summary><span class="summary-text"><strong>Optional first step: update the bootloader (OTAFIX)</strong> <span class="badge" id="otafix-level"></span></span></summary>
       <p>The bootloader is the small built-in program that installs firmware. <a href="https://github.com/oltaco/Adafruit_nRF52_Bootloader_OTAFIX" target="_blank" rel="noopener">OTAFIX</a>, by MeshCore firmware developer <a href="https://github.com/oltaco" target="_blank" rel="noopener">@oltaco</a>, makes updating over Bluetooth from your phone work reliably and recovers on its own if an update fails partway. That matters most once a repeater is up on a roof. <a href="https://blog.meshcore.io/2026/04/06/otafix-bootloader" target="_blank" rel="noopener">More about OTAFIX</a></p>
@@ -303,7 +313,7 @@ import { site } from "../../data/site";
     <p>A few choices about this radio. Everything else is set to what <span data-config="network.name" data-config-text>MeshTexas</span> runs, listed below.</p>
 
     <div class="field backup" id="backup-field" hidden>
-      <p><strong>Back up this repeater's identity first.</strong> Its private key is its identity: every other node, app and map knows it by the matching public key. Lasso never changes the key, but with a copy you can restore the same node after a reflash or onto a new board, instead of it showing up as a brand-new node.</p>
+      <p><strong>Back up this radio's identity first.</strong> Its private key is its identity: every other node, app and map knows it by the matching public key. Lasso never changes the key, but with a copy you can restore the same node after a reflash or onto a new board, instead of it showing up as a brand-new node.</p>
       <p class="actions"><button class="btn" id="btn-backup-key" type="button">Download identity backup</button> <span id="backup-status" class="muted" role="status"></span></p>
     </div>
 
@@ -426,7 +436,7 @@ import { site } from "../../data/site";
       <p class="reset-pending" id="reset-pending-note" hidden><strong>Clean wipe first.</strong> You chose to start over, so wipe this radio before applying any settings.</p>
       <p>This wipes everything stored on the radio and restarts it. It loses:</p>
       <ul id="reset-losses"></ul>
-      <p class="hint" id="reset-backup-hint" hidden>Want to keep this repeater's identity? Download the identity backup above before wiping.</p>
+      <p class="hint" id="reset-backup-hint" hidden>Want to keep this radio's identity? Download the identity backup above before wiping.</p>
       <p class="field">
         <label for="reset-confirm">Type RESET to confirm</label>
         <input id="reset-confirm" type="text" autocomplete="off" spellcheck="false" placeholder="RESET">
@@ -434,6 +444,20 @@ import { site } from "../../data/site";
       <p class="actions"><button id="btn-reset" class="btn danger" type="button" disabled>Wipe this radio</button> <span id="reset-status" class="muted" role="status"></span></p>
       <div id="reset-error" role="alert" hidden></div>
     </details>
+  </section>
+
+  <!-- ================= step 7 : back up only ================= -->
+  <section class="step" data-step="7" aria-labelledby="h-backup" hidden>
+    <h2 id="h-backup">Back up this radio</h2>
+    <p class="muted" id="backup-device"></p>
+    <p>A radio's private key is its identity: every other node, app and map knows it by the matching public key. Lasso reads the key and saves it, with a few of the radio's settings, to a text file in your downloads. Nothing on the radio changes.</p>
+    <p>With that file you can put the same identity back after a reflash, a wipe or a move to new hardware, instead of the radio showing up as a brand-new node.</p>
+    <p class="actions"><button id="btn-backup-only" class="primary big" type="button">Download identity backup</button></p>
+    <p id="backup-only-status" class="muted" role="status"></p>
+    <div id="backup-only-after" hidden>
+      <p><strong>Keep the file private.</strong> Anyone who has it can act as this node. The admin password isn't in it: radios never read it back.</p>
+      <p class="actions"><button id="btn-backup-setup" type="button">Set this radio up too</button> <button id="btn-backup-finish" type="button">Disconnect and finish</button></p>
+    </div>
   </section>
 
   <!-- ================= step 6 : done ================= -->

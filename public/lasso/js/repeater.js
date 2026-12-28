@@ -146,6 +146,22 @@ export class RepeaterClient {
     return match[1].toLowerCase();
   }
 
+  /**
+   * A few settings as the radio reports them, for the backup file. Best
+   * effort: a setting this firmware doesn't know is left out.
+   */
+  async getSettingsSnapshot() {
+    const rows = [];
+    for (const [label, key] of [['Radio (MHz,BW,SF,CR)', 'radio'], ['Transmit power (dBm)', 'tx'], ['Latitude', 'lat'], ['Longitude', 'lon']]) {
+      try {
+        const reply = await this.send(`get ${key}`, { timeout: 2000 });
+        const m = reply.match(/^>\s*(.+)$/);
+        if (m) rows.push([label, m[1].trim()]);
+      } catch { /* left out */ }
+    }
+    return rows;
+  }
+
   setName(name) {
     return this.command(`set name ${name}`, 'Set node name');
   }

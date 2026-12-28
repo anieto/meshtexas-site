@@ -19,6 +19,7 @@ export const CMD = {
   SET_RADIO_TX_POWER: 12,
   REBOOT: 19,
   DEVICE_QUERY: 22,
+  EXPORT_PRIVATE_KEY: 23,
   GET_CONTACT_BY_KEY: 30,
   GET_CHANNEL: 31,
   SET_CHANNEL: 32,
@@ -35,6 +36,8 @@ export const RESP = {
   SELF_INFO: 5,
   DEVICE_INFO: 13,
   CHANNEL_INFO: 18,
+  PRIVATE_KEY: 14,
+  DISABLED: 15,
 };
 
 /** Contact types (AdvertDataHelpers.h ADV_TYPE_*). */
@@ -153,6 +156,8 @@ export class CompanionClient {
       txPower: frame[2],
       maxTxPower: frame[3],
       publicKey: [...frame.subarray(4, 36)].map((b) => b.toString(16).padStart(2, '0')).join(''),
+      advLat: view.getInt32(36, true) / 1e6,
+      advLon: view.getInt32(40, true) / 1e6,
       multiAcks: frame[44],
       advertLocPolicy: frame[45],
       telemetryModes: frame[46],
@@ -163,6 +168,18 @@ export class CompanionClient {
       radioCr: frame[57],
       name: new TextDecoder().decode(frame.subarray(58)).replace(/\0.*$/, ''),
     };
+  }
+
+  /**
+   * The 64-byte private key as 128 hex, the same form a repeater's
+   * `get prv.key` gives. Official builds allow it (ENABLE_PRIVATE_KEY_EXPORT);
+   * a build without it answers DISABLED.
+   */
+  async exportPrivateKey() {
+    const frame = await this.request([CMD.EXPORT_PRIVATE_KEY]);
+    if (frame[0] === RESP.DISABLED) throw new Error('this firmware was built without private key export, so Lasso cannot read the key. The MeshCore app may still be able to.');
+    if (frame[0] !== RESP.PRIVATE_KEY || frame.length < 65) throw new Error(`Export key: unexpected response 0x${frame[0].toString(16)}`);
+    return [...frame.subarray(1, 65)].map((b) => b.toString(16).padStart(2, '0')).join('');
   }
 
   setName(name) {

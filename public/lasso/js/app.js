@@ -25,6 +25,7 @@ import { factoryReset, resetConfirmed, resetLosses } from './reset.js';
 import {
   STEP, SLUG, STEP_BY_SLUG, SLUG_BY_STEP, PATHS, impliedPath, reachable, nearestReachable, downloadIsCurrent,
 } from './steps.js';
+import { backupText, backupFilename } from './backup.js';
 import {
   loadBoards, loadReleases, loadSourceReleases, releasesForRole, pickAsset, downloadFirmware, formatBytes,
   loadBootloaders, bootloaderOptions,
@@ -59,11 +60,13 @@ function defaultNext(step) {
       return card && !card.hidden && card.open ? '#btn-otafix-dfu' : '#btn-flash';
     }
     case STEP.connect:
-      if (state.path === 'existing' || !state.roleKey) return null;
+      if (state.path !== 'install' || !state.roleKey) return null;
       return state.roleKey === 'companionBle' ? '#btn-ble' : '#btn-serial';
     case STEP.configure:
       if (!$('#progress-retry').hidden) return '#progress-retry';
       return wipePending() ? '#btn-reset' : '#btn-apply';
+    case STEP.backup:
+      return $('#backup-only-after').hidden ? '#btn-backup-only' : null;
     default: return null;
   }
 }
@@ -104,6 +107,7 @@ const state = {
   wiped: false,     // the erase has happened (ESP32 fresh flash or factory reset)
   resetting: false, // a factory reset is running; its disconnect is expected
   rebooting: false, // the configure run sent its final reboot
+  backedUp: false,  // the backup-only path saved its file
   runningStep: '',  // label of the configure step in progress, for disconnect messages
 };
 
@@ -143,7 +147,7 @@ function render(step) {
   if (rail) rail.hidden = step === STEP.start;
   const onPath = PATHS[state.path] ?? PATHS.install;
   const dfu = $('#connect-dfu-note');
-  if (dfu) dfu.hidden = state.path !== 'existing';
+  if (dfu) dfu.hidden = state.path === 'install';
   const installLi = $('.rail li[data-step="3"]');
   if (installLi) installLi.textContent = state.wipe ? 'Wipe and install' : 'Install';
   // The clean-wipe path explains why it asks for a board; the normal intro's
@@ -727,6 +731,7 @@ function showFlashStep() {
   $('#flash-done').hidden = true;
   $('#flash-status').textContent = '';
   renderOtafix();
+  renderPreBackup();
   markNext($('#otafix-card').open && !$('#otafix-card').hidden ? '#btn-otafix-dfu' : '#btn-flash');
   goto(STEP.flash);
 }
@@ -1141,7 +1146,8 @@ function adopt(transport, found) {
   renderRegionField(state.kind);
   picker?.show(state.kind === 'companion');
   const backup = $('#backup-field');
-  if (backup) backup.hidden = state.kind !== 'repeater';
+  if (backup) backup.hidden = false;
+  if ($('#backup-status')) $('#backup-status').textContent = '';
   const gpsField = $('#gps-field');
   if (gpsField) gpsField.hidden = state.kind !== 'companion';
   const modeField = $('#locmode-field');
@@ -1174,6 +1180,7 @@ function adopt(transport, found) {
   }
   const after = $('#connect-after-reset');
   if (after) after.hidden = true;
+  if (state.path === 'backup') { renderBackupStep(); goto(STEP.backup); return; }
   goto(STEP.configure);
   input.focus();
 }
@@ -1194,7 +1201,7 @@ function renderReset() {
   field.hidden = !state.client;
   const list = $('#reset-losses');
   list.replaceChildren(...resetLosses(state.kind).map((t) => { const li = document.createElement('li'); li.textContent = t; return li; }));
-  $('#reset-backup-hint').hidden = state.kind !== 'repeater';
+  $('#reset-backup-hint').hidden = false;
   $('#reset-confirm').value = '';
   $('#btn-reset').disabled = true;
   $('#reset-error').hidden = true;
@@ -1249,6 +1256,7 @@ async function doReset() {
 
 function handleDisconnect() {
   if (state.step === STEP.done || state.configured) return; // finished; our own hang-up or reboot
+  if (state.step === STEP.backup && state.backedUp) { state.transport = state.client = null; return; } // unplugged after saving
   if (state.resetting) return;          // a factory reset drops the link on purpose
   if (state.rebooting) return;          // the configure run's own final reboot
   const during = state.step === STEP.configure && state.runningStep;
@@ -1675,38 +1683,139 @@ function finish(results, inputs) {
   state.transport?.close().catch(() => {});
 }
 
+/** The settings worth noting in a companion's backup, from SELF_INFO. */
+function companionSettings(info) {
+  const rows = [];
+  if (info.radioFreqKHz) rows.push(['Radio (MHz,BW,SF,CR)', `${info.radioFreqKHz / 1000},${info.radioBw / 1000},${info.radioSf},${info.radioCr}`]);
+  if (info.txPower !== undefined) rows.push(['Transmit power (dBm)', String(info.txPower)]);
+  if (info.advLat || info.advLon) rows.push(['Location', `${info.advLat}, ${info.advLon}`]);
+  return rows;
+}
+
 /**
- * Saves the repeater's private key to a file before anything is changed.
- * Nothing this tool sends touches the key; the backup is for the day the
- * radio is reflashed or replaced, so it comes back as the same node.
+ * Reads the radio's private key and saves the backup file. Nothing is
+ * written to the radio. Works for both kinds: repeaters over the CLI,
+ * companions with the export command.
  */
+async function saveIdentityBackup({ client, kind, role = '', name = '', device = {}, selfInfo = {} }) {
+  const privateKey = kind === 'companion' ? await client.exportPrivateKey() : await client.getPrivateKey();
+  const settings = kind === 'companion' ? companionSettings(selfInfo) : await client.getSettingsSnapshot();
+  const text = backupText({ kind, role, name, privateKey, publicKey: selfInfo.publicKey ?? '', device, settings });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+  a.download = backupFilename(name);
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  return a.download;
+}
+
+/** The backup on Apply settings, before anything is changed. */
 async function backupKey() {
   const status = $('#backup-status');
+  status.textContent = 'Reading the key…';
   try {
-    const key = await state.client.getPrivateKey();
-    const name = $('#node-name').value.trim() || state.selfInfo.name || 'repeater';
-    const text = [
-      'MeshCore repeater identity backup',
-      `Node: ${name}`,
-      `Saved: ${new Date().toISOString()}`,
-      '',
-      'Keep this file private: anyone who has it can act as this node.',
-      '',
-      'To restore, in the serial console:',
-      `set prv.key ${key}`,
-      'reboot',
-      '',
-    ].join('\n');
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
-    a.download = `${name.replace(/[^\w.-]+/g, '_')}-identity.txt`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    status.textContent = 'Saved to your downloads. Keep it somewhere private.';
+    const file = await saveIdentityBackup({
+      client: state.client, kind: state.kind, role: state.role, device: state.device, selfInfo: state.selfInfo,
+      name: $('#node-name').value.trim() || state.selfInfo.name || '',
+    });
+    status.textContent = `Saved ${file} to your downloads. Keep it somewhere private.`;
   } catch (err) {
     status.textContent = `Could not read the key: ${err.message}`;
   }
 }
+
+// --- the backup-only path ----------------------------------------------------
+
+function renderBackupStep() {
+  state.backedUp = false;
+  const what = state.kind === 'companion' ? 'Companion' : (state.role ? state.role.replace(/^\w/, (c) => c.toUpperCase()) : 'Repeater');
+  $('#backup-device').textContent = [state.selfInfo.name || '(no name)', what, state.device.manufacturer, state.device.firmwareVersion && `firmware ${state.device.firmwareVersion}`].filter(Boolean).join(' · ');
+  $('#backup-only-status').textContent = '';
+  $('#backup-only-after').hidden = true;
+  $('#btn-backup-only').disabled = false;
+}
+
+async function backupOnly() {
+  const status = $('#backup-only-status');
+  const btn = $('#btn-backup-only');
+  btn.disabled = true;
+  status.textContent = 'Reading the key…';
+  try {
+    const file = await saveIdentityBackup({ client: state.client, kind: state.kind, role: state.role, name: state.selfInfo.name, device: state.device, selfInfo: state.selfInfo });
+    state.backedUp = true;
+    status.textContent = `Saved ${file} to your downloads. Keep it somewhere private.`;
+    $('#backup-only-after').hidden = false;
+    markNext(null);
+  } catch (err) {
+    status.textContent = `Could not read the key: ${err.message}`;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+/** Hangs up cleanly so the MeshCore app (or a flasher) can have the radio. */
+function backupFinish() {
+  if (state.transport) state.transport.onDisconnect = () => {};
+  state.transport?.close().catch(() => {});
+  state.transport = state.client = null;
+  goto(STEP.start);
+}
+
+/** From the backup page into the normal setup, on the same connection. */
+function backupThenSetup() {
+  state.path = 'existing';
+  goto(STEP.configure);
+  $('#node-name').focus();
+}
+
+// --- optional: back up before a fresh install (ESP32) -------------------------
+
+function renderPreBackup() {
+  const card = $('#prebackup-card');
+  if (!card) return;
+  card.hidden = !(state.board?.type === 'esp32' && state.fresh);
+  card.open = false;
+  $('#prebackup-status').textContent = '';
+}
+
+/**
+ * Connects over USB just long enough to read the key, then lets go of the
+ * port so Flash can pick it. Only reads; the radio is not changed.
+ */
+const preBackup = whileBusy(async () => {
+  const status = $('#prebackup-status');
+  const btn = $('#btn-prebackup');
+  let port;
+  try {
+    port = await MeshPort.request();
+  } catch (err) {
+    status.textContent = err.name === 'NotFoundError' ? 'No radio was picked.' : err.message;
+    return;
+  }
+  btn.disabled = true;
+  $('#btn-flash').disabled = true;
+  status.textContent = 'Talking to the radio…';
+  try {
+    await port.open();
+    let found;
+    try {
+      found = await detectOverSerial(port);
+    } catch {
+      status.textContent = "It didn't answer as a MeshCore radio over USB, so there's no identity to save from here. If it runs Meshtastic or nothing yet, go ahead and flash. A Bluetooth companion only talks over Bluetooth: use Back up a radio on the first screen.";
+      return;
+    }
+    status.textContent = 'Reading the key…';
+    const file = await saveIdentityBackup({ client: found.client, kind: found.kind, role: found.role, name: found.selfInfo?.name, device: found.device, selfInfo: found.selfInfo });
+    status.textContent = `Saved ${file} to your downloads. Keep it private. Now you can flash.`;
+    markNext('#btn-flash');
+  } catch (err) {
+    status.textContent = `Could not read the key: ${err.message}`;
+  } finally {
+    await port.close().catch(() => {});
+    btn.disabled = false;
+    $('#btn-flash').disabled = false;
+  }
+});
 
 // --- helpers --------------------------------------------------------------
 
@@ -1829,8 +1938,14 @@ function startExisting() { state.path = 'existing'; state.wipe = false; state.ro
 function startInstall() { state.path = 'install'; state.wipe = false; onRadioChoiceChanged(); goto(STEP.radio); }
 $('#btn-start-existing')?.addEventListener('click', startExisting);
 $('#btn-start-install')?.addEventListener('click', startInstall);
+function startBackup() { state.path = 'backup'; state.wipe = false; state.roleKey = ''; preferConnection(); goto(STEP.connect); }
 function startWipe() { state.path = 'install'; state.wipe = true; state.wiped = false; onRadioChoiceChanged(); goto(STEP.radio); }
 $('#btn-start-wipe')?.addEventListener('click', startWipe);
+$('#btn-start-backup')?.addEventListener('click', startBackup);
+$('#btn-backup-only')?.addEventListener('click', backupOnly);
+$('#btn-backup-finish')?.addEventListener('click', backupFinish);
+$('#btn-backup-setup')?.addEventListener('click', backupThenSetup);
+$('#btn-prebackup')?.addEventListener('click', preBackup);
 $('#reset-confirm')?.addEventListener('input', (e) => { $('#btn-reset').disabled = !resetConfirmed(e.target.value); });
 $('#btn-reset')?.addEventListener('click', whileBusy(doReset));
 $('#btn-start-over')?.addEventListener('click', () => {

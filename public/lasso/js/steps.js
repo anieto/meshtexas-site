@@ -12,7 +12,7 @@
  * the board, role, version or install mode moved on underneath it.
  */
 
-export const STEP = { start: 0, radio: 1, firmware: 2, flash: 3, connect: 4, configure: 5, done: 6 };
+export const STEP = { start: 0, radio: 1, firmware: 2, flash: 3, connect: 4, configure: 5, done: 6, backup: 7 };
 
 /* The two ways through. `install` flashes first; `existing` is a radio that
    already runs MeshCore, so it starts at connect and never sees the
@@ -20,11 +20,14 @@ export const STEP = { start: 0, radio: 1, firmware: 2, flash: 3, connect: 4, con
 export const PATHS = {
   install: [STEP.radio, STEP.firmware, STEP.flash, STEP.connect, STEP.configure, STEP.done],
   existing: [STEP.connect, STEP.configure, STEP.done],
+  // Only save the radio's identity to a file; nothing on it changes.
+  backup: [STEP.connect, STEP.backup],
 };
 
 /** The path a step implies when none was chosen (a deep link, a reload). */
 export function impliedPath(step) {
   if (step === STEP.start) return '';
+  if (step === STEP.backup) return 'backup';
   return step < STEP.connect ? 'install' : 'existing';
 }
 
@@ -33,7 +36,7 @@ export function impliedPath(step) {
    rest need a chosen board, a verified download or a connected radio, and
    `nearestReachable()` sends you to the furthest step your state actually
    supports rather than showing an empty screen. */
-export const SLUG = { start: 'start', radio: 'radio', firmware: 'firmware', flash: 'flash', connect: 'connect', configure: 'configure', done: 'done' };
+export const SLUG = { start: 'start', radio: 'radio', firmware: 'firmware', flash: 'flash', connect: 'connect', configure: 'configure', done: 'done', backup: 'backup' };
 export const STEP_BY_SLUG = Object.fromEntries(Object.entries(STEP).map(([k, n]) => [SLUG[k], n]));
 export const SLUG_BY_STEP = Object.fromEntries(Object.entries(STEP).map(([k, n]) => [n, SLUG[k]]));
 
@@ -59,6 +62,7 @@ export function reachable(state, step) {
     case STEP.flash:
       return downloadIsCurrent(state);
     case STEP.configure:
+    case STEP.backup:
       return Boolean(state.client);
     case STEP.done:
       return Boolean(state.configured);
