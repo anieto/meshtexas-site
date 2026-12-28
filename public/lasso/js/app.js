@@ -1943,6 +1943,7 @@ const doRestore = whileBusy(async () => {
   btn.disabled = true;
   problemBox.hidden = true;
   const wantName = !$('#restore-name-row').hidden && $('#restore-name').checked ? backup.name : '';
+  let pubAfter = '';
   try {
     if (state.kind === 'companion') {
       status.textContent = 'Restoring the key…';
@@ -1960,6 +1961,7 @@ const doRestore = whileBusy(async () => {
     } else {
       status.textContent = 'Restoring the key…';
       const pub = await state.client.setPrivateKey(backup.privateKey);
+      pubAfter = pub;
       if (backup.publicKey && pub !== backup.publicKey) {
         throw new Error(`the radio would use key ${shortKey(pub)}, not the backup's ${shortKey(backup.publicKey)}. Nothing changes until it reboots: unplug it now and ask on the Discord.`);
       }
@@ -1969,6 +1971,11 @@ const doRestore = whileBusy(async () => {
       status.textContent = `Restored. It's restarting as key ${shortKey(pub)}${wantName ? `, named ${wantName}` : ''}. To change its settings too, reconnect with "already runs MeshCore".`;
       $('#btn-restore-setup').hidden = true;
     }
+    // Show the radio as it is now, not as it was before the restore.
+    if (state.kind !== 'companion') state.selfInfo = { ...state.selfInfo, publicKey: pubAfter, ...(wantName ? { name: wantName } : {}) };
+    $('#restore-device').textContent = radioSummary();
+    const rows = $('#restore-kv').querySelectorAll('dd');
+    if (rows[1]) rows[1].textContent = `${state.selfInfo.name || '(no name)'} · ${kindLabel(state.kind, state.role)} · key ${shortKey(state.selfInfo.publicKey)}`;
     $('#restore-file').disabled = true;
     $('#restore-confirm').hidden = true;
     $('#restore-after').hidden = false;
