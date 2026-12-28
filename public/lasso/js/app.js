@@ -25,7 +25,7 @@ import { factoryReset, resetConfirmed, resetLosses } from './reset.js';
 import {
   STEP, SLUG, STEP_BY_SLUG, SLUG_BY_STEP, PATHS, impliedPath, reachable, nearestReachable, downloadIsCurrent,
 } from './steps.js';
-import { backupText, backupFilename, parseBackup, restoreProblem, kindLabel } from './backup.js';
+import { backupText, backupFilename, parseBackup, restoreProblem, sameIdentity, kindLabel, settingsSummary } from './backup.js';
 import {
   loadBoards, loadReleases, loadSourceReleases, releasesForRole, pickAsset, downloadFirmware, formatBytes,
   loadBootloaders, bootloaderOptions,
@@ -1902,11 +1902,22 @@ async function onRestoreFile() {
     return;
   }
   state.restoreFile = backup;
+  // Already this identity: only the name and settings can still be put back.
+  backup.same = sameIdentity(backup, radio);
+  $('#restore-ack-row').hidden = backup.same;
+  $('#restore-same-note').hidden = !backup.same;
+  $('#btn-restore').textContent = backup.same ? 'Restore settings' : 'Restore identity';
   $('#restore-current-key').textContent = shortKey(radio.publicKey);
   const nameRow = $('#restore-name-row');
   nameRow.hidden = !backup.name || backup.name === state.selfInfo.name;
   $('#restore-name-text').textContent = backup.name;
   $('#restore-name').checked = true;
+  const saved = { ...backup.settings };
+  if (state.kind === 'companion') delete saved.ownerInfo; // companions have no owner info
+  const summary = settingsSummary(saved);
+  $('#restore-settings-row').hidden = !summary;
+  $('#restore-settings-text').textContent = summary;
+  $('#restore-settings').checked = true;
   $('#restore-ack').checked = false;
   $('#restore-confirm').hidden = false;
   renderRestoreButton();
@@ -1914,7 +1925,11 @@ async function onRestoreFile() {
 
 function renderRestoreButton() {
   const btn = $('#btn-restore');
-  btn.disabled = !(state.restoreFile && $('#restore-ack').checked) || state.restored;
+  const f = state.restoreFile;
+  const ok = f && (f.same
+    ? (!$('#restore-name-row').hidden && $('#restore-name').checked) || (!$('#restore-settings-row').hidden && $('#restore-settings').checked)
+    : $('#restore-ack').checked);
+  btn.disabled = !ok || state.restored;
   markNext(btn.disabled ? null : '#btn-restore');
 }
 
@@ -1943,12 +1958,29 @@ const doRestore = whileBusy(async () => {
   btn.disabled = true;
   problemBox.hidden = true;
   const wantName = !$('#restore-name-row').hidden && $('#restore-name').checked ? backup.name : '';
+  const wantSettings = !$('#restore-settings-row').hidden && $('#restore-settings').checked ? backup.settings : null;
+  const settingsDone = [];
+  /** Saved radio settings, transmit power, location and owner info, each only if the file had it. */
+  const restoreSettings = async (client) => {
+    if (!wantSettings) return;
+    const s = wantSettings;
+    if (s.radio) { await client.setRadio(s.radio); settingsDone.push('radio settings'); }
+    if (s.txPowerDbm !== undefined) {
+      const max = state.selfInfo.maxTxPower || s.txPowerDbm;
+      await client.setTxPower(Math.min(s.txPowerDbm, max));
+      settingsDone.push(`${Math.min(s.txPowerDbm, max)} dBm`);
+    }
+    if (s.location) { await client.setLocation(s.location.lat, s.location.lon); settingsDone.push('location'); }
+    if (s.ownerInfo && state.kind !== 'companion' && state.ownerInfo !== null) { await client.setOwnerInfo(s.ownerInfo); settingsDone.push('owner info'); }
+  };
+  const settingsNote = () => (settingsDone.length ? ` Saved settings put back: ${settingsDone.join(', ')}.` : '');
   let pubAfter = '';
   try {
     if (state.kind === 'companion') {
-      status.textContent = 'Restoring the key…';
-      await state.client.importPrivateKey(backup.privateKey);
+      status.textContent = backup.same ? 'Restoring settings…' : 'Restoring the key…';
+      if (!backup.same) await state.client.importPrivateKey(backup.privateKey);
       if (wantName) await state.client.setName(wantName);
+      await restoreSettings(state.client);
       const info = await state.client.appStart();
       state.selfInfo = info;
       if (backup.publicKey && info.publicKey !== backup.publicKey) {
@@ -1956,19 +1988,20 @@ const doRestore = whileBusy(async () => {
       }
       await state.client.sendFloodAdvert().catch(() => {});
       state.restored = true;
-      status.textContent = `Restored. This radio is ${info.name || 'the node'} again, with key ${shortKey(info.publicKey)}, and it has announced itself to the mesh. Contacts and messages aren't in a backup, so they come back as the radio hears other nodes.`;
+      status.textContent = `Restored. This radio is ${info.name || 'the node'} again, with key ${shortKey(info.publicKey)}, and it has announced itself to the mesh.${settingsNote()} Contacts and messages aren't in a backup, so they come back as the radio hears other nodes.`;
       $('#btn-restore-setup').hidden = false;
     } else {
-      status.textContent = 'Restoring the key…';
-      const pub = await state.client.setPrivateKey(backup.privateKey);
+      status.textContent = backup.same ? 'Restoring settings…' : 'Restoring the key…';
+      const pub = backup.same ? state.selfInfo.publicKey : await state.client.setPrivateKey(backup.privateKey);
       pubAfter = pub;
       if (backup.publicKey && pub !== backup.publicKey) {
         throw new Error(`the radio would use key ${shortKey(pub)}, not the backup's ${shortKey(backup.publicKey)}. Nothing changes until it reboots: unplug it now and ask on the Discord.`);
       }
       if (wantName) await state.client.setName(wantName);
+      await restoreSettings(state.client);
       state.restored = true;
       await state.client.reboot();
-      status.textContent = `Restored. It's restarting as key ${shortKey(pub)}${wantName ? `, named ${wantName}` : ''}. To change its settings too, reconnect with "already runs MeshCore".`;
+      status.textContent = `Restored. It's restarting as key ${shortKey(pub)}${wantName ? `, named ${wantName}` : ''}.${settingsNote()} To change its settings too, reconnect with "already runs MeshCore".`;
       $('#btn-restore-setup').hidden = true;
     }
     // Show the radio as it is now, not as it was before the restore.
@@ -2167,6 +2200,8 @@ $('#btn-start-restore')?.addEventListener('click', startRestore);
 $('#btn-restore-install')?.addEventListener('click', startInstall);
 $('#restore-file')?.addEventListener('change', onRestoreFile);
 $('#restore-ack')?.addEventListener('change', renderRestoreButton);
+$('#restore-name')?.addEventListener('change', renderRestoreButton);
+$('#restore-settings')?.addEventListener('change', renderRestoreButton);
 $('#btn-restore-backup-first')?.addEventListener('click', () => backupBeforeRestore());
 $('#btn-restore')?.addEventListener('click', () => doRestore());
 $('#btn-restore-setup')?.addEventListener('click', backupThenSetup);

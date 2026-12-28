@@ -17,6 +17,7 @@ export const CMD = {
   SET_ADVERT_NAME: 8,
   SET_RADIO_PARAMS: 11,
   SET_RADIO_TX_POWER: 12,
+  SET_ADVERT_LATLON: 14,
   REBOOT: 19,
   DEVICE_QUERY: 22,
   EXPORT_PRIVATE_KEY: 23,
@@ -212,6 +213,16 @@ export class CompanionClient {
     buf[9] = sf;
     buf[10] = cr;
     return this.command([...buf], 'Set radio parameters');
+  }
+
+  /** The saved position adverts can carry, as degrees. */
+  setLocation(lat, lon) {
+    const buf = new Uint8Array(9);
+    buf[0] = CMD.SET_ADVERT_LATLON;
+    const v = new DataView(buf.buffer);
+    v.setInt32(1, Math.round(lat * 1e6), true);
+    v.setInt32(5, Math.round(lon * 1e6), true);
+    return this.command([...buf], 'Set location');
   }
 
   setTxPower(dbm) {

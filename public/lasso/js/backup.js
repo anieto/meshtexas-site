@@ -39,7 +39,7 @@ export function backupText({ kind, role = '', name = '', privateKey, publicKey =
     '',
   ];
   if (settings.length) {
-    lines.push('Settings when this was saved (for reference; restoring the key does not restore these):');
+    lines.push('Settings when this was saved (Lasso can put these back along with the key):');
     for (const [label, value] of settings) lines.push(`  ${label}: ${value}`);
     lines.push('');
   }
@@ -89,7 +89,50 @@ export function parseBackup(text) {
     kind,
     role,
     name: rawName === '(no name)' ? '' : rawName,
+    settings: parseSettings(t),
   };
+}
+
+const num = (v) => (v === undefined || v === '' || !Number.isFinite(Number(v)) ? null : Number(v));
+
+/**
+ * The "Settings when this was saved" rows, as values Lasso can send, each
+ * one range-checked; anything missing or odd is left out rather than sent.
+ */
+export function parseSettings(text) {
+  const rows = {};
+  const block = String(text).split(/^Settings when this was saved.*$/m)[1]?.split(/^\S/m)[0] ?? '';
+  for (const line of block.split('\n')) {
+    const m = line.match(/^\s+([^:]+):\s*(.*)$/);
+    if (m) rows[m[1].trim()] = m[2].trim();
+  }
+  const out = {};
+  const r = (rows['Radio (MHz,BW,SF,CR)'] ?? '').split(',').map(num);
+  if (r.length === 4 && r.every((v) => v !== null)) {
+    const [freqMHz, bwKHz, sf, cr] = r;
+    if (freqMHz >= 150 && freqMHz <= 2500 && bwKHz >= 7 && bwKHz <= 500 && Number.isInteger(sf) && sf >= 5 && sf <= 12 && Number.isInteger(cr) && cr >= 5 && cr <= 8) {
+      // Repeaters report the float they store (910.5250244); 3 decimals is what was set.
+      out.radio = { freqMHz: Math.round(freqMHz * 1000) / 1000, bwKHz: Math.round(bwKHz * 1000) / 1000, sf, cr };
+    }
+  }
+  const tx = num(rows['Transmit power (dBm)']);
+  if (tx !== null && Number.isInteger(tx) && tx >= -9 && tx <= 30) out.txPowerDbm = tx;
+  let lat = num(rows.Latitude);
+  let lon = num(rows.Longitude);
+  if (rows.Location) [lat, lon] = rows.Location.split(',').map(num);
+  if (lat !== null && lon !== null && lat !== undefined && lon !== undefined && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && !(lat === 0 && lon === 0)) out.location = { lat, lon };
+  if (rows['Owner info']) out.ownerInfo = rows['Owner info'].replace(/\|/g, '\n');
+  return out;
+}
+
+/** One line saying what restoring the settings would set. */
+export function settingsSummary(s) {
+  const parts = [];
+  if (s.radio) parts.push(`${s.radio.freqMHz} MHz · BW${s.radio.bwKHz} · SF${s.radio.sf} · CR${s.radio.cr}`);
+  if (s.txPowerDbm !== undefined) parts.push(`${s.txPowerDbm} dBm`);
+  if (s.location) parts.push(`location ${s.location.lat}, ${s.location.lon}`);
+  if (s.ownerInfo) parts.push('owner info');
+  return parts.join(', ');
 }
 
 /**
@@ -97,10 +140,11 @@ export function parseBackup(text) {
  * work on any firmware, but a restore is meant to bring back the same node,
  * so the firmware has to be the same kind the backup came from.
  */
+export function sameIdentity(backup, radio) {
+  return Boolean(backup.publicKey && radio.publicKey && backup.publicKey === radio.publicKey.toLowerCase());
+}
+
 export function restoreProblem(backup, radio) {
-  if (backup.publicKey && radio.publicKey && backup.publicKey === radio.publicKey.toLowerCase()) {
-    return 'This radio already has this identity. There is nothing to restore.';
-  }
   if (!backup.kind) return '';
   const want = kindLabel(backup.kind, backup.role);
   const have = kindLabel(radio.kind, radio.role);

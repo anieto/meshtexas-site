@@ -487,7 +487,9 @@ import { site } from "../../data/site";
     <p id="restore-problem" class="error-text" role="alert" hidden></p>
     <div id="restore-confirm" hidden>
       <p class="field check" id="restore-name-row"><label for="restore-name"><input id="restore-name" type="checkbox" checked> Also set the name back to <strong id="restore-name-text"></strong></label></p>
-      <p class="field check"><label for="restore-ack"><input id="restore-ack" type="checkbox"> I understand this radio's current identity (key <code id="restore-current-key"></code>) will be replaced.</label></p>
+      <p class="field check" id="restore-settings-row"><label for="restore-settings"><input id="restore-settings" type="checkbox" checked> Also put back the settings saved in the file: <span id="restore-settings-text"></span></label></p>
+      <p class="hint" id="restore-same-note" hidden>This radio already has this identity, so the key stays as it is. Lasso only puts back the name and settings you tick.</p>
+      <p class="field check" id="restore-ack-row"><label for="restore-ack"><input id="restore-ack" type="checkbox"> I understand this radio's current identity (key <code id="restore-current-key"></code>) will be replaced.</label></p>
       <p class="hint">Want a way back? <button type="button" class="linklike" id="btn-restore-backup-first">Back up the current identity first</button>.</p>
       <p class="actions"><button id="btn-restore" class="btn primary big" type="button" disabled>Restore identity</button></p>
     </div>
