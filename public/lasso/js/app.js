@@ -1036,6 +1036,27 @@ async function detectOverSerial(port) {
   }
 }
 
+/*
+ * MeshCore prints a banner like "Firmware: v1.19.0 ... Repeater ID: 0C06..."
+ * when it starts. Seeing one means the right firmware is there and simply
+ * hasn't started answering yet, which is normal on the first boot after a
+ * fresh install (it formats its storage first).
+ */
+const BOOT_BANNER = /Firmware:\s*v\d|Repeater ID:|Room ID:|SPIFFS/i;
+
+/** detectOverSerial(), retried a couple of times while the radio is still booting. */
+async function detectWhileBooting(port, onWait = () => {}) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await detectOverSerial(port);
+    } catch (err) {
+      if (attempt >= 2 || !BOOT_BANNER.test(port.rxExcerpt(400))) throw err;
+      onWait();
+      await new Promise((r) => setTimeout(r, 5000));
+    }
+  }
+}
+
 async function connectSerial() {
   $('#connect-error').hidden = true;
   let port;
@@ -1066,7 +1087,7 @@ async function connectSerial() {
   setBusy(true, 'Talking to the radio…');
   try {
     await port.open();
-    const found = await detectOverSerial(port);
+    const found = await detectWhileBooting(port, () => setBusy(true, 'The radio is still starting up. A first boot after a fresh install takes a little longer…'));
     port.onDisconnect = handleDisconnect;
     adopt(port, found);
   } catch (err) {
@@ -1087,6 +1108,7 @@ async function connectSerial() {
 }
 
 async function connectBle() {
+  if ($('#ble-pin-hint') && state.cap?.canBle) $('#ble-pin-hint').hidden = false;
   $('#connect-error').hidden = true;
   let transport;
   try {
@@ -1167,7 +1189,7 @@ function adopt(transport, found) {
   renderObserverField();
 
   const input = $('#node-name');
-  if (!input.value && state.selfInfo.name) input.value = state.selfInfo.name;
+  input.value = state.selfInfo.name || ''; // never a name left over from an earlier radio
   refreshCommands();
   renderReset();
   if (wipeFailed) {
@@ -1508,8 +1530,9 @@ function updateBleNotes() {
   // The USB button is a dead end for Bluetooth firmware; with no Bluetooth
   // either, the note above is the only useful thing on the step.
   $('#btn-serial').hidden = !cap.canSerial || stuck;
-  const usbRole = ['companionUsb', 'repeater', 'roomServer'].includes(state.roleKey);
-  $('#ble-pin-hint').hidden = !cap.canBle || stuck || usbRole;
+  // Only for Bluetooth firmware; with no role known yet (the "already runs
+  // MeshCore" and backup paths) it appears once Bluetooth is pressed.
+  $('#ble-pin-hint').hidden = !cap.canBle || stuck || state.roleKey !== 'companionBle';
 }
 
 function applyCapability(cap) {
@@ -1799,7 +1822,7 @@ const preBackup = whileBusy(async () => {
     await port.open();
     let found;
     try {
-      found = await detectOverSerial(port);
+      found = await detectWhileBooting(port, () => { status.textContent = 'The radio is still starting up…'; });
     } catch {
       status.textContent = "It didn't answer as a MeshCore radio over USB, so there's no identity to save from here. If it runs Meshtastic or nothing yet, go ahead and flash. A Bluetooth companion only talks over Bluetooth: use Back up a radio on the first screen.";
       return;
