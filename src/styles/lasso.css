@@ -73,11 +73,12 @@
   display: block; margin-bottom: 6px; font-weight: 600; color: var(--text); font-size: 0.95rem;
 }
 #lasso .field .hint { display: block; margin-top: 6px; }
-#lasso input[type="text"], #lasso input[type="search"], #lasso input[type="password"], #lasso select {
+#lasso input[type="text"], #lasso input[type="search"], #lasso input[type="password"], #lasso select, #lasso textarea {
   width: 100%; border: 1px solid var(--border); border-radius: var(--radius);
   background-color: var(--bg); color: var(--text); padding: 12px 14px;
   font: inherit; font-size: 1rem;
 }
+#lasso textarea { min-height: 84px; resize: vertical; font: inherit; line-height: 1.45; }
 #lasso select {
   appearance: none; -webkit-appearance: none; padding-right: 40px;
   background-image:
@@ -86,7 +87,7 @@
   background-position: calc(100% - 20px) 50%, calc(100% - 15px) 50%;
   background-size: 5px 5px, 5px 5px; background-repeat: no-repeat;
 }
-#lasso input:focus, #lasso select:focus { outline: none; border-color: var(--accent); }
+#lasso input:focus, #lasso select:focus, #lasso textarea:focus { outline: none; border-color: var(--accent); }
 #lasso .field.check > label { display: flex; gap: 10px; align-items: center; }
 #lasso input[type="checkbox"], #lasso input[type="radio"] { width: 18px; height: 18px; accent-color: var(--button-blue); flex: none; }
 
