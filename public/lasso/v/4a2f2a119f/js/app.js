@@ -66,9 +66,9 @@ function defaultNext(step) {
       if (!$('#progress-retry').hidden) return '#progress-retry';
       return wipePending() ? '#btn-reset' : '#btn-apply';
     case STEP.backup:
-      return $('#backup-only-after').hidden ? '#btn-backup-only' : null;
+      return $('#backup-only-after').hidden ? '#btn-backup-only' : '#btn-backup-finish';
     case STEP.restore:
-      return null;
+      return restoreNext();
     default: return null;
   }
 }
@@ -1827,7 +1827,7 @@ async function backupOnly() {
     state.backedUp = true;
     status.textContent = `Saved ${file} to your downloads. Keep it somewhere private.`;
     $('#backup-only-after').hidden = false;
-    markNext(null);
+    markNext('#btn-backup-finish');
   } catch (err) {
     status.textContent = `Could not read the key: ${err.message}`;
   } finally {
@@ -1950,7 +1950,21 @@ function renderRestoreButton() {
     ? (!$('#restore-name-row').hidden && $('#restore-name').checked) || (!$('#restore-settings-row').hidden && $('#restore-settings').checked)
     : $('#restore-ack').checked);
   btn.disabled = !ok || state.restored;
-  markNext(btn.disabled ? null : '#btn-restore');
+  markNext(restoreNext());
+}
+
+/**
+ * The restore step's next thing: choose the file, tick the "I understand"
+ * box, press Restore, then set the radio up (a restore brings back the
+ * identity, not channels). Nothing while the file is for other firmware.
+ */
+function restoreNext() {
+  if (state.restored) return '#btn-restore-setup';
+  const f = state.restoreFile;
+  if (!f) return '#restore-file';
+  if (!$('#restore-problem').hidden) return null;
+  if (!$('#btn-restore').disabled) return '#btn-restore';
+  return f.same ? null : '#restore-ack-row';
 }
 
 async function backupBeforeRestore() {
@@ -2008,7 +2022,9 @@ const doRestore = whileBusy(async () => {
       }
       await state.client.sendFloodAdvert().catch(() => {});
       state.restored = true;
-      status.textContent = `Restored. This radio is ${info.name || 'the node'} again, with key ${shortKey(info.publicKey)}, and it has announced itself to the mesh.${settingsNote()} Contacts and messages aren't in a backup, so they come back as the radio hears other nodes.`;
+      status.textContent = backup.same
+        ? `Done. The identity was already right (key ${shortKey(info.publicKey)}).${settingsNote()}`
+        : `Restored. This radio is ${info.name || 'the node'} again, with key ${shortKey(info.publicKey)}, and it has announced itself to the mesh.${settingsNote()} Contacts and messages aren't in a backup, so they come back as the radio hears other nodes.`;
       $('#btn-restore-setup').hidden = false;
     } else {
       status.textContent = backup.same ? 'Restoring settings…' : 'Restoring the key…';
@@ -2021,7 +2037,9 @@ const doRestore = whileBusy(async () => {
       await restoreSettings(state.client);
       state.restored = true;
       await state.client.reboot();
-      status.textContent = `Restored. It's restarting as key ${shortKey(pub)}${wantName ? `, named ${wantName}` : ''}.${settingsNote()} To change its settings too, reconnect with "already runs MeshCore".`;
+      status.textContent = backup.same
+        ? `Done. The identity was already right (key ${shortKey(pub)}); it's restarting.${settingsNote()}`
+        : `Restored. It's restarting as key ${shortKey(pub)}${wantName ? `, named ${wantName}` : ''}.${settingsNote()} To change its settings too, reconnect with "already runs MeshCore".`;
       $('#btn-restore-setup').hidden = true;
     }
     // Show the radio as it is now, not as it was before the restore.
@@ -2032,7 +2050,7 @@ const doRestore = whileBusy(async () => {
     $('#restore-file').disabled = true;
     $('#restore-confirm').hidden = true;
     $('#restore-after').hidden = false;
-    markNext(null);
+    markNext(restoreNext());
   } catch (err) {
     problemBox.textContent = `The restore didn't finish: ${err.message}`;
     problemBox.hidden = false;
@@ -2218,7 +2236,7 @@ $('#btn-start-wipe')?.addEventListener('click', startWipe);
 $('#btn-start-backup')?.addEventListener('click', startBackup);
 $('#btn-start-restore')?.addEventListener('click', startRestore);
 $('#btn-restore-install')?.addEventListener('click', startInstall);
-$('#restore-file')?.addEventListener('change', onRestoreFile);
+$('#restore-file')?.addEventListener('change', () => onRestoreFile().finally(() => markNext(restoreNext())));
 $('#restore-ack')?.addEventListener('change', renderRestoreButton);
 $('#restore-name')?.addEventListener('change', renderRestoreButton);
 $('#restore-settings')?.addEventListener('change', renderRestoreButton);

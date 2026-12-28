@@ -451,7 +451,7 @@
 
 /* The browser clips a file input to its own box; leave room for the
    button's hover lift and the next-step glow. */
-#lasso input[type="file"] { padding: 4px 6px 4px 4px; margin: -4px -6px -4px -4px; overflow: visible; }
+#lasso input[type="file"] { padding: 16px 20px 16px 16px; margin: -16px -20px -16px -16px; }
 /* Next-step glow on the file picker's button and on a checkbox row. */
 #lasso input[type="file"].is-next:not(:disabled)::file-selector-button {
   box-shadow:
