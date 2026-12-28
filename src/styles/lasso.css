@@ -457,8 +457,13 @@
   box-shadow:
     0 0 0 1.5px color-mix(in srgb, var(--orange-bright, #f28c28) 85%, transparent),
     0 0 10px 2px color-mix(in srgb, var(--orange-bright, #f28c28) 35%, transparent);
-  animation: lasso-next-glow 2.4s ease-in-out infinite alternate;
+  animation: lasso-next-glow-tight 2.4s ease-in-out infinite alternate;
 }
 #lasso input[type="file"].is-next { box-shadow: none; animation: none; }
+/* Tighter than lasso-next-glow: the input clips anything past its padding. */
+@keyframes lasso-next-glow-tight {
+  from { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--orange-bright, #f28c28) 70%, transparent), 0 0 4px 1px color-mix(in srgb, var(--orange-bright, #f28c28) 22%, transparent); }
+  to { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--orange-bright, #f28c28) 95%, transparent), 0 0 9px 2px color-mix(in srgb, var(--orange-bright, #f28c28) 40%, transparent); }
+}
 #lasso .field.check.is-next { border-radius: 10px; padding: 6px 10px; margin-inline: -10px; }
 @media (prefers-reduced-motion: reduce) { #lasso input[type="file"].is-next::file-selector-button { animation: none; } }
