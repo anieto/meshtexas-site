@@ -21,7 +21,7 @@ export function backupFilename(name, date = new Date()) {
 export function backupText({ kind, role = '', name = '', privateKey, publicKey = '', device = {}, settings = [], date = new Date() }) {
   const key = String(privateKey ?? '').toLowerCase();
   if (!KEY_RE.test(key)) throw new Error('the radio returned a key in an unexpected format');
-  const what = kind === 'companion' ? 'Companion' : role ? role.replace(/^\w/, (c) => c.toUpperCase()) : 'Repeater';
+  const what = kindLabel(kind, role).replace(/^\w/, (c) => c.toUpperCase());
   const lines = [
     'MeshCore radio identity backup (made with Lasso)',
     '',
@@ -63,4 +63,49 @@ export function backupText({ kind, role = '', name = '', privateKey, publicKey =
     '',
   );
   return lines.join('\n');
+}
+
+/** "companion" | "repeater" | "room server", from what the radio reports. */
+export function kindLabel(kind, role = '') {
+  if (kind === 'companion') return 'companion';
+  return /room/i.test(role) ? 'room server' : 'repeater';
+}
+
+/**
+ * Reads a backup file: this format, and the older repeater-only one that
+ * had just "set prv.key <key>". Throws when there's no usable key.
+ */
+export function parseBackup(text) {
+  const t = String(text ?? '');
+  const key = (t.match(/^\s*([0-9a-fA-F]{128})\s*$/m) ?? t.match(/set prv\.key\s+([0-9a-fA-F]{128})/))?.[1]?.toLowerCase();
+  if (!key) throw new Error("This doesn't look like a Lasso backup file: there's no private key in it.");
+  const type = t.match(/^Type:\s*(.+)$/m)?.[1].trim() ?? (/repeater identity backup/i.test(t) ? 'Repeater' : '');
+  const kind = /companion/i.test(type) ? 'companion' : /room|repeater/i.test(type) ? 'repeater' : '';
+  const role = kind === 'repeater' ? (/room/i.test(type) ? 'room_server' : 'repeater') : '';
+  const rawName = t.match(/^Node:\s*(.+)$/m)?.[1].trim() ?? '';
+  return {
+    privateKey: key,
+    publicKey: t.match(/^Public key:\s*([0-9a-fA-F]{64})/m)?.[1].toLowerCase() ?? '',
+    kind,
+    role,
+    name: rawName === '(no name)' ? '' : rawName,
+  };
+}
+
+/**
+ * Why this backup can't go on this radio, or ''. The identity itself would
+ * work on any firmware, but a restore is meant to bring back the same node,
+ * so the firmware has to be the same kind the backup came from.
+ */
+export function restoreProblem(backup, radio) {
+  if (backup.publicKey && radio.publicKey && backup.publicKey === radio.publicKey.toLowerCase()) {
+    return 'This radio already has this identity. There is nothing to restore.';
+  }
+  if (!backup.kind) return '';
+  const want = kindLabel(backup.kind, backup.role);
+  const have = kindLabel(radio.kind, radio.role);
+  if (want !== have) {
+    return `This backup came from a ${want}, but the connected radio runs ${have} firmware. Flash it with ${want} firmware first (Install MeshCore on the first screen), then restore.`;
+  }
+  return '';
 }

@@ -25,7 +25,7 @@ import { factoryReset, resetConfirmed, resetLosses } from './reset.js';
 import {
   STEP, SLUG, STEP_BY_SLUG, SLUG_BY_STEP, PATHS, impliedPath, reachable, nearestReachable, downloadIsCurrent,
 } from './steps.js';
-import { backupText, backupFilename } from './backup.js';
+import { backupText, backupFilename, parseBackup, restoreProblem, kindLabel } from './backup.js';
 import {
   loadBoards, loadReleases, loadSourceReleases, releasesForRole, pickAsset, downloadFirmware, formatBytes,
   loadBootloaders, bootloaderOptions,
@@ -67,6 +67,8 @@ function defaultNext(step) {
       return wipePending() ? '#btn-reset' : '#btn-apply';
     case STEP.backup:
       return $('#backup-only-after').hidden ? '#btn-backup-only' : null;
+    case STEP.restore:
+      return null;
     default: return null;
   }
 }
@@ -108,6 +110,8 @@ const state = {
   resetting: false, // a factory reset is running; its disconnect is expected
   rebooting: false, // the configure run sent its final reboot
   backedUp: false,  // the backup-only path saved its file
+  restoreFile: null, // parseBackup() of the chosen file
+  restored: false,  // the restore went through
   runningStep: '',  // label of the configure step in progress, for disconnect messages
 };
 
@@ -148,6 +152,8 @@ function render(step) {
   const onPath = PATHS[state.path] ?? PATHS.install;
   const dfu = $('#connect-dfu-note');
   if (dfu) dfu.hidden = state.path === 'install';
+  const restoreNote = $('#connect-restore-note');
+  if (restoreNote) restoreNote.hidden = state.path !== 'restore';
   const installLi = $('.rail li[data-step="3"]');
   if (installLi) installLi.textContent = state.wipe ? 'Wipe and install' : 'Install';
   // The clean-wipe path explains why it asks for a board; the normal intro's
@@ -1207,6 +1213,7 @@ function adopt(transport, found) {
   const after = $('#connect-after-reset');
   if (after) after.hidden = true;
   if (state.path === 'backup') { renderBackupStep(); goto(STEP.backup); return; }
+  if (state.path === 'restore') { renderRestoreStep(); goto(STEP.restore); return; }
   goto(STEP.configure);
   input.focus();
 }
@@ -1283,6 +1290,7 @@ async function doReset() {
 function handleDisconnect() {
   if (state.step === STEP.done || state.configured) return; // finished; our own hang-up or reboot
   if (state.step === STEP.backup && state.backedUp) { state.transport = state.client = null; return; } // unplugged after saving
+  if (state.step === STEP.restore && state.restored) { state.transport = state.client = null; return; } // the restore's own reboot
   if (state.resetting) return;          // a factory reset drops the link on purpose
   if (state.rebooting) return;          // the configure run's own final reboot
   const during = state.step === STEP.configure && state.runningStep;
@@ -1839,6 +1847,140 @@ function backupThenSetup() {
   $('#node-name').focus();
 }
 
+// --- the restore path ----------------------------------------------------------
+
+function radioSummary() {
+  const what = kindLabel(state.kind, state.role);
+  return [state.selfInfo.name || '(no name)', what.replace(/^\w/, (c) => c.toUpperCase()), state.device.manufacturer, state.device.firmwareVersion && `firmware ${state.device.firmwareVersion}`].filter(Boolean).join(' · ');
+}
+
+const shortKey = (k) => (k ? `${k.slice(0, 8)}…${k.slice(-4)}` : 'unknown');
+
+function renderRestoreStep() {
+  state.restoreFile = null;
+  state.restored = false;
+  $('#restore-device').textContent = radioSummary();
+  $('#restore-file').value = '';
+  $('#restore-file').disabled = false;
+  $('#restore-summary').hidden = true;
+  $('#restore-confirm').hidden = true;
+  $('#restore-problem').hidden = true;
+  $('#restore-status').textContent = '';
+  $('#restore-after').hidden = true;
+  $('#restore-ack').checked = false;
+  renderRestoreButton();
+}
+
+async function onRestoreFile() {
+  const input = $('#restore-file');
+  const problemBox = $('#restore-problem');
+  state.restoreFile = null;
+  $('#restore-summary').hidden = true;
+  $('#restore-confirm').hidden = true;
+  problemBox.hidden = true;
+  const file = input.files?.[0];
+  if (!file) return;
+  let backup;
+  try {
+    if (file.size > 64 * 1024) throw new Error("That file is too big to be a Lasso backup.");
+    backup = parseBackup(await file.text());
+  } catch (err) {
+    problemBox.textContent = err.message;
+    problemBox.hidden = false;
+    return;
+  }
+  const radio = { kind: state.kind, role: state.role, publicKey: state.selfInfo.publicKey ?? '' };
+  renderKv($('#restore-kv'), [
+    ['In the backup', `${backup.name || '(no name)'} · ${backup.kind ? kindLabel(backup.kind, backup.role) : 'kind not recorded'} · key ${shortKey(backup.publicKey)}`],
+    ['On this radio now', `${state.selfInfo.name || '(no name)'} · ${kindLabel(state.kind, state.role)} · key ${shortKey(radio.publicKey)}`],
+  ]);
+  $('#restore-summary').hidden = false;
+  const problem = restoreProblem(backup, radio);
+  if (problem) {
+    problemBox.textContent = problem;
+    problemBox.hidden = false;
+    return;
+  }
+  state.restoreFile = backup;
+  $('#restore-current-key').textContent = shortKey(radio.publicKey);
+  const nameRow = $('#restore-name-row');
+  nameRow.hidden = !backup.name || backup.name === state.selfInfo.name;
+  $('#restore-name-text').textContent = backup.name;
+  $('#restore-name').checked = true;
+  $('#restore-ack').checked = false;
+  $('#restore-confirm').hidden = false;
+  renderRestoreButton();
+}
+
+function renderRestoreButton() {
+  const btn = $('#btn-restore');
+  btn.disabled = !(state.restoreFile && $('#restore-ack').checked) || state.restored;
+  markNext(btn.disabled ? null : '#btn-restore');
+}
+
+async function backupBeforeRestore() {
+  const status = $('#restore-status');
+  status.textContent = 'Reading the current key…';
+  try {
+    const file = await saveIdentityBackup({ client: state.client, kind: state.kind, role: state.role, name: state.selfInfo.name, device: state.device, selfInfo: state.selfInfo });
+    status.textContent = `Saved the current identity as ${file}.`;
+  } catch (err) {
+    status.textContent = `Could not read the current key: ${err.message}`;
+  }
+}
+
+/**
+ * Companions take the key at once, so the new public key is read back and
+ * checked, then the node announces itself. Repeaters and room servers say
+ * which public key they will use, which is checked before they reboot.
+ */
+const doRestore = whileBusy(async () => {
+  const backup = state.restoreFile;
+  if (!backup) return;
+  const status = $('#restore-status');
+  const problemBox = $('#restore-problem');
+  const btn = $('#btn-restore');
+  btn.disabled = true;
+  problemBox.hidden = true;
+  const wantName = !$('#restore-name-row').hidden && $('#restore-name').checked ? backup.name : '';
+  try {
+    if (state.kind === 'companion') {
+      status.textContent = 'Restoring the key…';
+      await state.client.importPrivateKey(backup.privateKey);
+      if (wantName) await state.client.setName(wantName);
+      const info = await state.client.appStart();
+      state.selfInfo = info;
+      if (backup.publicKey && info.publicKey !== backup.publicKey) {
+        throw new Error(`the radio now reports key ${shortKey(info.publicKey)}, not the backup's ${shortKey(backup.publicKey)}. Try again, or ask on the Discord.`);
+      }
+      await state.client.sendFloodAdvert().catch(() => {});
+      state.restored = true;
+      status.textContent = `Restored. This radio is ${info.name || 'the node'} again, with key ${shortKey(info.publicKey)}, and it has announced itself to the mesh. Contacts and messages aren't in a backup, so they come back as the radio hears other nodes.`;
+      $('#btn-restore-setup').hidden = false;
+    } else {
+      status.textContent = 'Restoring the key…';
+      const pub = await state.client.setPrivateKey(backup.privateKey);
+      if (backup.publicKey && pub !== backup.publicKey) {
+        throw new Error(`the radio would use key ${shortKey(pub)}, not the backup's ${shortKey(backup.publicKey)}. Nothing changes until it reboots: unplug it now and ask on the Discord.`);
+      }
+      if (wantName) await state.client.setName(wantName);
+      state.restored = true;
+      await state.client.reboot();
+      status.textContent = `Restored. It's restarting as key ${shortKey(pub)}${wantName ? `, named ${wantName}` : ''}. To change its settings too, reconnect with "already runs MeshCore".`;
+      $('#btn-restore-setup').hidden = true;
+    }
+    $('#restore-file').disabled = true;
+    $('#restore-confirm').hidden = true;
+    $('#restore-after').hidden = false;
+    markNext(null);
+  } catch (err) {
+    problemBox.textContent = `The restore didn't finish: ${err.message}`;
+    problemBox.hidden = false;
+    status.textContent = '';
+    btn.disabled = false;
+  }
+});
+
 // --- optional: back up before a fresh install (ESP32) -------------------------
 
 function renderPreBackup() {
@@ -2009,10 +2151,19 @@ function startExisting() { state.path = 'existing'; state.wipe = false; state.ro
 function startInstall() { state.path = 'install'; state.wipe = false; onRadioChoiceChanged(); goto(STEP.radio); }
 $('#btn-start-existing')?.addEventListener('click', startExisting);
 $('#btn-start-install')?.addEventListener('click', startInstall);
+function startRestore() { state.path = 'restore'; state.wipe = false; state.roleKey = ''; preferConnection(); goto(STEP.connect); }
 function startBackup() { state.path = 'backup'; state.wipe = false; state.roleKey = ''; preferConnection(); goto(STEP.connect); }
 function startWipe() { state.path = 'install'; state.wipe = true; state.wiped = false; onRadioChoiceChanged(); goto(STEP.radio); }
 $('#btn-start-wipe')?.addEventListener('click', startWipe);
 $('#btn-start-backup')?.addEventListener('click', startBackup);
+$('#btn-start-restore')?.addEventListener('click', startRestore);
+$('#btn-restore-install')?.addEventListener('click', startInstall);
+$('#restore-file')?.addEventListener('change', onRestoreFile);
+$('#restore-ack')?.addEventListener('change', renderRestoreButton);
+$('#btn-restore-backup-first')?.addEventListener('click', () => backupBeforeRestore());
+$('#btn-restore')?.addEventListener('click', () => doRestore());
+$('#btn-restore-setup')?.addEventListener('click', backupThenSetup);
+$('#btn-restore-finish')?.addEventListener('click', backupFinish);
 $('#btn-backup-only')?.addEventListener('click', backupOnly);
 $('#btn-backup-finish')?.addEventListener('click', backupFinish);
 $('#btn-backup-setup')?.addEventListener('click', backupThenSetup);

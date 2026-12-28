@@ -20,6 +20,7 @@ export const CMD = {
   REBOOT: 19,
   DEVICE_QUERY: 22,
   EXPORT_PRIVATE_KEY: 23,
+  IMPORT_PRIVATE_KEY: 24,
   GET_CONTACT_BY_KEY: 30,
   GET_CHANNEL: 31,
   SET_CHANNEL: 32,
@@ -180,6 +181,17 @@ export class CompanionClient {
     if (frame[0] === RESP.DISABLED) throw new Error('this firmware was built without private key export, so Lasso cannot read the key. The MeshCore app may still be able to.');
     if (frame[0] !== RESP.PRIVATE_KEY || frame.length < 65) throw new Error(`Export key: unexpected response 0x${frame[0].toString(16)}`);
     return [...frame.subarray(1, 65)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  /** Puts a saved 64-byte key back. Takes effect at once (no reboot). */
+  async importPrivateKey(hex) {
+    if (!/^[0-9a-f]{128}$/i.test(hex)) throw new Error('Restore: the key is not 128 hex characters');
+    const bytes = hex.match(/../g).map((b) => parseInt(b, 16));
+    const frame = await this.request([CMD.IMPORT_PRIVATE_KEY, ...bytes]);
+    if (frame[0] === RESP.OK) return;
+    if (frame[0] === RESP.DISABLED) throw new Error('this firmware was built without private key import, so the key cannot be restored on it');
+    if (frame[0] === RESP.ERR) throw new Error(frame[1] === 6 ? 'the radio could not save the key' : 'the radio rejected the key as invalid');
+    throw new Error(`Restore: unexpected response 0x${frame[0].toString(16)}`);
   }
 
   setName(name) {

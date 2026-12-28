@@ -212,6 +212,18 @@ export class RepeaterClient {
     return rows;
   }
 
+  /**
+   * Puts a saved key back. The firmware answers with the public key it
+   * will use after a reboot; that is returned so it can be checked.
+   */
+  async setPrivateKey(hex) {
+    if (!/^[0-9a-f]{128}$/i.test(hex)) throw new Error('Restore: the key is not 128 hex characters');
+    const reply = await this.send(`set prv.key ${hex.toLowerCase()}`);
+    const m = reply.match(/New pubkey:\s*([0-9a-fA-F]{64})/);
+    if (!m) throw new Error(/bad key/i.test(reply) ? 'the radio rejected the key as invalid' : `Restore: ${reply.slice(0, 60)}`);
+    return m[1].toLowerCase();
+  }
+
   setName(name) {
     return this.command(`set name ${name}`, 'Set node name');
   }
