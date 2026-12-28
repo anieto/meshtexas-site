@@ -3,6 +3,9 @@
 # (a cheap 304 when unchanged) instead of the zone's 4-hour browser cache.
 /lasso/js/*
   Cache-Control: no-cache
+# Versioned copies never change once published.
+/lasso/v/*
+  Cache-Control: public, max-age=31536000, immutable
 /lasso/config.json
   Cache-Control: no-cache
 /lasso/region-scopes/*
