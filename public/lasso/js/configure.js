@@ -362,7 +362,7 @@ export function chooseBrokerSlot(presets, preset, mode = 'free') {
  * what it is. Wi-Fi is skipped when no network was typed, so a re-run on a
  * working observer keeps its connection.
  */
-export function observerSteps(client, { ssid = '', password = '', iata, preset, slotMode = 'free', networkName = 'network' }) {
+export function observerSteps(client, { ssid = '', password = '', iata, currentIata = '', preset, slotMode = 'free', networkName = 'network' }) {
   const steps = [];
   if (ssid) {
     steps.push({
@@ -376,7 +376,12 @@ export function observerSteps(client, { ssid = '', password = '', iata, preset, 
   }
   steps.push({
     label: 'Set observer region code',
-    run: async () => { await client.setMqttIata(iata); return iata.toUpperCase(); },
+    run: async () => {
+      // Unchanged: skip it, since setting it drops every broker connection.
+      if (currentIata && currentIata.toUpperCase() === iata.toUpperCase()) return `${iata.toUpperCase()}, already set`;
+      await client.setMqttIata(iata);
+      return iata.toUpperCase();
+    },
   });
   steps.push({
     label: `Connect to the ${networkName} broker`,

@@ -96,8 +96,8 @@ export class RepeaterClient {
   }
 
   /** Like send(), but anything other than an OK reply is a thrown failure. */
-  async command(cmd, label) {
-    const reply = await this.send(cmd);
+  async command(cmd, label, { timeout } = {}) {
+    const reply = await this.send(cmd, timeout ? { timeout } : undefined);
     if (!SUCCESS.test(reply)) throw new Error(`${label}: ${reply}`);
     return reply;
   }
@@ -318,7 +318,9 @@ export class RepeaterClient {
   /** Exactly three letters or digits; the firmware upper-cases it. */
   setMqttIata(code) {
     if (!/^[A-Za-z0-9]{3}$/.test(code)) return Promise.reject(new Error('Region code: three letters or digits'));
-    return this.command(`set mqtt.iata ${code.toUpperCase()}`, 'Set region code');
+    // The firmware restarts every broker connection before it answers,
+    // which takes a while when it's online.
+    return this.command(`set mqtt.iata ${code.toUpperCase()}`, 'Set region code', { timeout: 20000 });
   }
 
   /**
@@ -326,7 +328,7 @@ export class RepeaterClient {
    * "(won't connect: 2-slot limit on this hardware)", so it is returned.
    */
   setMqttSlotPreset(slot, preset) {
-    return this.command(`set mqtt${slot}.preset ${preset}`, `Set broker slot ${slot}`);
+    return this.command(`set mqtt${slot}.preset ${preset}`, `Set broker slot ${slot}`, { timeout: 20000 }); // restarts that slot's connection first
   }
 
   /** Lets one region flood; only needed on firmware 1.14.x and older. */

@@ -1310,7 +1310,8 @@ function preferConnection() {
   serial.classList.toggle('primary', !wantsBle);
   ble.classList.toggle('primary', wantsBle);
   if (!note) return;
-  if (!state.roleKey) { note.hidden = true; return; }
+  // Only after this run flashed something; otherwise the role is a guess.
+  if (!state.roleKey || state.path !== 'install') { note.hidden = true; return; }
   note.hidden = false;
   note.textContent = wantsBle
     ? 'You flashed Companion Bluetooth firmware, which has no USB interface. Use Bluetooth.'
@@ -1431,7 +1432,7 @@ function observerInputs() {
   if (password && !ssid) return { problem: 'Type the Wi-Fi network name too, or clear the password.', focus: '#observer-ssid' };
   if (password && bytes(password) > 63) return { problem: 'The Wi-Fi password can be at most 63 characters.', focus: '#observer-password' };
   const slotMode = document.querySelector('input[name="observer-slot"]:checked')?.value ?? 'free';
-  return { observer: { ssid, password, iata, preset: PROFILE.observer.preset, slotMode, networkName: PROFILE.network.name } };
+  return { observer: { ssid, password, iata, currentIata: state.observerIata, preset: PROFILE.observer.preset, slotMode, networkName: PROFILE.network.name } };
 }
 
 /** Owner info: repeaters and room servers on firmware 1.12+, starting from what the radio has. */
