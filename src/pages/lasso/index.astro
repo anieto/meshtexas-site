@@ -217,7 +217,7 @@ import { site } from "../../data/site";
       <summary><span class="summary-text"><strong>Optional: back up this radio first</strong></span></summary>
       <p>A fresh install erases everything on the radio, including its identity: the private key every other node, app and map knows it by. If this radio already runs MeshCore and should stay the same node, save its key first. Lasso only reads it; nothing on the radio changes.</p>
       <p class="hint">Works over USB for repeaters, room servers and USB companions. A Bluetooth companion only talks over Bluetooth: back it up with <strong>Back up a radio</strong> on the first screen instead. To keep everything on the radio, go back and pick <strong>Update</strong> rather than a fresh install.</p>
-      <p class="actions"><button id="btn-prebackup" type="button">Connect and back up</button></p>
+      <p class="actions"><button id="btn-prebackup" class="btn" type="button">Connect and back up</button></p>
       <p id="prebackup-status" class="muted" role="status"></p>
     </details>
 
@@ -452,11 +452,11 @@ import { site } from "../../data/site";
     <p class="muted" id="backup-device"></p>
     <p>A radio's private key is its identity: every other node, app and map knows it by the matching public key. Lasso reads the key and saves it, with a few of the radio's settings, to a text file in your downloads. Nothing on the radio changes.</p>
     <p>With that file you can put the same identity back after a reflash, a wipe or a move to new hardware, instead of the radio showing up as a brand-new node.</p>
-    <p class="actions"><button id="btn-backup-only" class="primary big" type="button">Download identity backup</button></p>
+    <p class="actions"><button id="btn-backup-only" class="btn primary big" type="button">Download identity backup</button></p>
     <p id="backup-only-status" class="muted" role="status"></p>
     <div id="backup-only-after" hidden>
       <p><strong>Keep the file private.</strong> Anyone who has it can act as this node. The admin password isn't in it: radios never read it back.</p>
-      <p class="actions"><button id="btn-backup-setup" type="button">Set this radio up too</button> <button id="btn-backup-finish" type="button">Disconnect and finish</button></p>
+      <p class="actions"><button id="btn-backup-setup" class="btn" type="button">Set this radio up too</button> <button id="btn-backup-finish" class="btn" type="button">Disconnect and finish</button></p>
     </div>
   </section>
 
