@@ -432,3 +432,19 @@
 }
 #lasso .start-over { display: flex; justify-content: flex-end; margin: 0 0 6px; font-size: 0.875rem; }
 #lasso .start-over .linklike:disabled { opacity: 0.45; cursor: not-allowed; text-decoration: none; }
+
+/* File pickers (restore a backup): the browser's own "Choose File" button,
+   drawn as the site's secondary button. */
+#lasso input[type="file"] { max-width: 100%; font: inherit; font-size: 0.875rem; color: var(--text-muted); }
+#lasso input[type="file"]::file-selector-button {
+  min-height: 46px; margin-right: 12px; padding: 11px 18px;
+  border: 1px solid var(--button-secondary-border); border-radius: var(--button-radius);
+  background: var(--button-secondary-bg); color: var(--button-secondary-text);
+  font-family: var(--font-neon); font-size: 0.875rem; font-weight: 600; line-height: 1.5;
+  cursor: pointer; box-shadow: 0 1px 2px #14283e12;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
+}
+#lasso input[type="file"]:hover:not(:disabled)::file-selector-button { border-color: var(--text-muted); transform: translateY(-1px); }
+#lasso input[type="file"]:disabled::file-selector-button { opacity: 0.5; cursor: not-allowed; }
+#lasso input[type="file"]:focus-visible { outline: none; }
+#lasso input[type="file"]:focus-visible::file-selector-button { outline: 2px solid var(--accent); outline-offset: 2px; }
