@@ -1,0 +1,251 @@
+{
+  "source": {
+    "repo": "oltaco/Adafruit_nRF52_Bootloader_OTAFIX",
+    "matchedAgainst": "https://flasher.meshcore.io/firmware/",
+    "syncedAt": "2026-12-23"
+  },
+  "boards": {
+    "elecrow-thinknode-m1": {
+      "level": "recommended",
+      "files": [
+        "thinknode_m1_bootloader-0.9.2-OTAFIX2.2.zip"
+      ]
+    },
+    "elecrow-thinknode-m3": {
+      "level": "available",
+      "files": [
+        "thinknode_m3_bootloader-0.9.2-OTAFIX2.2.zip"
+      ]
+    },
+    "elecrow-thinknode-m6": {
+      "level": "recommended",
+      "files": [
+        "thinknode_m6_bootloader-0.9.2-OTAFIX2.2.zip"
+      ]
+    },
+    "gat-iot-gat562-30s": {
+      "level": "available",
+      "files": [
+        "wiscore_rak4631_board_bootloader-0.9.2-OTAFIX2.2.zip"
+      ]
+    },
+    "gat-iot-gat562-tracker": {
+      "level": "available",
+      "files": [
+        "wiscore_rak4631_board_bootloader-0.9.2-OTAFIX2.2.zip"
+      ]
+    },
+    "heltec-mesh-node-t096": {
+      "level": "recommended",
+      "files": [
+        "heltec_t096_bootloader-0.9.2-OTAFIX2.3.zip"
+      ]
+    },
+    "heltec-mesh-node-t1": {
+      "level": "available",
+      "files": [
+        "heltec_t1_bootloader-0.9.2-OTAFIX2.3.zip"
+      ]
+    },
+    "heltec-t114": {
+      "level": "recommended",
+      "files": [
+        "heltec_t114_bootloader-0.9.2-OTAFIX2.2.zip"
+      ]
+    },
+    "ikoka-nano": {
+      "level": "needed",
+      "files": [
+        "xiao_nrf52840_ble_bootloader-0.9.2-OTAFIX2.2.zip"
+      ]
+    },
+    "ikoka-stick": {
+      "level": "needed",
+      "files": [
+        "xiao_nrf52840_ble_bootloader-0.9.2-OTAFIX2.2.zip"
+      ]
+    },
+    "keepteen-lt1": {
+      "level": "available",
+      "files": [
+        "wiscore_rak4631_board_bootloader-0.9.2-OTAFIX2.2.zip"
+      ]
+    },
+    "lilygo-t-echo": {
+      "level": "recommended",
+      "files": [
+        "lilygo_techo_bootloader-0.9.2-OTAFIX2.2.zip"
+      ]
+    },
+    "promicro-nrf52-faketec": {
+      "level": "recommended",
+      "files": [
+        "promicro_nrf52840_bootloader-0.9.2-OTAFIX2.2.zip"
+      ]
+    },
+    "rak-wisblock-wismesh-rak-4631": {
+      "level": "recommended",
+      "files": [
+        "wiscore_rak4631_board_bootloader-0.9.2-OTAFIX2.2.zip"
+      ]
+    },
+    "rak-wismesh-1w-booster-3401-13302": {
+      "level": "recommended",
+      "files": [
+        "wiscore_rak3401_board_bootloader-0.9.2-OTAFIX2.3.zip"
+      ]
+    },
+    "rak-wismesh-tag": {
+      "level": "recommended",
+      "files": [
+        "wismesh_tag_bootloader-0.9.2-OTAFIX2.2.zip"
+      ]
+    },
+    "seeed-studio-sensecap-solar-node-p1": {
+      "level": "needed",
+      "files": [
+        "sensecap_solar_p1_bootloader-0.9.2-OTAFIX2.2.zip"
+      ]
+    },
+    "seeed-studio-sensecap-t1000-e": {
+      "level": "available",
+      "files": [
+        "t1000_e_bootloader-0.9.2-OTAFIX2.2.zip"
+      ]
+    },
+    "seeed-studio-wio-tracker-l1-eink": {
+      "level": "needed",
+      "files": [
+        "wio_tracker_l1_bootloader-0.9.2-OTAFIX2.2.zip"
+      ]
+    },
+    "seeed-studio-wio-tracker-l1-pro": {
+      "level": "needed",
+      "files": [
+        "wio_tracker_l1_bootloader-0.9.2-OTAFIX2.2.zip"
+      ]
+    },
+    "seeed-studio-xiao-nrf52-wio": {
+      "level": "needed",
+      "files": [
+        "xiao_nrf52840_ble_bootloader-0.9.2-OTAFIX2.2.zip",
+        "xiao_nrf52840_ble_sense_bootloader-0.9.2-OTAFIX2.2.zip"
+      ]
+    }
+  },
+  "files": {
+    "heltec_t096_bootloader-0.9.2-OTAFIX2.3.zip": {
+      "tag": "0.9.2-OTAFIX2.3-BP1.4",
+      "asset": "heltec_t096_bootloader-0.9.2-OTAFIX2.3-BP1.4_s140_6.1.1.zip",
+      "size": 190874,
+      "sha256": "06b09723cba5d5d09b761d548c0d0acbded4d3051a60ebda25b578906fac371d",
+      "upstream": "https://github.com/oltaco/Adafruit_nRF52_Bootloader_OTAFIX/releases/download/0.9.2-OTAFIX2.3-BP1.4/heltec_t096_bootloader-0.9.2-OTAFIX2.3-BP1.4_s140_6.1.1.zip"
+    },
+    "heltec_t114_bootloader-0.9.2-OTAFIX2.2.zip": {
+      "tag": "0.9.2-OTAFIX2.2-BP1.3",
+      "asset": "heltec_t114_bootloader-0.9.2-OTAFIX2.2-BP1.3_s140_6.1.1.zip",
+      "size": 190874,
+      "sha256": "b4136b22afa269282123e4857c7e817b67da53dce8505e593d5b8182216fe88d",
+      "upstream": "https://github.com/oltaco/Adafruit_nRF52_Bootloader_OTAFIX/releases/download/0.9.2-OTAFIX2.2-BP1.3/heltec_t114_bootloader-0.9.2-OTAFIX2.2-BP1.3_s140_6.1.1.zip"
+    },
+    "heltec_t1_bootloader-0.9.2-OTAFIX2.3.zip": {
+      "tag": "0.9.2-OTAFIX2.3-BP1.4",
+      "asset": "heltec_t1_bootloader-0.9.2-OTAFIX2.3-BP1.4_s140_6.1.1.zip",
+      "size": 190874,
+      "sha256": "ef9bff260e8cf6eb02b773af92bb36e1ddea4f899b8122c4403e9a57e6fcb3a1",
+      "upstream": "https://github.com/oltaco/Adafruit_nRF52_Bootloader_OTAFIX/releases/download/0.9.2-OTAFIX2.3-BP1.4/heltec_t1_bootloader-0.9.2-OTAFIX2.3-BP1.4_s140_6.1.1.zip"
+    },
+    "lilygo_techo_bootloader-0.9.2-OTAFIX2.2.zip": {
+      "tag": "0.9.2-OTAFIX2.2-BP1.3",
+      "asset": "lilygo_techo_bootloader-0.9.2-OTAFIX2.2-BP1.3_s140_6.1.1.zip",
+      "size": 190874,
+      "sha256": "308e6bb90e39fc970d1f5ca645af8099e20e3ee7defcd18119e43a2f1ab747a5",
+      "upstream": "https://github.com/oltaco/Adafruit_nRF52_Bootloader_OTAFIX/releases/download/0.9.2-OTAFIX2.2-BP1.3/lilygo_techo_bootloader-0.9.2-OTAFIX2.2-BP1.3_s140_6.1.1.zip"
+    },
+    "promicro_nrf52840_bootloader-0.9.2-OTAFIX2.2.zip": {
+      "tag": "0.9.2-OTAFIX2.2-BP1.3",
+      "asset": "promicro_nrf52840_bootloader-0.9.2-OTAFIX2.2-BP1.3_s140_6.1.1.zip",
+      "size": 190872,
+      "sha256": "1cc1da5cae2f0fd1ce8249dd71de28e832924062f9f78376dc26f139fab6abf3",
+      "upstream": "https://github.com/oltaco/Adafruit_nRF52_Bootloader_OTAFIX/releases/download/0.9.2-OTAFIX2.2-BP1.3/promicro_nrf52840_bootloader-0.9.2-OTAFIX2.2-BP1.3_s140_6.1.1.zip"
+    },
+    "sensecap_solar_p1_bootloader-0.9.2-OTAFIX2.2.zip": {
+      "tag": "0.9.2-OTAFIX2.2-BP1.3",
+      "asset": "sensecap_solar_p1_bootloader-0.9.2-OTAFIX2.2-BP1.3_s140_7.3.0.zip",
+      "size": 192585,
+      "sha256": "53e2c52b079deab8bba37e3a25eb595d136dc547f63587a53e035f35073c6999",
+      "upstream": "https://github.com/oltaco/Adafruit_nRF52_Bootloader_OTAFIX/releases/download/0.9.2-OTAFIX2.2-BP1.3/sensecap_solar_p1_bootloader-0.9.2-OTAFIX2.2-BP1.3_s140_7.3.0.zip"
+    },
+    "t1000_e_bootloader-0.9.2-OTAFIX2.2.zip": {
+      "tag": "0.9.2-OTAFIX2.2-BP1.3",
+      "asset": "t1000_e_bootloader-0.9.2-OTAFIX2.2-BP1.3_s140_7.3.0.zip",
+      "size": 192585,
+      "sha256": "728a0c5ae3e04097380868471f6336c3341d44aa81a2b187946054990bab71ee",
+      "upstream": "https://github.com/oltaco/Adafruit_nRF52_Bootloader_OTAFIX/releases/download/0.9.2-OTAFIX2.2-BP1.3/t1000_e_bootloader-0.9.2-OTAFIX2.2-BP1.3_s140_7.3.0.zip"
+    },
+    "thinknode_m1_bootloader-0.9.2-OTAFIX2.2.zip": {
+      "tag": "0.9.2-OTAFIX2.2-BP1.3",
+      "asset": "thinknode_m1_bootloader-0.9.2-OTAFIX2.2-BP1.3_s140_6.1.1.zip",
+      "size": 190873,
+      "sha256": "674043aa610da4df94746b6806308e7c1b425941e1512141edf4fb80289edae0",
+      "upstream": "https://github.com/oltaco/Adafruit_nRF52_Bootloader_OTAFIX/releases/download/0.9.2-OTAFIX2.2-BP1.3/thinknode_m1_bootloader-0.9.2-OTAFIX2.2-BP1.3_s140_6.1.1.zip"
+    },
+    "thinknode_m3_bootloader-0.9.2-OTAFIX2.2.zip": {
+      "tag": "0.9.2-OTAFIX2.2-BP1.3",
+      "asset": "thinknode_m3_bootloader-0.9.2-OTAFIX2.2-BP1.3_s140_6.1.1.zip",
+      "size": 190874,
+      "sha256": "e6b30dfa94b646b2cf5e0cc14d2992ab4ccd929ddab2faa3b47e82256ec71829",
+      "upstream": "https://github.com/oltaco/Adafruit_nRF52_Bootloader_OTAFIX/releases/download/0.9.2-OTAFIX2.2-BP1.3/thinknode_m3_bootloader-0.9.2-OTAFIX2.2-BP1.3_s140_6.1.1.zip"
+    },
+    "thinknode_m6_bootloader-0.9.2-OTAFIX2.2.zip": {
+      "tag": "0.9.2-OTAFIX2.2-BP1.3",
+      "asset": "thinknode_m6_bootloader-0.9.2-OTAFIX2.2-BP1.3_s140_6.1.1.zip",
+      "size": 190874,
+      "sha256": "1b6e55a0885ac6462a1586a6f744d1419931495cf6a5ce5df2545b493909ebf7",
+      "upstream": "https://github.com/oltaco/Adafruit_nRF52_Bootloader_OTAFIX/releases/download/0.9.2-OTAFIX2.2-BP1.3/thinknode_m6_bootloader-0.9.2-OTAFIX2.2-BP1.3_s140_6.1.1.zip"
+    },
+    "wio_tracker_l1_bootloader-0.9.2-OTAFIX2.2.zip": {
+      "tag": "0.9.2-OTAFIX2.2-BP1.3",
+      "asset": "wio_tracker_l1_bootloader-0.9.2-OTAFIX2.2-BP1.3_s140_7.3.0.zip",
+      "size": 192586,
+      "sha256": "38c99ea241c4719e31f02d732adab306f53bcb4d5f1df97b9e7b4edbd9a078a4",
+      "upstream": "https://github.com/oltaco/Adafruit_nRF52_Bootloader_OTAFIX/releases/download/0.9.2-OTAFIX2.2-BP1.3/wio_tracker_l1_bootloader-0.9.2-OTAFIX2.2-BP1.3_s140_7.3.0.zip"
+    },
+    "wiscore_rak3401_board_bootloader-0.9.2-OTAFIX2.3.zip": {
+      "tag": "0.9.2-OTAFIX2.3-BP1.4",
+      "asset": "wiscore_rak3401_bootloader-0.9.2-OTAFIX2.3-BP1.4_s140_6.1.1.zip",
+      "size": 190873,
+      "sha256": "6afca4b70e1391faa426549a7708d0c05d9eb1d9e267d4e21ad3ec7ce607c2be",
+      "upstream": "https://github.com/oltaco/Adafruit_nRF52_Bootloader_OTAFIX/releases/download/0.9.2-OTAFIX2.3-BP1.4/wiscore_rak3401_bootloader-0.9.2-OTAFIX2.3-BP1.4_s140_6.1.1.zip"
+    },
+    "wiscore_rak4631_board_bootloader-0.9.2-OTAFIX2.2.zip": {
+      "tag": "0.9.2-OTAFIX2.2-BP1.3",
+      "asset": "wiscore_rak4631_board_bootloader-0.9.2-OTAFIX2.2-BP1.3_s140_6.1.1.zip",
+      "size": 190874,
+      "sha256": "c002d103370651cf955333409e6e713c069df2540f5786c70fdfe4901ca3c7dc",
+      "upstream": "https://github.com/oltaco/Adafruit_nRF52_Bootloader_OTAFIX/releases/download/0.9.2-OTAFIX2.2-BP1.3/wiscore_rak4631_board_bootloader-0.9.2-OTAFIX2.2-BP1.3_s140_6.1.1.zip"
+    },
+    "wismesh_tag_bootloader-0.9.2-OTAFIX2.2.zip": {
+      "tag": "0.9.2-OTAFIX2.2-BP1.3",
+      "asset": "wismesh_tag_bootloader-0.9.2-OTAFIX2.2-BP1.3_s140_6.1.1.zip",
+      "size": 190874,
+      "sha256": "d3abeaa0ca55d92bee55517dcda8804a1b5526e3380a01e0e5d308277f9cb80b",
+      "upstream": "https://github.com/oltaco/Adafruit_nRF52_Bootloader_OTAFIX/releases/download/0.9.2-OTAFIX2.2-BP1.3/wismesh_tag_bootloader-0.9.2-OTAFIX2.2-BP1.3_s140_6.1.1.zip"
+    },
+    "xiao_nrf52840_ble_bootloader-0.9.2-OTAFIX2.2.zip": {
+      "tag": "0.9.2-OTAFIX2.2-BP1.3",
+      "asset": "xiao_nrf52840_ble_bootloader-0.9.2-OTAFIX2.2-BP1.3_s140_7.3.0.zip",
+      "size": 192586,
+      "sha256": "c53fc3a924f6f041b6fac050c5a6b7a62a5f332cae930c5b88c5b9bc282daf3a",
+      "upstream": "https://github.com/oltaco/Adafruit_nRF52_Bootloader_OTAFIX/releases/download/0.9.2-OTAFIX2.2-BP1.3/xiao_nrf52840_ble_bootloader-0.9.2-OTAFIX2.2-BP1.3_s140_7.3.0.zip"
+    },
+    "xiao_nrf52840_ble_sense_bootloader-0.9.2-OTAFIX2.2.zip": {
+      "tag": "0.9.2-OTAFIX2.2-BP1.3",
+      "asset": "xiao_nrf52840_ble_sense_bootloader-0.9.2-OTAFIX2.2-BP1.3_s140_7.3.0.zip",
+      "size": 192586,
+      "sha256": "4b3a254ea8e67897b7648115b6591deb3154d16428f82066a121cd31e38ba90b",
+      "upstream": "https://github.com/oltaco/Adafruit_nRF52_Bootloader_OTAFIX/releases/download/0.9.2-OTAFIX2.2-BP1.3/xiao_nrf52840_ble_sense_bootloader-0.9.2-OTAFIX2.2-BP1.3_s140_7.3.0.zip"
+    }
+  },
+  "unmatched": []
+}

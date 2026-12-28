@@ -29,7 +29,7 @@ for old in $(head -n -3 "$DEST/v/ORDER" 2>/dev/null || sed -e :a -e '$d;N;2,3ba'
 tail -n 3 "$DEST/v/ORDER" > "$DEST/v/ORDER.tmp"; mv "$DEST/v/ORDER.tmp" "$DEST/v/ORDER"
 cp "$SRC/public/boards.json" "$SRC/public/bootloaders.json" "$DEST/"
 cp "$SRC/src/releases.js" "$SRC/src/boards.js" functions/_shared/lasso/upstream/
-cp "$SRC/public/js/sources.js" functions/_shared/lasso/upstream/
+cp "$SRC/public/js/sources.js" "$SRC/public/bootloaders.json" functions/_shared/lasso/upstream/
 cp "$SRC/LICENSE" "$DEST/LICENSE"
 printf '%s\n' "$COMMIT" > "$DEST/VERSION"
 echo "Lasso $COMMIT copied to $DEST"

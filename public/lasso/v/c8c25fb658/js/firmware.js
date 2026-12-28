@@ -199,7 +199,12 @@ function otafixVersion(name) {
 export function bootloaderOptions(board, pinned) {
   const offered = board?.type === 'nrf52' ? (board.bootloader ?? pinned?.boards?.[board.id]) : null;
   if (!offered || !pinned?.files) return null;
-  const options = offered.files
+  // Older board lists name the .zip files; newer ones name the build
+  // ("heltec_t096"), matched to a pinned "heltec_t096_bootloader-….zip"
+  // (the RAK 3401 entry leaves out the "_board" its file name has).
+  const names = offered.files
+    ?? Object.keys(pinned.files).filter((f) => (offered.variants ?? []).some((v) => f.startsWith(`${v}_bootloader-`) || f.startsWith(`${v}_board_bootloader-`)));
+  const options = names
     .filter((name) => pinned.files[name])
     .map((name) => {
       const pin = pinned.files[name];

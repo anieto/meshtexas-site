@@ -7,6 +7,7 @@
 
 import { routeApi, summarizeReleases, upstreamAssetUrl, bootloaderAssetUrl, FIRMWARE_REPO } from "./upstream/releases.js";
 import { FLASHER_CONFIG_URL, reduceFlasherConfig } from "./upstream/boards.js";
+import PINNED_BOOTLOADERS from "./upstream/bootloaders.json" with { type: "json" };
 import {
   enabledSources, sourceById, sourceListKey, sourceReleasesApi, summarizeSourceReleases,
   sourceAssetUrl, isValidSourceTag, isValidSourceAsset,
@@ -113,7 +114,7 @@ async function loadBoards() {
       fetchedAt,
       lastModified: upstream.headers.get("last-modified") ?? "",
       etag: upstream.headers.get("etag") ?? "",
-    }),
+    }, { pinnedFiles: Object.keys(PINNED_BOOTLOADERS.files) }),
     fetchedAt,
   };
 }

@@ -31,20 +31,34 @@ const OTAFIX_NOTICES = { otafixNeeded: 'needed', otafixRecommended: 'recommended
  * will install is decided by public/bootloaders.json, which pins each one to
  * a byte-identical GitHub release asset of oltaco's bootloader.
  */
-function reduceBootloader(device) {
+function reduceBootloader(device, pinnedFiles = []) {
   if (device.type !== 'nrf52') return null;
-  const files = (device.bootloader ?? []).filter((name) => /\.zip$/.test(name));
-  if (!files.length) return null;
+  const bl = device.bootloader;
   const notices = new Set((device.firmware ?? []).map((fw) => OTAFIX_NOTICES[fw.notice]).filter(Boolean));
   const level = notices.has('needed') ? 'needed' : notices.has('recommended') ? 'recommended' : 'available';
-  return { level, files };
+  // Until 2026-12: a list of DFU .zip names. Since then: { "github-otafix":
+  // ["heltec_t096", ...] }, the bootloader build names on oltaco's GitHub
+  // releases. Lasso matches those to the files bootloaders.json pins.
+  if (Array.isArray(bl)) {
+    const files = bl.filter((name) => typeof name === 'string' && /\.zip$/.test(name));
+    return files.length ? { level, files } : null;
+  }
+  const variants = Array.isArray(bl?.['github-otafix'])
+    ? bl['github-otafix'].filter((name) => typeof name === 'string' && /^[a-z0-9_]+$/i.test(name))
+    : [];
+  if (!variants.length) return null;
+  // Also as file names, matched to bootloaders.json, so readers written for
+  // the older shape (and an older copy of this page) keep working.
+  const files = pinnedFiles.filter((f) => variants.some((v) => f.startsWith(`${v}_bootloader-`) || f.startsWith(`${v}_board_bootloader-`)));
+  return { level, variants, ...(files.length ? { files } : {}) };
 }
 
 /**
  * Pure: turns the flasher's config.json into this site's board catalogue.
- * Exported so the test can pin the shape without network access.
+ * pinnedFiles: the file names in public/bootloaders.json, used to name the
+ * OTAFIX packages when the flasher only gives build names.
  */
-export function reduceFlasherConfig(config, source) {
+export function reduceFlasherConfig(config, source, { pinnedFiles = [] } = {}) {
   const makers = config.maker ?? {};
   const boards = [];
 
@@ -83,7 +97,7 @@ export function reduceFlasherConfig(config, source) {
       name: device.name,
       type: device.type,
       roles,
-      ...(reduceBootloader(device) ? { bootloader: reduceBootloader(device) } : {}),
+      ...(reduceBootloader(device, pinnedFiles) ? { bootloader: reduceBootloader(device, pinnedFiles) } : {}),
     });
   }
 
