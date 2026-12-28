@@ -337,27 +337,31 @@
 #lasso .otafix-card .otafix-warning { font-style: italic; }
 #lasso .otafix-card progress { display: block; width: calc(100% - 44px); }
 
-/* The button to press next: a soft orange glow that slowly breathes and
-   moves as the step goes on. Static for people who turn motion off. */
+/* The button to press next: an orange ring that breathes, with one ripple
+   when it lands on a new button so the move is easy to notice. Static for
+   people who turn motion off. */
 #lasso .is-next:not(:disabled) {
-  box-shadow:
-    0 0 0 1.5px color-mix(in srgb, var(--orange-bright) 85%, transparent),
-    0 0 10px 2px color-mix(in srgb, var(--orange-bright) 35%, transparent);
-  animation: lasso-next-glow 2.4s ease-in-out infinite alternate;
+  position: relative;
+  box-shadow: 0 0 0 2px var(--orange-bright), 0 0 12px 3px color-mix(in srgb, var(--orange-bright) 40%, transparent);
+  animation: lasso-next-glow 1.5s ease-in-out infinite alternate;
+}
+#lasso .is-next:not(:disabled)::after {
+  content: ''; position: absolute; inset: -2px; border-radius: inherit;
+  border: 2px solid var(--orange-bright); pointer-events: none; opacity: 0;
+  animation: lasso-next-ping 0.9s ease-out 1;
 }
 @keyframes lasso-next-glow {
-  from {
-    box-shadow:
-      0 0 0 1.5px color-mix(in srgb, var(--orange-bright) 70%, transparent),
-      0 0 6px 1px color-mix(in srgb, var(--orange-bright) 22%, transparent);
-  }
-  to {
-    box-shadow:
-      0 0 0 1.5px color-mix(in srgb, var(--orange-bright) 95%, transparent),
-      0 0 16px 4px color-mix(in srgb, var(--orange-bright) 42%, transparent);
-  }
+  from { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--orange-bright) 65%, transparent), 0 0 4px 0 color-mix(in srgb, var(--orange-bright) 20%, transparent); }
+  to { box-shadow: 0 0 0 2.5px var(--orange-bright), 0 0 18px 5px color-mix(in srgb, var(--orange-bright) 50%, transparent); }
 }
-@media (prefers-reduced-motion: reduce) { #lasso .is-next { animation: none; } }
+@keyframes lasso-next-ping {
+  from { opacity: 0.9; inset: -2px; }
+  to { opacity: 0; inset: -12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #lasso .is-next { animation: none; }
+  #lasso .is-next::after { display: none; }
+}
 
 /* OTAFIX level pill: orange when the board gets a real benefit from it. */
 #lasso .badge[data-level="recommended"] {
@@ -457,13 +461,13 @@
   box-shadow:
     0 0 0 1.5px color-mix(in srgb, var(--orange-bright, #f28c28) 85%, transparent),
     0 0 10px 2px color-mix(in srgb, var(--orange-bright, #f28c28) 35%, transparent);
-  animation: lasso-next-glow-tight 2.4s ease-in-out infinite alternate;
+  animation: lasso-next-glow-tight 1.5s ease-in-out infinite alternate;
 }
 #lasso input[type="file"].is-next { box-shadow: none; animation: none; }
 /* Tighter than lasso-next-glow: the input clips anything past its padding. */
 @keyframes lasso-next-glow-tight {
-  from { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--orange-bright, #f28c28) 70%, transparent), 0 0 4px 1px color-mix(in srgb, var(--orange-bright, #f28c28) 22%, transparent); }
-  to { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--orange-bright, #f28c28) 95%, transparent), 0 0 9px 2px color-mix(in srgb, var(--orange-bright, #f28c28) 40%, transparent); }
+  from { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--orange-bright, #f28c28) 65%, transparent), 0 0 3px 0 color-mix(in srgb, var(--orange-bright, #f28c28) 20%, transparent); }
+  to { box-shadow: 0 0 0 2.5px var(--orange-bright, #f28c28), 0 0 10px 3px color-mix(in srgb, var(--orange-bright, #f28c28) 50%, transparent); }
 }
 #lasso .field.check.is-next { border-radius: 10px; padding: 6px 10px; margin-inline: -10px; }
 @media (prefers-reduced-motion: reduce) { #lasso input[type="file"].is-next::file-selector-button { animation: none; } }
