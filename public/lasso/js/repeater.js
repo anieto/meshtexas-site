@@ -46,6 +46,34 @@ export function adminPasswordProblem(password) {
   return '';
 }
 
+/**
+ * Owner info (firmware 1.12+): char owner_info[120] in CommonCLI.h, so 119
+ * bytes of text. The CLI turns each '|' into a line break, so line breaks
+ * typed here go over the wire as '|'. Anyone can read it: repeaters and
+ * room servers answer an anonymous owner request without a login.
+ */
+export const OWNER_INFO_MAX_BYTES = 119;
+
+/** The text as the CLI wants it: one line, '|' between lines, trimmed. */
+export function ownerInfoLine(text) {
+  return String(text ?? '')
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .join('|')
+    .replace(/^\|+|\|+$/g, '')
+    .trim();
+}
+
+export function ownerInfoBytes(text) {
+  return new TextEncoder().encode(ownerInfoLine(text)).length;
+}
+
+export function ownerInfoProblem(text) {
+  const n = ownerInfoBytes(text);
+  if (n > OWNER_INFO_MAX_BYTES) return `Owner info can be at most ${OWNER_INFO_MAX_BYTES} characters; this is ${n}. Emoji and accented letters count as more than one.`;
+  return '';
+}
+
 export class RepeaterClient {
   constructor(port) {
     this.port = port;
@@ -147,12 +175,34 @@ export class RepeaterClient {
   }
 
   /**
+   * The owner info with its line breaks back, '' when empty, or null when
+   * this firmware has no such setting (older than 1.12).
+   */
+  async getOwnerInfo() {
+    let reply;
+    try {
+      reply = await this.send('get owner.info', { timeout: 2000 });
+    } catch {
+      return null;
+    }
+    const m = reply.match(/^>\s?(.*)$/s);
+    return m ? m[1].replace(/\|/g, '\n').trim() : null;
+  }
+
+  setOwnerInfo(text) {
+    const line = ownerInfoLine(text);
+    if (!line) return Promise.reject(new Error('Owner info is empty'));
+    if (new TextEncoder().encode(line).length > OWNER_INFO_MAX_BYTES) return Promise.reject(new Error(ownerInfoProblem(text)));
+    return this.command(`set owner.info ${line}`, 'Set owner info');
+  }
+
+  /**
    * A few settings as the radio reports them, for the backup file. Best
    * effort: a setting this firmware doesn't know is left out.
    */
   async getSettingsSnapshot() {
     const rows = [];
-    for (const [label, key] of [['Radio (MHz,BW,SF,CR)', 'radio'], ['Transmit power (dBm)', 'tx'], ['Latitude', 'lat'], ['Longitude', 'lon']]) {
+    for (const [label, key] of [['Radio (MHz,BW,SF,CR)', 'radio'], ['Transmit power (dBm)', 'tx'], ['Latitude', 'lat'], ['Longitude', 'lon'], ['Owner info', 'owner.info']]) {
       try {
         const reply = await this.send(`get ${key}`, { timeout: 2000 });
         const m = reply.match(/^>\s*(.+)$/);

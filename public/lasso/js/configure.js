@@ -397,13 +397,18 @@ export function observerSteps(client, { ssid = '', password = '', iata, preset, 
   return steps;
 }
 
-export function planRepeater(client, { name, device, profile, regions = false, adminPassword = '', locationMode = 'keep', location = null, observer = null, onReboot = () => {} }) {
+export function planRepeater(client, { name, device, profile, regions = false, adminPassword = '', ownerInfo = '', locationMode = 'keep', location = null, observer = null, onReboot = () => {} }) {
   return [
     ...commonSteps(client, { name, device, profile }),
     // Only when one was typed. Never echoed: the result says it changed, not what to.
     ...(adminPassword ? [{
       label: 'Change admin password',
       run: async () => { await client.setAdminPassword(adminPassword); return 'changed; keep it somewhere safe'; },
+    }] : []),
+    // Only when it was changed; anyone on the mesh can read it.
+    ...(ownerInfo ? [{
+      label: 'Set owner info',
+      run: async () => { await client.setOwnerInfo(ownerInfo); return 'saved; anyone on the mesh can read it'; },
     }] : []),
     {
       label: 'Set advert intervals',

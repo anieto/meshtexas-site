@@ -13,7 +13,7 @@ import { REGION_KEY } from './paths.js';
 import { MeshPort } from './port.js';
 import { BleTransport } from './ble.js';
 import { CompanionClient } from './companion.js';
-import { RepeaterClient, regionLines, adminPasswordProblem } from './repeater.js';
+import { RepeaterClient, regionLines, adminPasswordProblem, ownerInfoLine, ownerInfoBytes, ownerInfoProblem, OWNER_INFO_MAX_BYTES } from './repeater.js';
 import { loadScopeData, scopesForCounty, needsAllowFlood } from './scopes.js';
 import { planCompanion, planRepeater, runPlan, validateNodeName, pathHashBytes } from './configure.js';
 import { explainNoAnswer } from './diagnose.js';
@@ -1017,10 +1017,12 @@ async function detectOverSerial(port) {
     const publicKey = await repeater.getPublicKey(); // to confirm a wipe really happened
     // agessaman's MQTT Observer firmware answers this; stock MeshCore says "??".
     const observerIata = await repeater.getObserverIata();
+    const ownerInfo = await repeater.getOwnerInfo(); // null: firmware older than 1.12
     return {
       kind: 'repeater',
       client: repeater,
       role,
+      ownerInfo,
       observer: observerIata !== null,
       observerIata: observerIata && observerIata !== 'not set' ? observerIata : '',
       device: { firmwareVersion: (version.match(/v?\d+\.\d+(\.\d+)?/) ?? [''])[0], manufacturer },
@@ -1151,6 +1153,7 @@ function adopt(transport, found) {
     role: found.role ?? '',
     observer: !!found.observer,
     observerIata: found.observerIata ?? '',
+    ownerInfo: found.ownerInfo ?? null,
   });
 
   // Right after a wipe, a radio with its old key wasn't really wiped (the
@@ -1187,6 +1190,7 @@ function adopt(transport, found) {
     $('#password-error').hidden = true;
   }
   renderObserverField();
+  renderOwnerField();
 
   const input = $('#node-name');
   input.value = state.selfInfo.name || ''; // never a name left over from an earlier radio
@@ -1430,6 +1434,40 @@ function observerInputs() {
   return { observer: { ssid, password, iata, preset: PROFILE.observer.preset, slotMode, networkName: PROFILE.network.name } };
 }
 
+/** Owner info: repeaters and room servers on firmware 1.12+, starting from what the radio has. */
+function renderOwnerField() {
+  const field = $('#owner-field');
+  if (!field) return;
+  field.hidden = !(state.kind === 'repeater' && state.ownerInfo !== null);
+  $('#owner-info').value = state.ownerInfo ?? '';
+  $('#owner-error').hidden = true;
+  renderOwnerCount();
+}
+
+function renderOwnerCount() {
+  const n = ownerInfoBytes($('#owner-info').value);
+  const count = $('#owner-count');
+  count.textContent = `${n} of ${OWNER_INFO_MAX_BYTES} characters`;
+  count.classList.toggle('error-text', n > OWNER_INFO_MAX_BYTES);
+}
+
+/** The owner info to send: only when it changed and isn't empty. */
+function ownerInfoToSend() {
+  if (state.kind !== 'repeater' || state.ownerInfo === null || !$('#owner-info')) return '';
+  const now = ownerInfoLine($('#owner-info').value);
+  return now && now !== ownerInfoLine(state.ownerInfo) ? now : '';
+}
+
+/** A suggestion fills an empty box, or adds a line to what's there. */
+function addOwnerSuggestion(template) {
+  const box = $('#owner-info');
+  const text = template.replace(/\|/g, '\n');
+  box.value = box.value.trim() ? `${box.value.trim()}\n${text}` : text;
+  box.focus();
+  renderOwnerCount();
+  refreshCommands();
+}
+
 function renderConfigureCommands(kind, name, gps, regions) {
   const pre = $('#configure-commands');
   const label = name || '<your node name>';
@@ -1437,6 +1475,7 @@ function renderConfigureCommands(kind, name, gps, regions) {
     pre.textContent = [
       `set name ${label}`,
       ...($('#admin-password')?.value ? ['password <the new admin password>'] : []),
+      ...(ownerInfoToSend() ? [`set owner.info ${ownerInfoToSend()}`] : []),
       `set radio ${PROFILE.radio.freqMHz},${PROFILE.radio.bwKHz},${PROFILE.radio.sf},${PROFILE.radio.cr}`,
       `set tx ${PROFILE.txPowerDbm}`,
       `set path.hash.mode ${PROFILE.pathHashMode}`,
@@ -1617,6 +1656,14 @@ async function apply() {
   }
   if (pwInput) $('#password-error').hidden = true;
 
+  const ownerInfo = ownerInfoToSend();
+  const ownerProblem = ownerInfo ? ownerInfoProblem(ownerInfo) : '';
+  if ($('#owner-error')) {
+    $('#owner-error').textContent = ownerProblem;
+    $('#owner-error').hidden = !ownerProblem;
+  }
+  if (ownerProblem) { $('#owner-info').focus(); return; }
+
   const mode = locationMode();
   const location = mode === 'map' ? locationPicker?.value() ?? null : null;
   if (mode === 'map' && !location) {
@@ -1650,7 +1697,7 @@ async function apply() {
 
   const steps = state.kind === 'companion'
     ? planCompanion(state.client, { ...inputs, selfInfo: state.selfInfo, profile: PROFILE, channels, rooms })
-    : planRepeater(state.client, { ...inputs, profile: PROFILE, regions: selectedRegions(), adminPassword, locationMode: mode ?? 'keep', location, observer: obs.observer, onReboot: () => { state.rebooting = true; } });
+    : planRepeater(state.client, { ...inputs, profile: PROFILE, regions: selectedRegions(), adminPassword, ownerInfo, locationMode: mode ?? 'keep', location, observer: obs.observer, onReboot: () => { state.rebooting = true; } });
 
   try {
     finish(await runPlan(steps, renderProgress), inputs);
@@ -2028,6 +2075,8 @@ document.querySelectorAll('input[name="locmode"]').forEach((r) => r.addEventList
 }));
 $('#regions-enabled').addEventListener('change', refreshCommands);
 $('#admin-password')?.addEventListener('input', refreshCommands);
+$('#owner-info')?.addEventListener('input', () => { renderOwnerCount(); refreshCommands(); });
+document.querySelectorAll('[data-owner-template]').forEach((b) => b.addEventListener('click', () => addOwnerSuggestion(b.dataset.ownerTemplate)));
 for (const id of ['#observer-ssid', '#observer-password', '#observer-region']) {
   $(id)?.addEventListener('input', refreshCommands);
   $(id)?.addEventListener('change', refreshCommands);

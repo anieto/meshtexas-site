@@ -331,6 +331,15 @@ import { site } from "../../data/site";
       <span id="password-error" class="error-text" role="alert" hidden></span>
     </p>
 
+    <div class="field" id="owner-field" hidden>
+      <label for="owner-info">Owner info <span class="muted">(optional)</span></label>
+      <textarea id="owner-info" rows="3" spellcheck="false" placeholder="Your name (you@example.com)"></textarea>
+      <span class="hint" id="owner-count" aria-live="polite">0 of 119 characters</span>
+      <span class="hint">How people can reach whoever looks after this node, if it needs attention. <strong>Anyone on the mesh can read it</strong>, no login needed, so use a handle or an email you don't mind sharing, not a phone number or home address. Each line shows as its own line in the MeshCore app.</span>
+      <span class="hint owner-suggestions">Suggestions: <button type="button" class="linklike" data-owner-template="Your name (you@example.com)">Name (email)</button> · <button type="button" class="linklike" data-owner-template="Your name · Discord @handle">Name · Discord handle</button> · <button type="button" class="linklike" data-owner-template="Group or club name|https://example.org">Group · website</button> · <button type="button" class="linklike" data-owner-template="Hosted by Your name|Placed with permission">Host and permission</button></span>
+      <span id="owner-error" class="error-text" role="alert" hidden></span>
+    </div>
+
     <fieldset class="field observer" id="observer-field" hidden>
       <legend>Observer reporting</legend>
       <p class="hint">This radio runs the MQTT Observer firmware, so it can report what it hears to <span data-config="network.name" data-config-text>MeshTexas</span>'s maps over Wi-Fi. Lasso sets the Wi-Fi network, your region code and the broker connection. <a id="observer-guide" href="#" target="_blank" rel="noopener" hidden>How observers work</a></p>
