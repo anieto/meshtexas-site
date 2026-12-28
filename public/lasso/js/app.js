@@ -195,7 +195,7 @@ function onRoute() {
   const slug = location.hash.replace(/^#\/?/, '');
   const asked = STEP_BY_SLUG[slug];
   if (asked === undefined) { gotoReplacing(STEP.start); return; }
-  if (asked === STEP.start) state.path = '';
+  if (asked === STEP.start) { state.path = ''; hangUp(); const w = $('#connect-after-reset'); if (w) w.hidden = true; }
   else if (!state.path) state.path = impliedPath(asked);
   const allowed = nearestReachable(state, asked);
   if (allowed !== asked) { gotoReplacing(allowed); return; }
@@ -830,7 +830,7 @@ async function installOtafix() {
     status.textContent = 'Verified. Pick the radio\'s port (it should be in DFU mode).';
     let port;
     try {
-      port = await navigator.serial.requestPort({ filters: [] });
+      port = await pickFlashPort();
     } catch (err) {
       if (err.name !== 'NotFoundError') fail(err.message);
       status.textContent = '';
@@ -884,7 +884,7 @@ async function enterDfu(which = 'flash') {
   $(t.error).hidden = true;
   let port;
   try {
-    port = await navigator.serial.requestPort({ filters: [] });
+    port = await pickFlashPort();
   } catch (err) {
     if (err.name !== 'NotFoundError') showProblem($(t.error), err.message);
     return;
@@ -917,7 +917,7 @@ async function flash() {
   $('#flash-error').hidden = true;
   let port;
   try {
-    port = await navigator.serial.requestPort({ filters: [] });
+    port = await pickFlashPort();
   } catch (err) {
     if (err.name !== 'NotFoundError') showProblem($('#flash-error'), err.message);
     return;
@@ -1291,6 +1291,9 @@ function handleDisconnect() {
   if (state.step === STEP.done || state.configured) return; // finished; our own hang-up or reboot
   if (state.step === STEP.backup && state.backedUp) { state.transport = state.client = null; return; } // unplugged after saving
   if (state.step === STEP.restore && state.restored) { state.transport = state.client = null; return; } // the restore's own reboot
+  // Picking a board, downloading or flashing: an old link going away (the radio
+  // rebooting into DFU) is expected and must not pull the page back to Connect.
+  if ([STEP.start, STEP.radio, STEP.firmware, STEP.flash].includes(state.step)) { state.transport = state.client = null; return; }
   if (state.resetting) return;          // a factory reset drops the link on purpose
   if (state.rebooting) return;          // the configure run's own final reboot
   const during = state.step === STEP.configure && state.runningStep;
@@ -1832,11 +1835,28 @@ async function backupOnly() {
   }
 }
 
+/** Closes any open connection to the radio, without treating it as an unplug. */
+async function hangUp() {
+  const t = state.transport;
+  state.transport = state.client = null;
+  if (!t) return;
+  t.onDisconnect = () => {};
+  await t.close().catch(() => {});
+}
+
+/**
+ * The port picker for flashing and DFU. A connection left open from a backup,
+ * restore or setup would make the flasher fail with "port is already open",
+ * so it is closed first.
+ */
+async function pickFlashPort() {
+  await hangUp();
+  return navigator.serial.requestPort({ filters: [] });
+}
+
 /** Hangs up cleanly so the MeshCore app (or a flasher) can have the radio. */
 function backupFinish() {
-  if (state.transport) state.transport.onDisconnect = () => {};
-  state.transport?.close().catch(() => {});
-  state.transport = state.client = null;
+  hangUp();
   goto(STEP.start);
 }
 
