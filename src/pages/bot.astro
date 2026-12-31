@@ -1,0 +1,174 @@
+---
+import Layout from "../components/Layout.astro";
+
+// Kept by hand to match MeshTexasBot's live OpenBot config. Check it when a
+// command is switched on or off, or an OpenBot update changes one.
+const groups = [
+  {
+    id: "signal",
+    title: "Check your signal",
+    commands: [
+      { use: "!path", also: ["!test", "!p"], does: "Shows the repeaters your message went through to reach the bot, with a map link when it fits." },
+      { use: "!ping", does: "Replies with how well the bot's radio heard your message (SNR), how many hops it took, and the time." },
+      { use: "!region", does: "Tells you whether your message carried a region scope." },
+    ],
+  },
+  {
+    id: "weather",
+    title: "Weather and satellites",
+    commands: [
+      { use: "!wx 78701", does: "Forecast for a ZIP code, city, or coordinates. Include a place; there's no default." },
+      { use: "!alerts", does: "Active National Weather Service alerts for the San Antonio area only." },
+      { use: "!sat iss", also: ["!satpass"], does: "The next pass of a satellite. Add a place to the end, like !sat iss Austin, to get it for your area." },
+    ],
+  },
+  {
+    id: "nodes",
+    title: "Look up nodes",
+    commands: [
+      { use: "!seen NAME", does: "When the bot last heard a node. Replace NAME with the node's name." },
+      { use: "!whois a1b2", does: "Names of the nodes whose key starts with those characters. Handy for reading a path." },
+      { use: "!me", does: "What the bot knows about your node." },
+    ],
+  },
+  {
+    id: "info",
+    title: "Bot info and fun",
+    commands: [
+      { use: "!help", also: ["!commands", "!cmd"], does: "Lists the commands." },
+      { use: "!channels", also: ["!c"], does: "Lists some MeshTexas channels to join." },
+      { use: "!stats", does: "How many nodes, repeaters, and messages the bot has heard." },
+      { use: "!airtime", does: "How much time the bot has spent transmitting." },
+      { use: "!about", does: "The bot's software and version." },
+      { use: "!joke", also: ["!dadjoke"], does: "A random joke." },
+    ],
+  },
+];
+---
+
+<Layout
+  title="MeshTexasBot commands — MeshTexas"
+  description="Every MeshTexasBot command for MeshCore, including !path, !ping and !wx, which channels it answers in, and what to do if it doesn't reply."
+>
+  <div class="page-intro">
+    <div class="site-shell">
+      <p class="eyebrow">Bot commands</p>
+      <h1>MeshTexasBot.</h1>
+      <p class="hero-sub">
+        Send it a command over the mesh and it replies with your signal path, a
+        weather forecast, and more. Start with <code>!path</code> in{" "}
+        <code>#bot</code>.
+      </p>
+    </div>
+  </div>
+  <section class="site-shell guide-layout">
+    <aside class="guide-nav" aria-label="On this page">
+      <h2>MeshTexasBot</h2>
+      <a href="#where">Where to use it</a>{" "}
+      {groups.map((g) => <><a href={`#${g.id}`}>{g.title}</a>{" "}</>)}
+      <a href="#no-reply">If it doesn't reply</a>{" "}
+      <a href="#other-bots">Other bots</a>
+    </aside>
+    <div class="guide-content">
+      <article id="where">
+        <h2>Where to use it</h2>
+        <p>
+          Send commands in <code>#bot</code>, <code>#sabot</code> or{" "}
+          <code>#jokes</code>, or in a direct message to MeshTexasBot.{" "}
+          <code>!wx</code> also works in <code>#weather</code>. The bot doesn't
+          answer on Public.
+        </p>
+        <p>
+          Need to add a channel first? See <a href="/channels/#how">how channels work</a>.
+        </p>
+      </article>
+
+      {groups.map((g) => (
+        <article id={g.id}>
+          <h2>{g.title}</h2>
+          <table class="bot-table">
+            <thead class="sr-only">
+              <tr><th scope="col">Command</th><th scope="col">What it does</th></tr>
+            </thead>
+            <tbody>
+              {g.commands.map((c) => (
+                <tr>
+                  <th scope="row"><code>{c.use}</code></th>
+                  <td>
+                    {c.does}
+                    {c.also && (
+                      <span class="bot-also">
+                        Also{" "}{c.also.map((a, i) => <>{i > 0 && ", "}<code>{a}</code></>)}
+                      </span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </article>
+      ))}
+
+      <article id="no-reply">
+        <h2>If it doesn't reply</h2>
+        <ul>
+          <li>
+            <strong>You may be out of reach.</strong> The bot's radio is in San
+            Antonio, and it ignores messages that took more than 10 hops. Not
+            everyone in Texas can reach it.
+          </li>
+          <li>
+            <strong>Check the channel.</strong> Channel names are lowercase and
+            have to match exactly.
+          </li>
+          <li>
+            <strong>Give it a minute.</strong> The bot limits how often it
+            answers to save airtime, and it skips repeats without saying so.
+          </li>
+        </ul>
+        <p>
+          <a href="/node-check">Node Check</a> shows whether any observers have
+          heard your node.
+        </p>
+      </article>
+
+      <article id="other-bots">
+        <h2>Other bots</h2>
+        <p>
+          Other people run bots around Texas too, and one of them may answer you
+          in <code>#bot</code>. Their commands can differ, so try{" "}
+          <code>!help</code> first.
+        </p>
+        <p>
+          MeshTexasBot runs on{" "}
+          <a href="https://openbot.party" target="_blank" rel="noopener">OpenBot</a>.
+          The <a href="/privacy">privacy page</a> covers what it records and for
+          how long.
+        </p>
+      </article>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .bot-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-block: 8px 20px;
+    font-size: 0.9375rem;
+  }
+  .bot-table th,
+  .bot-table td {
+    text-align: left;
+    vertical-align: top;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .bot-table tbody th { width: 30%; background: var(--bg-2); font-weight: 600; }
+  .bot-table tbody th code { white-space: nowrap; }
+  .bot-also { display: block; margin-top: 4px; color: var(--text-muted); font-size: 0.875rem; }
+  @media (max-width: 520px) {
+    .bot-table th, .bot-table td { padding: 10px; }
+    .bot-table tbody th { width: 36%; }
+  }
+</style>

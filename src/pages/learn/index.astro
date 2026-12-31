@@ -76,6 +76,15 @@ const startingIds = groups.flatMap((group) => group.ids);
                     )}
                   </a>
                 ))}
+                {index === groups.length - 1 && (
+                  <a href="/bot" class="learn-card">
+                    <div class="article-card-body">
+                      <h3>MeshTexasBot commands</h3>
+                      <p>Check your signal path, get a forecast, or look up a node by messaging our bot.</p>
+                      <span class="learn-card-link">See the commands</span>
+                    </div>
+                  </a>
+                )}
               </div>
             </div>
           )

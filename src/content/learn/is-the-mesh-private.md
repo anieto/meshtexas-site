@@ -38,7 +38,7 @@ An observer is **not a bridge between the mesh and the internet**:
 
 Some observers are also repeaters. The repeater part relays packets over radio like any other repeater. Only the observer part sends anything online, and it only reports what it heard.
 
-Bots like `MeshTexasBot` are a different thing. A bot is a regular node that answers commands sent to it on the mesh, and some of its answers (like weather) come from the internet. It's a participant you choose to talk to, not a listener.
+Bots like [`MeshTexasBot`](/bot) are a different thing. A bot is a regular node that answers commands sent to it on the mesh, and some of its answers (like weather) come from the internet. It's a participant you choose to talk to, not a listener.
 
 ## Why we listen in the open
 
