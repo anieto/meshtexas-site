@@ -327,5 +327,5 @@ export function describeDetection(found, names) {
   }
   if (names.length) return "It didn't answer, but its USB id is one only these boards use. Pick the one you have:";
   const chip = { nrf52: 'Its USB id points to an nRF52 board. ', esp32: 'Its USB id points to an ESP32 board. ' }[found.chip] ?? '';
-  return `${chip}It didn't answer as MeshCore or Meshtastic, so Lasso can't tell which board it is. Check the label and search below. If it's in DFU mode, unplug it, plug it back in and try again.`;
+  return `${chip}It didn't answer as MeshCore or Meshtastic, so Lasso can't tell which board it is. Bluetooth companions never answer over USB, so if it might be one, ask over Bluetooth. If it's in DFU mode, unplug it, plug it back in and try again. Otherwise check the label and search below.`;
 }

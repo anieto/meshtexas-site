@@ -1,3 +1,4 @@
+import { meshcoreVersion } from './version.js';
 // Region scopes picked by county, following Comchan's Texas proposal
 // (https://comchan.net/region-scopes/, data used with permission).
 //
@@ -91,7 +92,7 @@ export function scopesForCounty(data, fips) {
 
 /** Firmware before 1.15.0 needs `region allowf` after each put. Unknown means current. */
 export function needsAllowFlood(firmwareVersion) {
-  const m = String(firmwareVersion ?? '').match(/(\d+)\.(\d+)/);
+  const m = String(meshcoreVersion(firmwareVersion) ?? '').match(/(\d+)\.(\d+)/);
   if (!m) return false;
   const [major, minor] = [Number(m[1]), Number(m[2])];
   return major < 1 || (major === 1 && minor < 15);
