@@ -63,6 +63,7 @@ const js = `/lasso/v/${lassoVersion.trim().slice(0, 10)}/js`;
     <li data-step="6">Done</li>
     <li data-step="7">Back up</li>
     <li data-step="8">Restore</li>
+    <li data-step="9">Console</li>
   </ol>
 
   <!-- ================= start : which path ================= -->
@@ -91,6 +92,7 @@ const js = `/lasso/v/${lassoVersion.trim().slice(0, 10)}/js`;
     <p class="start-wipe">Radio acting up, or not sure what's on it? <button type="button" class="linklike" id="btn-start-wipe">Start over with a clean wipe</button>: Lasso erases it and reinstalls MeshCore.</p>
     <p class="start-wipe">Just want a copy of a radio's identity first? <button type="button" class="linklike" id="btn-start-backup">Back up a radio</button>: connect it and save its key to a file. Nothing on the radio changes.</p>
     <p class="start-wipe">Have a backup file? <button type="button" class="linklike" id="btn-start-restore">Restore a radio's identity</button>. The radio has to run the same kind of MeshCore firmware the backup came from (companion, repeater or room server), so install that first if it doesn't.</p>
+    <p class="start-wipe">Need to check or change one thing by hand? <button type="button" class="linklike" id="btn-start-console">Open a text console</button>: connect the radio and type MeshCore commands to it.</p>
   </section>
 
   <!-- ================= step 1 : choose board and role ================= -->
@@ -100,6 +102,13 @@ const js = `/lasso/v/${lassoVersion.trim().slice(0, 10)}/js`;
     <p id="radio-intro-wipe" class="wipe-intro" hidden><strong>Clean wipe.</strong> Lasso erases this radio and reinstalls MeshCore from scratch, then sets it up. To install the right firmware it needs to know which board this is and what it will do, so pick those first.</p>
 
     <div id="catalogue-error" role="alert" hidden></div>
+
+    <div class="field detect" id="detect-field">
+      <p class="hint">Not sure which board you have? Plug it in over USB and Lasso will ask it. This works best if it already runs MeshCore or Meshtastic, and it doesn't change anything.</p>
+      <p class="actions"><button id="btn-detect" class="btn" type="button">Detect my radio</button> <button id="btn-detect-ble" class="btn" type="button" hidden>Ask over Bluetooth instead</button></p>
+      <p id="detect-status" class="detect-status" role="status"></p>
+      <ul class="board-matches" id="detect-matches" aria-label="Detected boards" hidden></ul>
+    </div>
 
     <div class="field">
       <label for="board-filter">Find a board</label>
@@ -446,6 +455,7 @@ const js = `/lasso/v/${lassoVersion.trim().slice(0, 10)}/js`;
       <button class="btn" id="progress-retry" type="button" hidden>Try again</button>
     </p>
 
+    <p class="hint">Want to set something that isn't here? <button type="button" class="linklike" id="btn-open-console">Open the text console</button>.</p>
     <span id="reset-home" hidden></span>
     <details class="field reset" id="reset-field" hidden>
       <summary>Start over: factory reset</summary>
@@ -501,6 +511,28 @@ const js = `/lasso/v/${lassoVersion.trim().slice(0, 10)}/js`;
     <div id="restore-after" hidden>
       <p class="actions"><button id="btn-restore-setup" class="btn" type="button">Set this radio up too</button> <button id="btn-restore-finish" class="btn" type="button">Finish</button></p>
     </div>
+  </section>
+
+  <!-- ================= step 9 : text console ================= -->
+  <section class="step" data-step="9" aria-labelledby="h-console" hidden>
+    <h2 id="h-console">Text console</h2>
+    <p class="muted" id="console-device"></p>
+    <p>Type a command and press Enter. Commands run right away, and some changes only take effect after <code>reboot</code>. MeshCore lists them all: <a href="https://github.com/meshcore-dev/MeshCore/blob/main/docs/cli_commands.md" target="_blank" rel="noopener">repeaters and room servers</a>, <a href="https://github.com/meshcore-dev/MeshCore/blob/main/docs/companion_cli.md" target="_blank" rel="noopener">companions</a>.</p>
+    <p class="hint" id="console-companion-note" hidden>Companions have fewer commands than repeaters, and need MeshCore 1.18 or newer.</p>
+    <div class="console-quick" id="console-quick" aria-label="Common commands"></div>
+    <pre id="console-out" class="log console-out" role="log" aria-label="Console output" tabindex="0"></pre>
+    <form class="console-form" id="console-form">
+      <input id="console-input" aria-label="Command" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="get radio">
+      <button id="btn-console-send" class="btn primary" type="submit">Send</button>
+    </form>
+    <p id="console-warning" class="error-text" role="alert" hidden></p>
+    <p class="actions">
+      <button id="btn-console-reconnect" class="btn" type="button" hidden>Connect again</button>
+      <button id="btn-console-copy" class="btn" type="button">Copy log</button>
+      <button id="btn-console-clear" class="btn" type="button">Clear</button>
+      <button id="btn-console-finish" class="btn" type="button">Disconnect and finish</button>
+    </p>
+    <p class="hint">Copy log leaves out private keys and passwords. Check it before you share it anyway.</p>
   </section>
 
   <!-- ================= step 6 : done ================= -->

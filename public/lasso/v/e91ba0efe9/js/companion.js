@@ -29,6 +29,7 @@ export const CMD = {
   SET_OTHER_PARAMS: 38,
   SET_PATH_HASH_MODE: 61,
   FACTORY_RESET: 51,
+  RUN_CLI_COMMAND: 66, // firmware 1.18+ (protocol v14)
 };
 
 export const RESP = {
@@ -40,6 +41,7 @@ export const RESP = {
   CHANNEL_INFO: 18,
   PRIVATE_KEY: 14,
   DISABLED: 15,
+  CLI_REPLY: 29,
 };
 
 /** Contact types (AdvertDataHelpers.h ADV_TYPE_*). */
@@ -193,6 +195,14 @@ export class CompanionClient {
     if (frame[0] === RESP.DISABLED) throw new Error('this firmware was built without private key import, so the key cannot be restored on it');
     if (frame[0] === RESP.ERR) throw new Error(frame[1] === 6 ? 'the radio could not save the key' : 'the radio rejected the key as invalid');
     throw new Error(`Restore: unexpected response 0x${frame[0].toString(16)}`);
+  }
+
+  /** Runs one text command (firmware 1.18+) and resolves with its reply. */
+  async runCli(text, { timeout } = {}) {
+    const frame = await this.request([CMD.RUN_CLI_COMMAND, ...new TextEncoder().encode(text)], timeout ? { timeout } : undefined);
+    if (frame[0] === RESP.CLI_REPLY) return new TextDecoder().decode(frame.subarray(1)).replace(/\0.*$/s, '');
+    if (frame[0] === RESP.ERR) throw new Error('This companion firmware has no text commands. They need MeshCore 1.18 or newer.');
+    throw new Error(`Unexpected response 0x${frame[0].toString(16)}`);
   }
 
   setName(name) {

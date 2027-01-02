@@ -471,3 +471,14 @@
 }
 #lasso .field.check.is-next { border-radius: 10px; padding: 6px 10px; margin-inline: -10px; }
 @media (prefers-reduced-motion: reduce) { #lasso input[type="file"].is-next::file-selector-button { animation: none; } }
+
+/* Board detection and the text console */
+#lasso .detect-status { margin: 14px 0 0; }
+#lasso .actions + .hint { margin-top: 14px; }
+#lasso .detect-status:empty { display: none; }
+#lasso .console-quick { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+#lasso .console-quick button { min-height: 34px; padding: 5px 11px; font: 0.8125rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: 0; text-transform: none; }
+#lasso pre.console-out { height: 20rem; max-height: 50vh; margin: 0; overflow-y: auto; overflow-wrap: anywhere; }
+#lasso .console-form { display: flex; gap: 8px; margin-top: 8px; }
+#lasso .console-form input { flex: 1 1 auto; min-width: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+#lasso .console-form button { flex: none; }

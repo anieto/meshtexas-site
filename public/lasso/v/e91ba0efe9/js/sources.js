@@ -8,8 +8,8 @@
  * nothing else: the site's relay refuses any repo, tag or file name that is
  * not described here, so this list is also its allowlist.
  *
- * Pure and dependency-free: the page imports it, and the site copies it next
- * to its relay (functions/_shared/lasso/upstream/sources.js).
+ * Pure: the page imports it, and the site copies it (and version.js, its only
+ * import) next to its relay (functions/_shared/lasso/upstream/sources.js).
  *
  * Board keys are Lasso board ids (public/boards.json). Role keys are the ones
  * in src/boards.js ROLES. File kinds follow the board list:
@@ -17,6 +17,8 @@
  *   esp32  flash-wipe    full image at 0x0 (fresh install)
  *          flash-update  app-only image at 0x10000 (update)
  */
+
+import { powerSavingBase } from './version.js';
 
 export const OFFICIAL_SOURCE = 'meshcore';
 
@@ -35,6 +37,20 @@ const observerBoard = (prefix, roles = ['repeater', 'roomServer']) => Object.fro
   'flash-wipe': `^${prefix}_${OBSERVER_ROLE[role]}_observer_mqtt-v[\\d.]+-[0-9a-f]+-merged\\.bin$`,
   'flash-update': `^${prefix}_${OBSERVER_ROLE[role]}_observer_mqtt-v[\\d.]+-[0-9a-f]+\\.bin$`,
 }]));
+
+/**
+ * Mesh America's builds of PowerSaving: "<env>_<role>-PowerSaving19.1227" then
+ * ".zip" (nRF52), "-freshInstall-merged.bin" or "-upgrade.bin" (ESP32).
+ */
+const POWERSAVING_ROLE = {
+  companionBle: 'companion_radio_ble', companionUsb: 'companion_radio_usb', repeater: 'repeater', roomServer: 'room_server',
+};
+const powerSavingBoard = (prefix, type, roles = Object.keys(POWERSAVING_ROLE)) => Object.fromEntries(roles.map((role) => {
+  const name = `^${prefix}_${POWERSAVING_ROLE[role]}-PowerSaving\\d+\\.\\d+`;
+  return [role, type === 'nrf52'
+    ? { flash: `${name}\\.zip$` }
+    : { 'flash-wipe': `${name}-freshInstall-merged\\.bin$`, 'flash-update': `${name}-upgrade\\.bin$` }];
+}));
 
 /** Cairn's names: "MeshCore-<Board>-Cairn<N>-<date>-<variant>-(full|update).bin". */
 const CAIRN_VARIANT = { companionBle: 'ble', companionUsb: 'usb', repeater: 'repeater' };
@@ -99,6 +115,26 @@ export const SOURCES = [
       'seeed-studio-xiao-s3-wio': observerBoard('Xiao_S3_WIO'),
       'uniteng-station-g2': observerBoard('Station_G2'),
       'uniteng-bq-voyage-station-g3': observerBoard('Station_G3_ESP32'),
+    },
+  },
+  {
+    id: 'powersaving',
+    name: 'PowerSaving',
+    author: 'IoTThinks, built by Mesh America',
+    repo: 'Mesh-America/powersaving-builds',
+    license: 'MIT',
+    summary: 'MeshCore changed to use less power, for solar repeaters and battery companions.',
+    // "PowerSaving19-20261227-789cd95"; the files say "PowerSaving19.1227".
+    tag: /^PowerSaving(\d+)-\d{8}-[0-9a-f]{7,40}$/,
+    prereleases: false,
+    assetVersion: /-PowerSaving(\d+\.\d+)(?=[.-])/,
+    baseFor: (version) => powerSavingBase(`PowerSaving${version}`),
+    // About 250 files a release: three releases is already over 1 MB of JSON.
+    perPage: 3,
+    boards: {
+      'heltec-mesh-node-t096': powerSavingBoard('Heltec_t096', 'nrf52'),
+      'heltec-v3': powerSavingBoard('Heltec_v3', 'esp32'),
+      'rak-wisblock-wismesh-rak-4631': powerSavingBoard('RAK_4631', 'nrf52', ['companionBle', 'repeater', 'roomServer']),
     },
   },
   {
@@ -182,7 +218,7 @@ export function sourceAssetUrl(source, tag, asset) {
   return `https://github.com/${source.repo}/releases/download/${tag}/${asset}`;
 }
 
-export function sourceReleasesApi(source, perPage = 12) {
+export function sourceReleasesApi(source, perPage = source.perPage ?? 12) {
   return `https://api.github.com/repos/${source.repo}/releases?per_page=${perPage}`;
 }
 
@@ -252,7 +288,7 @@ export function summarizeSourceReleases(source, apiReleases) {
           publishedAt: dates.at(-1) ?? common.publishedAt,
           id: `${r.tag_name}@${v}`,
           version: v,
-          baseVersion: source.baseFromVersion ? v.split('.').slice(0, 3).join('.') : null,
+          baseVersion: source.baseFor?.(v) ?? (source.baseFromVersion ? v.split('.').slice(0, 3).join('.') : null),
           assets: byVersion.get(v),
         });
       }
