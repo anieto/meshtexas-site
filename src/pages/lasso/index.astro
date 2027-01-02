@@ -517,7 +517,7 @@ const js = `/lasso/v/${lassoVersion.trim().slice(0, 10)}/js`;
   <section class="step" data-step="9" aria-labelledby="h-console" hidden>
     <h2 id="h-console">Text console</h2>
     <p class="muted" id="console-device"></p>
-    <p>Type a command and press Enter. Commands run right away, and some changes only take effect after <code>reboot</code>. MeshCore lists them all: <a href="https://github.com/meshcore-dev/MeshCore/blob/main/docs/cli_commands.md" target="_blank" rel="noopener">repeaters and room servers</a>, <a href="https://github.com/meshcore-dev/MeshCore/blob/main/docs/companion_cli.md" target="_blank" rel="noopener">companions</a>.</p>
+    <p>Type a command and press Enter, or pick one from the list below. Some changes only take effect after <code>reboot</code>.</p>
     <p class="hint" id="console-companion-note" hidden>Companions have fewer commands than repeaters, and need MeshCore 1.18 or newer.</p>
     <div class="console-quick" id="console-quick" aria-label="Common commands"></div>
     <pre id="console-out" class="log console-out" role="log" aria-label="Console output" tabindex="0"></pre>
@@ -525,7 +525,17 @@ const js = `/lasso/v/${lassoVersion.trim().slice(0, 10)}/js`;
       <input id="console-input" aria-label="Command" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="get radio">
       <button id="btn-console-send" class="btn primary" type="submit">Send</button>
     </form>
+    <p id="console-hint" class="hint console-hint" role="status" hidden></p>
     <p id="console-warning" class="error-text" role="alert" hidden></p>
+
+    <details class="command-help" id="command-help" open>
+      <summary>What can I type?</summary>
+      <p class="hint">Pick a command to put it in the box above. Nothing is sent until you press Send. <span class="command-key is-read">Blue</span> only looks. <span class="command-key is-change">Orange</span> changes something or makes the radio act.</p>
+      <input id="command-filter" type="search" autocomplete="off" spellcheck="false" placeholder="Search commands" aria-label="Search commands">
+      <div class="command-groups" id="command-groups" role="group" aria-label="Command groups"></div>
+      <div class="command-list" id="command-list" tabindex="0" aria-label="Commands"></div>
+      <p class="hint">This list has the common ones. MeshCore's full reference: <a href="https://github.com/meshcore-dev/MeshCore/blob/main/docs/cli_commands.md" target="_blank" rel="noopener">repeaters and room servers</a>, <a href="https://github.com/meshcore-dev/MeshCore/blob/main/docs/companion_cli.md" target="_blank" rel="noopener">companions</a>.</p>
+    </details>
     <p class="actions">
       <button id="btn-console-reconnect" class="btn" type="button" hidden>Connect again</button>
       <button id="btn-console-copy" class="btn" type="button">Copy log</button>

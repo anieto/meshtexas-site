@@ -482,3 +482,61 @@
 #lasso .console-form { display: flex; gap: 8px; margin-top: 8px; }
 #lasso .console-form input { flex: 1 1 auto; min-width: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 #lasso .console-form button { flex: none; }
+
+/* The console's command list */
+#lasso .console-hint { margin: 8px 0 0; }
+#lasso .command-help { margin-top: 24px; border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; background: var(--bg); }
+#lasso .command-help > summary { cursor: pointer; font-weight: 700; font-size: 1.05rem; color: var(--text); }
+#lasso .command-help > .hint { margin: 8px 0 12px; line-height: 1.6; }
+#lasso .command-help > .hint:last-child { margin: 12px 0 0; }
+#lasso .command-groups { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+#lasso .command-groups button {
+  min-height: 32px; padding: 4px 12px; border-radius: 999px; cursor: pointer; font: inherit; font-size: 0.8125rem; font-weight: 600;
+  border: 1px solid var(--border); background: transparent; color: var(--text-muted);
+}
+#lasso .command-groups button:hover { color: var(--text); border-color: currentColor; }
+#lasso .command-groups button[aria-pressed="true"] { background: var(--button-blue); border-color: var(--button-blue); color: #fff; }
+#lasso .command-list { max-height: 26rem; overflow-y: auto; border-top: 1px solid var(--border); overscroll-behavior: contain; }
+#lasso .command-group h4 {
+  position: sticky; top: 0; z-index: 1; margin: 0; padding: 12px 0 6px; background: var(--bg);
+  font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted);
+}
+#lasso .command-group ul { list-style: none; margin: 0 0 10px; padding: 0; }
+#lasso .command-group li {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 20px; align-items: center;
+  margin: 0; padding: 10px 2px; border-top: 1px solid var(--border);
+}
+#lasso .command-words strong, #lasso .command-words span, #lasso .command-words small { display: block; }
+#lasso .command-words strong { font-size: 0.95rem; color: var(--text); }
+#lasso .command-words span { font-size: 0.875rem; line-height: 1.45; color: var(--text-muted); }
+#lasso .command-words small { margin-top: 2px; font-size: 0.8125rem; font-weight: 600; color: var(--text-muted); }
+#lasso .command-buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; max-width: 27rem; }
+#lasso .command, #lasso .command-key { --tone: var(--button-blue); color: color-mix(in srgb, var(--tone) var(--tone-mix, 78%), var(--text)); }
+#lasso .command.is-change, #lasso .command-key.is-change { --tone: #c2570c; }
+#lasso .command-key { font-weight: 700; }
+#lasso .command {
+  min-height: 34px; padding: 5px 11px; border-radius: 8px; cursor: pointer; text-align: left; overflow-wrap: anywhere;
+  font: 0.8125rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  border: 1px solid color-mix(in srgb, var(--tone) 45%, transparent);
+  background: color-mix(in srgb, var(--tone) 8%, transparent);
+}
+#lasso .command:hover:not(:disabled), #lasso .command:focus-visible { background: color-mix(in srgb, var(--tone) 18%, transparent); border-color: var(--tone); }
+#lasso .command:disabled { opacity: 0.45; cursor: not-allowed; }
+#lasso .command-value { opacity: 0.72; font-style: italic; }
+#lasso .command-group.is-careful { border-left: 3px solid #c2570c; padding-left: 12px; }
+@media (max-width: 620px) {
+  #lasso .command-help { padding: 14px; }
+  #lasso .command-group li { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 12px 0; }
+  #lasso .command-buttons { justify-content: flex-start; max-width: none; }
+  #lasso .command { min-height: 40px; }
+}
+#lasso .command-help > summary { display: flex; align-items: flex-start; gap: 12px; list-style: none; }
+#lasso .command-help > summary::-webkit-details-marker { display: none; }
+#lasso .command-help > summary::before {
+  content: ""; flex: none; width: 8px; height: 8px; margin: 0.45em 2px 0 0;
+  border-right: 2px solid var(--accent); border-bottom: 2px solid var(--accent);
+  transform: rotate(-45deg); transition: transform 150ms ease;
+}
+#lasso .command-help[open] > summary::before { transform: rotate(45deg); }
+[data-theme="dark"] #lasso .command, [data-theme="dark"] #lasso .command-key { --tone-mix: 50%; }
+[data-theme="dark"] #lasso .command.is-read, [data-theme="dark"] #lasso .command-key.is-read { --tone: #3b8eea; }

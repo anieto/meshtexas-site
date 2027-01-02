@@ -17,6 +17,10 @@ import { RepeaterClient, regionLines, adminPasswordProblem, ownerInfoLine, owner
 import { loadScopeData, scopesForCounty, needsAllowFlood } from './scopes.js';
 import { planCompanion, planRepeater, runPlan, validateNodeName, pathHashBytes } from './configure.js';
 import { explainNoAnswer } from './diagnose.js';
+import { versionFromReply } from './version.js';
+import { detectBoard, describeDetection, boardsForName } from './detect-board.js';
+import { commandsFor, fillFor, matchCommand, missingValue, searchCommands } from './commands.js';
+import { QUICK, commandWarning, commandProblem, expectsNoReply, replyTimeout, redact, printable } from './console.js';
 import { createDirectoryPicker } from './directory-ui.js';
 import { createLocationPicker } from './location-ui.js';
 import { locationCommands } from './location.js';
@@ -1031,7 +1035,7 @@ async function detectOverSerial(port) {
       ownerInfo,
       observer: observerIata !== null,
       observerIata: observerIata && observerIata !== 'not set' ? observerIata : '',
-      device: { firmwareVersion: (version.match(/v?\d+\.\d+(\.\d+)?/) ?? [''])[0], manufacturer },
+      device: { firmwareVersion: versionFromReply(version), manufacturer },
       selfInfo: { ...(name ? { name } : {}), ...(publicKey ? { publicKey } : {}) },
     };
   } catch {
@@ -1214,6 +1218,7 @@ function adopt(transport, found) {
   if (after) after.hidden = true;
   if (state.path === 'backup') { renderBackupStep(); goto(STEP.backup); return; }
   if (state.path === 'restore') { renderRestoreStep(); goto(STEP.restore); return; }
+  if (state.path === 'console') { openConsole(); return; }
   goto(STEP.configure);
   input.focus();
 }
@@ -1290,6 +1295,7 @@ async function doReset() {
 function handleDisconnect() {
   if (state.step === STEP.done || state.configured) return; // finished; our own hang-up or reboot
   if (state.step === STEP.backup && state.backedUp) { state.transport = state.client = null; return; } // unplugged after saving
+  if (state.step === STEP.console) { consoleDropped(); return; } // a reboot typed by hand lands here
   if (state.step === STEP.restore && state.restored) { state.transport = state.client = null; return; } // the restore's own reboot
   // Picking a board, downloading or flashing: an old link going away (the radio
   // rebooting into DFU) is expected and must not pull the page back to Connect.
@@ -1607,6 +1613,9 @@ function applyCapability(cap) {
   // Flashing needs Web Serial.
   hide('#btn-flash', !cap.canFlash);
   hide('#btn-dfu', !cap.canFlash);
+  hide('#detect-field', !cap.canSerial && !cap.canBle);
+  hide('#btn-detect', !cap.canSerial);
+  hide('#btn-detect-ble', cap.canSerial || !cap.canBle);
   hide('#btn-otafix-dfu', !cap.canFlash);
   hide('#btn-otafix', !cap.canFlash);
   hide('#flash-unsupported', cap.canFlash || banner);
@@ -1865,6 +1874,300 @@ function backupThenSetup() {
   state.path = 'existing';
   goto(STEP.configure);
   $('#node-name').focus();
+}
+
+// --- detecting the board ------------------------------------------------------------
+
+/** Shows what was found. A match is offered as a button, never picked for anyone. */
+function showDetection(found) {
+  const boards = found.ids.map((id) => state.catalogue?.boards.find((b) => b.id === id)).filter(Boolean);
+  $('#detect-status').textContent = describeDetection(found, boards.map((b) => b.name));
+  const list = $('#detect-matches');
+  list.replaceChildren(...boards.map((b) => {
+    const li = document.createElement('li');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.board = b.id;
+    button.append(Object.assign(document.createElement('strong'), { textContent: `Use ${b.name}` }));
+    li.append(button);
+    return li;
+  }));
+  list.hidden = !boards.length;
+  // A Bluetooth companion is silent over USB but can still be asked.
+  $('#btn-detect-ble').hidden = !state.cap?.canBle || Boolean(found.firmware);
+}
+
+function onDetectPick(e) {
+  const button = e.target.closest('button[data-board]');
+  if (!button) return;
+  $('#board-filter').value = '';
+  applyBoardFilter();
+  pickBoard(button.dataset.board);
+  $('#detect-matches').hidden = true;
+  $('#btn-detect-ble').hidden = true;
+  $('#detect-status').textContent = `${state.board?.name ?? 'Board'} is picked. Next, choose what it will be.`;
+  $('#role-set').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+
+async function detectOverUsb() {
+  const status = $('#detect-status');
+  const btn = $('#btn-detect');
+  $('#detect-matches').hidden = true;
+  await hangUp();
+  let port;
+  try {
+    port = await MeshPort.request();
+  } catch (err) {
+    status.textContent = err.name === 'NotFoundError' ? 'No radio was picked.' : err.message;
+    return;
+  }
+  btn.disabled = true;
+  status.textContent = 'Talking to the radio…';
+  try {
+    await port.open();
+    showDetection(await detectBoard(port, { onStatus: (text) => { status.textContent = text; } }));
+  } catch (err) {
+    status.textContent = `Could not open the radio: ${err.message} Close anything else using it, then try again.`;
+  } finally {
+    await port.close().catch(() => {});
+    btn.disabled = false;
+  }
+}
+
+async function detectOverBle() {
+  const status = $('#detect-status');
+  const btn = $('#btn-detect-ble');
+  $('#detect-matches').hidden = true;
+  await hangUp();
+  let transport;
+  try {
+    transport = await BleTransport.request();
+  } catch (err) {
+    status.textContent = BleTransport.explainRequestError(err, { ...state.cap, ua: navigator.userAgent }) || 'No radio was picked.';
+    return;
+  }
+  btn.disabled = true;
+  status.textContent = 'Pairing…';
+  try {
+    await transport.open();
+    const d = await new CompanionClient(transport).deviceQuery({ timeout: 4000 });
+    showDetection({ firmware: 'meshcore', name: d.manufacturer, version: d.firmwareVersion, ids: boardsForName(d.manufacturer), usbId: '', chip: '' });
+  } catch (err) {
+    status.textContent = `The radio didn't say what it is: ${err.message}`;
+  } finally {
+    await transport.close().catch(() => {});
+    btn.disabled = false;
+  }
+}
+
+// --- the text console ---------------------------------------------------------------
+
+let consoleConfirm = '';        // the risky command waiting for a second press
+let consoleBusy = false;
+const consoleLines = [];        // commands sent, for the up and down keys
+let consoleAt = 0;
+const CONSOLE_MAX = 60000;
+
+function consolePrint(text) {
+  const out = $('#console-out');
+  const stuck = out.scrollHeight - out.scrollTop - out.clientHeight < 40;
+  out.textContent = (out.textContent + text).slice(-CONSOLE_MAX);
+  if (stuck) out.scrollTop = out.scrollHeight;
+}
+
+/** Starts a line of Lasso's own, after whatever the radio last printed. */
+function consoleNote(text) {
+  const now = $('#console-out').textContent;
+  consolePrint(`${now && !now.endsWith('\n') ? '\n' : ''}${text}\n`);
+}
+
+function setConsoleLive(live) {
+  $('#console-input').disabled = !live;
+  $('#btn-console-send').disabled = !live;
+  $$('#console-quick button').forEach((b) => { b.disabled = !live; });
+  $('#btn-console-reconnect').hidden = live;
+}
+
+function openConsole() {
+  const repeater = state.kind === 'repeater';
+  $('#console-device').textContent = radioSummary();
+  $('#console-out').textContent = '';
+  $('#console-input').value = '';
+  $('#console-warning').hidden = true;
+  $('#console-companion-note').hidden = repeater;
+  consoleConfirm = '';
+  $('#console-quick').replaceChildren(...QUICK[!repeater ? 'companion' : /room/i.test(state.role ?? '') ? 'room' : 'repeater'].map((c) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn';
+    b.dataset.command = c;
+    b.textContent = c;
+    return b;
+  }));
+  if (repeater) {
+    // The radio echoes what it's sent and prints boot and debug lines of its
+    // own, so show its output as it comes instead of only the replies.
+    const decoder = new TextDecoder();
+    const transport = state.transport;
+    transport.onBytes = (chunk) => {
+      if (state.step !== STEP.console) return;
+      consolePrint(printable(decoder.decode(chunk, { stream: true })));
+    };
+  }
+  consoleCommands = commandsFor({ kind: state.kind, role: state.role, version: state.device?.firmwareVersion, observer: state.observer });
+  commandGroup = '';
+  $('#command-filter').value = '';
+  renderCommands();
+  consoleTyped();
+  setConsoleLive(true);
+  goto(STEP.console);
+  $('#console-input').focus();
+}
+
+function consoleDropped() {
+  if (!state.transport) return; // USB reports a disconnect twice
+  state.transport = state.client = null;
+  consoleNote('[The radio disconnected. If it is restarting, give it about 10 seconds, then connect again.]');
+  setConsoleLive(false);
+}
+
+async function sendConsole(preset) {
+  const input = $('#console-input');
+  const command = (preset ?? input.value).trim();
+  if (consoleBusy || !state.client) return;
+  const warn = $('#console-warning');
+  const problem = commandProblem(command, state.kind) || missingValue(consoleCommands, command);
+  if (problem) { warn.textContent = problem; warn.hidden = false; return; }
+  const risk = commandWarning(command);
+  if (risk && consoleConfirm !== command) {
+    consoleConfirm = command;
+    warn.textContent = `${risk} Press Send again to run it.`;
+    warn.hidden = false;
+    return;
+  }
+  consoleConfirm = '';
+  warn.hidden = true;
+  // Keep secrets out of the up-arrow history.
+  if (redact(command) === command && consoleLines.at(-1) !== command) consoleLines.push(command);
+  consoleAt = consoleLines.length;
+  if (preset === undefined) { input.value = ''; consoleTyped(); }
+  consoleBusy = true;
+  $('#btn-console-send').disabled = true;
+  const { client, kind } = state;
+  const timeout = replyTimeout(command);
+  try {
+    if (kind === 'repeater') await client.send(command, { timeout });
+    else {
+      consoleNote(`> ${command}`);
+      consoleNote(`  ${printable(await client.runCli(command, { timeout })) || '(empty reply)'}`);
+    }
+  } catch (err) {
+    if (state.client !== client) return; // it dropped, and that is already on screen
+    consoleNote(expectsNoReply(command)
+      ? '[Sent. This command has no reply.]'
+      : `[${/did not (answer|respond)/.test(err.message) ? 'No reply.' : err.message}]`);
+  } finally {
+    consoleBusy = false;
+    $('#btn-console-send').disabled = !state.client;
+    if (state.client) input.focus();
+  }
+}
+
+function consoleHistory(e) {
+  if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+  if (!consoleLines.length) return;
+  e.preventDefault();
+  consoleAt = Math.min(consoleLines.length, Math.max(0, consoleAt + (e.key === 'ArrowUp' ? -1 : 1)));
+  e.target.value = consoleLines[consoleAt] ?? '';
+  consoleTyped();
+}
+
+/** Anything typed cancels a pending warning, and shows help for a command from the list. */
+function consoleTyped() {
+  consoleConfirm = '';
+  $('#console-warning').hidden = true;
+  const known = matchCommand(consoleCommands, $('#console-input').value);
+  const text = known?.needs ? `This needs MeshCore ${known.needs} or newer.` : known?.hint ?? '';
+  $('#console-hint').textContent = text;
+  $('#console-hint').hidden = !text;
+}
+
+// --- the command list
+
+let consoleCommands = [];   // what this radio understands, grouped
+let commandGroup = '';      // the group being shown, '' for all
+
+function el(tag, props = {}, ...children) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+}
+
+function commandButton(c) {
+  const b = el('button', { type: 'button', className: `command is-${c.type}`, disabled: Boolean(c.needs) });
+  b.dataset.text = c.text;
+  b.append(c.text.trim());
+  if (c.value) b.append(' ', el('span', { className: 'command-value', textContent: c.value }));
+  return b;
+}
+
+function renderCommands() {
+  const query = $('#command-filter').value;
+  // A search looks everywhere, whichever group was open.
+  const searching = Boolean(query.trim());
+  const shown = searching ? searchCommands(consoleCommands, query) : consoleCommands.filter((g) => !commandGroup || g.name === commandGroup);
+  $('#command-groups').replaceChildren(...['', ...consoleCommands.map((g) => g.name)].map((name) => {
+    const b = el('button', { type: 'button', textContent: name || 'All' });
+    b.dataset.group = name;
+    b.setAttribute('aria-pressed', String(!searching && name === commandGroup));
+    return b;
+  }));
+  const list = $('#command-list');
+  list.replaceChildren(...shown.map((g) => el(
+    'div',
+    { className: g.careful ? 'command-group is-careful' : 'command-group' },
+    el('h4', { textContent: g.name }),
+    el('ul', {}, ...g.items.map((i) => {
+      const needs = i.commands.find((c) => c.needs)?.needs;
+      const words = el('div', { className: 'command-words' }, el('strong', { textContent: i.title }), el('span', { textContent: i.about }));
+      if (needs) words.append(el('small', { textContent: `Needs MeshCore ${needs} or newer` }));
+      return el('li', {}, words, el('div', { className: 'command-buttons' }, ...i.commands.map(commandButton)));
+    })),
+  )));
+  if (!shown.length) list.append(el('p', { className: 'muted', textContent: 'Nothing in this list matches. The full reference below may have it.' }));
+  list.scrollTop = 0;
+}
+
+function onCommandGroup(e) {
+  const b = e.target.closest('button[data-group]');
+  if (!b) return;
+  commandGroup = b.dataset.group;
+  $('#command-filter').value = '';
+  renderCommands();
+  $(`#command-groups button[data-group="${commandGroup}"]`)?.focus();
+}
+
+/** Puts a command in the box. Sending it stays with the person. */
+function onCommandPick(e) {
+  const b = e.target.closest('button[data-text]');
+  const input = $('#console-input');
+  if (!b || input.disabled) return;
+  const c = consoleCommands.flatMap((g) => g.items.flatMap((i) => i.commands)).find((x) => x.text === b.dataset.text);
+  input.value = fillFor(c);
+  consoleTyped();
+  input.focus();
+  input.setSelectionRange(input.value.length, input.value.length);
+}
+
+async function copyConsole() {
+  const btn = $('#btn-console-copy');
+  try {
+    await navigator.clipboard.writeText(redact($('#console-out').textContent));
+    btn.textContent = 'Copied';
+  } catch {
+    btn.textContent = 'Copy failed';
+  }
+  setTimeout(() => { btn.textContent = 'Copy log'; }, 1500);
 }
 
 // --- the restore path ----------------------------------------------------------
@@ -2230,11 +2533,28 @@ function startInstall() { state.path = 'install'; state.wipe = false; onRadioCho
 $('#btn-start-existing')?.addEventListener('click', startExisting);
 $('#btn-start-install')?.addEventListener('click', startInstall);
 function startRestore() { state.path = 'restore'; state.wipe = false; state.roleKey = ''; preferConnection(); goto(STEP.connect); }
+function startConsole() { state.path = 'console'; state.wipe = false; state.roleKey = ''; preferConnection(); goto(STEP.connect); }
 function startBackup() { state.path = 'backup'; state.wipe = false; state.roleKey = ''; preferConnection(); goto(STEP.connect); }
 function startWipe() { state.path = 'install'; state.wipe = true; state.wiped = false; onRadioChoiceChanged(); goto(STEP.radio); }
 $('#btn-start-wipe')?.addEventListener('click', startWipe);
 $('#btn-start-backup')?.addEventListener('click', startBackup);
 $('#btn-start-restore')?.addEventListener('click', startRestore);
+$('#btn-start-console')?.addEventListener('click', startConsole);
+$('#btn-detect')?.addEventListener('click', whileBusy(detectOverUsb));
+$('#btn-detect-ble')?.addEventListener('click', whileBusy(detectOverBle));
+$('#detect-matches')?.addEventListener('click', onDetectPick);
+$('#console-form')?.addEventListener('submit', (e) => { e.preventDefault(); sendConsole(); });
+$('#console-input')?.addEventListener('keydown', consoleHistory);
+$('#console-input')?.addEventListener('input', consoleTyped);
+$('#command-filter')?.addEventListener('input', renderCommands);
+$('#command-groups')?.addEventListener('click', onCommandGroup);
+$('#command-list')?.addEventListener('click', onCommandPick);
+$('#console-quick')?.addEventListener('click', (e) => { const b = e.target.closest('button[data-command]'); if (b) sendConsole(b.dataset.command); });
+$('#btn-console-copy')?.addEventListener('click', copyConsole);
+$('#btn-console-clear')?.addEventListener('click', () => { $('#console-out').textContent = ''; });
+$('#btn-console-finish')?.addEventListener('click', backupFinish);
+$('#btn-console-reconnect')?.addEventListener('click', startConsole);
+$('#btn-open-console')?.addEventListener('click', () => { if (state.busy) return; state.path = 'console'; openConsole(); });
 $('#btn-restore-install')?.addEventListener('click', startInstall);
 $('#restore-file')?.addEventListener('change', () => onRestoreFile().finally(() => markNext(restoreNext())));
 $('#restore-ack')?.addEventListener('change', renderRestoreButton);

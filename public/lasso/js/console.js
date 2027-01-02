@@ -10,6 +10,8 @@
 /** Read-only commands worth one click. */
 export const QUICK = {
   repeater: ['ver', 'board', 'clock', 'get name', 'get radio', 'get tx', 'neighbors', 'region', 'stats-core', 'stats-radio'],
+  // Room servers keep no neighbor list.
+  room: ['ver', 'board', 'clock', 'get name', 'get radio', 'get tx', 'stats-core', 'stats-radio'],
   companion: ['ver', 'board', 'get name', 'get radio', 'get tx'],
 };
 
@@ -57,6 +59,7 @@ export function redact(text) {
   return String(text ?? '')
     .replace(/\b[0-9a-f]{128}\b/gi, '[private key removed]')
     .replace(new RegExp(String.raw`^((?:> )?[ \t]*(?:password|set ${secret}) ).+$`, 'gim'), '$1[removed]')
+    .replace(/(pin is now ).+$/gim, '$1[removed]')
     .replace(/(password now: ).+$/gim, '$1[removed]')
     // The line after a question about a secret is its answer.
     .replace(new RegExp(String.raw`(^(?:> )?[ \t]*get ${secret}[ \t]*\r?\n)[^\n]*`, 'gim'), '$1  [removed]');

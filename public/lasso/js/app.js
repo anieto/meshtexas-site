@@ -19,6 +19,7 @@ import { planCompanion, planRepeater, runPlan, validateNodeName, pathHashBytes }
 import { explainNoAnswer } from './diagnose.js';
 import { versionFromReply } from './version.js';
 import { detectBoard, describeDetection, boardsForName } from './detect-board.js';
+import { commandsFor, fillFor, matchCommand, missingValue, searchCommands } from './commands.js';
 import { QUICK, commandWarning, commandProblem, expectsNoReply, replyTimeout, redact, printable } from './console.js';
 import { createDirectoryPicker } from './directory-ui.js';
 import { createLocationPicker } from './location-ui.js';
@@ -1995,7 +1996,7 @@ function openConsole() {
   $('#console-warning').hidden = true;
   $('#console-companion-note').hidden = repeater;
   consoleConfirm = '';
-  $('#console-quick').replaceChildren(...QUICK[repeater ? 'repeater' : 'companion'].map((c) => {
+  $('#console-quick').replaceChildren(...QUICK[!repeater ? 'companion' : /room/i.test(state.role ?? '') ? 'room' : 'repeater'].map((c) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'btn';
@@ -2013,6 +2014,11 @@ function openConsole() {
       consolePrint(printable(decoder.decode(chunk, { stream: true })));
     };
   }
+  consoleCommands = commandsFor({ kind: state.kind, role: state.role, version: state.device?.firmwareVersion, observer: state.observer });
+  commandGroup = '';
+  $('#command-filter').value = '';
+  renderCommands();
+  consoleTyped();
   setConsoleLive(true);
   goto(STEP.console);
   $('#console-input').focus();
@@ -2030,7 +2036,7 @@ async function sendConsole(preset) {
   const command = (preset ?? input.value).trim();
   if (consoleBusy || !state.client) return;
   const warn = $('#console-warning');
-  const problem = commandProblem(command, state.kind);
+  const problem = commandProblem(command, state.kind) || missingValue(consoleCommands, command);
   if (problem) { warn.textContent = problem; warn.hidden = false; return; }
   const risk = commandWarning(command);
   if (risk && consoleConfirm !== command) {
@@ -2044,7 +2050,7 @@ async function sendConsole(preset) {
   // Keep secrets out of the up-arrow history.
   if (redact(command) === command && consoleLines.at(-1) !== command) consoleLines.push(command);
   consoleAt = consoleLines.length;
-  if (preset === undefined) input.value = '';
+  if (preset === undefined) { input.value = ''; consoleTyped(); }
   consoleBusy = true;
   $('#btn-console-send').disabled = true;
   const { client, kind } = state;
@@ -2073,8 +2079,84 @@ function consoleHistory(e) {
   e.preventDefault();
   consoleAt = Math.min(consoleLines.length, Math.max(0, consoleAt + (e.key === 'ArrowUp' ? -1 : 1)));
   e.target.value = consoleLines[consoleAt] ?? '';
+  consoleTyped();
+}
+
+/** Anything typed cancels a pending warning, and shows help for a command from the list. */
+function consoleTyped() {
   consoleConfirm = '';
   $('#console-warning').hidden = true;
+  const known = matchCommand(consoleCommands, $('#console-input').value);
+  const text = known?.needs ? `This needs MeshCore ${known.needs} or newer.` : known?.hint ?? '';
+  $('#console-hint').textContent = text;
+  $('#console-hint').hidden = !text;
+}
+
+// --- the command list
+
+let consoleCommands = [];   // what this radio understands, grouped
+let commandGroup = '';      // the group being shown, '' for all
+
+function el(tag, props = {}, ...children) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+}
+
+function commandButton(c) {
+  const b = el('button', { type: 'button', className: `command is-${c.type}`, disabled: Boolean(c.needs) });
+  b.dataset.text = c.text;
+  b.append(c.text.trim());
+  if (c.value) b.append(' ', el('span', { className: 'command-value', textContent: c.value }));
+  return b;
+}
+
+function renderCommands() {
+  const query = $('#command-filter').value;
+  // A search looks everywhere, whichever group was open.
+  const searching = Boolean(query.trim());
+  const shown = searching ? searchCommands(consoleCommands, query) : consoleCommands.filter((g) => !commandGroup || g.name === commandGroup);
+  $('#command-groups').replaceChildren(...['', ...consoleCommands.map((g) => g.name)].map((name) => {
+    const b = el('button', { type: 'button', textContent: name || 'All' });
+    b.dataset.group = name;
+    b.setAttribute('aria-pressed', String(!searching && name === commandGroup));
+    return b;
+  }));
+  const list = $('#command-list');
+  list.replaceChildren(...shown.map((g) => el(
+    'div',
+    { className: g.careful ? 'command-group is-careful' : 'command-group' },
+    el('h4', { textContent: g.name }),
+    el('ul', {}, ...g.items.map((i) => {
+      const needs = i.commands.find((c) => c.needs)?.needs;
+      const words = el('div', { className: 'command-words' }, el('strong', { textContent: i.title }), el('span', { textContent: i.about }));
+      if (needs) words.append(el('small', { textContent: `Needs MeshCore ${needs} or newer` }));
+      return el('li', {}, words, el('div', { className: 'command-buttons' }, ...i.commands.map(commandButton)));
+    })),
+  )));
+  if (!shown.length) list.append(el('p', { className: 'muted', textContent: 'Nothing in this list matches. The full reference below may have it.' }));
+  list.scrollTop = 0;
+}
+
+function onCommandGroup(e) {
+  const b = e.target.closest('button[data-group]');
+  if (!b) return;
+  commandGroup = b.dataset.group;
+  $('#command-filter').value = '';
+  renderCommands();
+  $(`#command-groups button[data-group="${commandGroup}"]`)?.focus();
+}
+
+/** Puts a command in the box. Sending it stays with the person. */
+function onCommandPick(e) {
+  const b = e.target.closest('button[data-text]');
+  const input = $('#console-input');
+  if (!b || input.disabled) return;
+  const c = consoleCommands.flatMap((g) => g.items.flatMap((i) => i.commands)).find((x) => x.text === b.dataset.text);
+  input.value = fillFor(c);
+  consoleTyped();
+  input.focus();
+  input.setSelectionRange(input.value.length, input.value.length);
 }
 
 async function copyConsole() {
@@ -2463,7 +2545,10 @@ $('#btn-detect-ble')?.addEventListener('click', whileBusy(detectOverBle));
 $('#detect-matches')?.addEventListener('click', onDetectPick);
 $('#console-form')?.addEventListener('submit', (e) => { e.preventDefault(); sendConsole(); });
 $('#console-input')?.addEventListener('keydown', consoleHistory);
-$('#console-input')?.addEventListener('input', () => { consoleConfirm = ''; $('#console-warning').hidden = true; });
+$('#console-input')?.addEventListener('input', consoleTyped);
+$('#command-filter')?.addEventListener('input', renderCommands);
+$('#command-groups')?.addEventListener('click', onCommandGroup);
+$('#command-list')?.addEventListener('click', onCommandPick);
 $('#console-quick')?.addEventListener('click', (e) => { const b = e.target.closest('button[data-command]'); if (b) sendConsole(b.dataset.command); });
 $('#btn-console-copy')?.addEventListener('click', copyConsole);
 $('#btn-console-clear')?.addEventListener('click', () => { $('#console-out').textContent = ''; });

@@ -10,6 +10,7 @@
 import { planChannels } from './directory.js';
 import { needsAllowFlood } from './scopes.js';
 import { formatCoord } from './location.js';
+import { meshcoreVersion } from './version.js';
 
 /** Sentinel a step returns to mark itself skipped rather than done. */
 export const SKIP = Symbol('skip');
@@ -50,7 +51,7 @@ export function validateNodeName(name) {
 /** Compares dotted version strings, tolerating a leading "v" and suffixes. */
 export function versionAtLeast(version, minimum) {
   const parse = (v) => (String(v).match(/\d+/g) ?? []).map(Number);
-  const a = parse(version);
+  const a = parse(meshcoreVersion(version));
   const b = parse(minimum);
   if (!a.length) return false;
   for (let i = 0; i < b.length; i++) {

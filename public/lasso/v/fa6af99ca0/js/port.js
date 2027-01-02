@@ -43,6 +43,7 @@ export class MeshPort {
 
     this.decoder = new TextDecoder();
     this.onDisconnect = () => {};
+    this.onBytes = null;  // sees every chunk as it arrives (board detection, the console)
 
     // Diagnostics: everything the radio has sent, counted and sampled, so a
     // failed detection can say *what* arrived rather than just "nothing
@@ -135,6 +136,7 @@ export class MeshPort {
   _ingest(chunk) {
     this.rxBytes += chunk.length;
     this.lastRxAt = Date.now();
+    this.onBytes?.(chunk);
     if (this.rxSample.length < RX_SAMPLE) {
       for (const b of chunk.subarray(0, RX_SAMPLE - this.rxSample.length)) this.rxSample.push(b);
     }
@@ -178,6 +180,9 @@ export class MeshPort {
       writer.releaseLock();
     }
   }
+
+  /** Raw bytes with no framing, for protocols other than MeshCore's. */
+  write(bytes) { return this._write(bytes); }
 
   // --- binary (companion) -------------------------------------------------
 

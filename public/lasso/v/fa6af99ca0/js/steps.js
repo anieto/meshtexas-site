@@ -12,7 +12,7 @@
  * the board, role, version or install mode moved on underneath it.
  */
 
-export const STEP = { start: 0, radio: 1, firmware: 2, flash: 3, connect: 4, configure: 5, done: 6, backup: 7, restore: 8 };
+export const STEP = { start: 0, radio: 1, firmware: 2, flash: 3, connect: 4, configure: 5, done: 6, backup: 7, restore: 8, console: 9 };
 
 /* The two ways through. `install` flashes first; `existing` is a radio that
    already runs MeshCore, so it starts at connect and never sees the
@@ -24,6 +24,8 @@ export const PATHS = {
   backup: [STEP.connect, STEP.backup],
   // Put a saved identity back on a radio that already runs the right firmware.
   restore: [STEP.connect, STEP.restore],
+  // Type commands to the radio by hand.
+  console: [STEP.connect, STEP.console],
 };
 
 /** The path a step implies when none was chosen (a deep link, a reload). */
@@ -31,6 +33,7 @@ export function impliedPath(step) {
   if (step === STEP.start) return '';
   if (step === STEP.backup) return 'backup';
   if (step === STEP.restore) return 'restore';
+  if (step === STEP.console) return 'console';
   return step < STEP.connect ? 'install' : 'existing';
 }
 
@@ -39,7 +42,7 @@ export function impliedPath(step) {
    rest need a chosen board, a verified download or a connected radio, and
    `nearestReachable()` sends you to the furthest step your state actually
    supports rather than showing an empty screen. */
-export const SLUG = { start: 'start', radio: 'radio', firmware: 'firmware', flash: 'flash', connect: 'connect', configure: 'configure', done: 'done', backup: 'backup', restore: 'restore' };
+export const SLUG = { start: 'start', radio: 'radio', firmware: 'firmware', flash: 'flash', connect: 'connect', configure: 'configure', done: 'done', backup: 'backup', restore: 'restore', console: 'console' };
 export const STEP_BY_SLUG = Object.fromEntries(Object.entries(STEP).map(([k, n]) => [SLUG[k], n]));
 export const SLUG_BY_STEP = Object.fromEntries(Object.entries(STEP).map(([k, n]) => [n, SLUG[k]]));
 
@@ -67,6 +70,7 @@ export function reachable(state, step) {
     case STEP.configure:
     case STEP.backup:
     case STEP.restore:
+    case STEP.console:
       return Boolean(state.client);
     case STEP.done:
       return Boolean(state.configured);
