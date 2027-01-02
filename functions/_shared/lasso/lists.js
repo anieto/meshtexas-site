@@ -45,7 +45,7 @@ export const LISTS = {
   // stored as "releases:<id>" and refreshed with the rest.
   ...Object.fromEntries(enabledSources().map((s) => [
     sourceListKey(s),
-    { upstream: sourceReleasesApi(s), load: () => loadSourceReleases(s) },
+    { upstream: sourceReleasesApi(s), load: (token) => loadSourceReleases(s, token) },
   ])),
 };
 
@@ -56,18 +56,29 @@ function problem(status, message, extra = {}) {
   });
 }
 
+// GitHub counts anonymous requests per IP address, and Cloudflare's are shared.
+// The hourly job passes a read-only token so it gets its own limit.
+function githubHeaders(token) {
+  return {
+    accept: "application/vnd.github+json",
+    "x-github-api-version": "2022-11-28",
+    "user-agent": USER_AGENT,
+    ...(token ? { authorization: `Bearer ${token}` } : {}),
+  };
+}
+
 /** Fetches a list from its upstream and stores it. Throws UpstreamError. */
-export async function refresh(kind, store) {
-  const body = await LISTS[kind].load();
+export async function refresh(kind, store, githubToken) {
+  const body = await LISTS[kind].load(githubToken);
   const text = JSON.stringify(body);
   if (store) await store.put(kind, text, { metadata: { fetchedAt: body.fetchedAt } });
   return { text, fetchedAt: body.fetchedAt };
 }
 
 /** Cron entry point: refresh both lists; one failing does not stop the other. */
-export async function refreshAll(store) {
+export async function refreshAll(store, githubToken) {
   const kinds = Object.keys(LISTS);
-  const outcomes = await Promise.allSettled(kinds.map((kind) => refresh(kind, store)));
+  const outcomes = await Promise.allSettled(kinds.map((kind) => refresh(kind, store, githubToken)));
   outcomes.forEach((o, i) => {
     if (o.status === "rejected") console.error(`refresh ${kinds[i]} failed: ${o.reason?.message}`);
   });
@@ -119,14 +130,8 @@ async function loadBoards() {
   };
 }
 
-async function fetchGithubReleases(url, label) {
-  const upstream = await fetch(url, {
-    headers: {
-      accept: "application/vnd.github+json",
-      "x-github-api-version": "2022-11-28",
-      "user-agent": USER_AGENT,
-    },
-  });
+async function fetchGithubReleases(url, label, token) {
+  const upstream = await fetch(url, { headers: githubHeaders(token) });
   if (!upstream.ok) {
     let why = "";
     if (upstream.headers.get("x-ratelimit-remaining") === "0") why = " GitHub's rate limit is used up.";
@@ -135,24 +140,18 @@ async function fetchGithubReleases(url, label) {
   return upstream.json();
 }
 
-async function loadSourceReleases(source) {
+async function loadSourceReleases(source, token) {
   const url = sourceReleasesApi(source);
   return {
     source: url,
     project: { id: source.id, name: source.name, repo: source.repo },
     fetchedAt: new Date().toISOString(),
-    releases: summarizeSourceReleases(source, await fetchGithubReleases(url, source.name)),
+    releases: summarizeSourceReleases(source, await fetchGithubReleases(url, source.name, token)),
   };
 }
 
-async function loadReleases() {
-  const upstream = await fetch(RELEASES_API, {
-    headers: {
-      accept: "application/vnd.github+json",
-      "x-github-api-version": "2022-11-28",
-      "user-agent": USER_AGENT,
-    },
-  });
+async function loadReleases(token) {
+  const upstream = await fetch(RELEASES_API, { headers: githubHeaders(token) });
   if (!upstream.ok) {
     let why = "";
     if (upstream.headers.get("x-ratelimit-remaining") === "0") {
